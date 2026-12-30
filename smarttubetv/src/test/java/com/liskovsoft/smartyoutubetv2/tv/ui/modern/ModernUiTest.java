@@ -3,12 +3,14 @@ package com.liskovsoft.smartyoutubetv2.tv.ui.modern;
 import static org.junit.Assert.assertTrue;
 
 import android.app.Application;
+import android.widget.TextView;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import static org.junit.Assert.assertEquals;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 
 import java.text.SimpleDateFormat;
@@ -32,6 +34,22 @@ public class ModernUiTest {
         assertEquals("4d ago", ModernUi.shorten(new SimpleDateFormat("EEE MMM d yyyy", Locale.ENGLISH).format(date)));
         assertEquals("4d ago", ModernUi.shorten(new SimpleDateFormat("MMM d, yyyy", Locale.ENGLISH).format(date)));
         assertEquals("Nov 9, 2999", ModernUi.shorten("Nov 9, 2999"));
+    }
+
+    @Test
+    public void longTextGetsTheFirstSizeThatShowsAllOfIt() {
+        TextView view = new TextView(RuntimeEnvironment.application) {
+            @Override
+            protected void onMeasure(int width, int height) {
+                setMeasuredDimension(500, Math.round(getTextSize() * 3)); // three lines
+            }
+        };
+        ModernUi.fitText(view, 500, 60, 30, 20, 10);
+        assertEquals(20, view.getTextSize(), 0);
+        // Nothing fits: the smallest one, and "..." at the end
+        ModernUi.fitText(view, 500, 1, 30, 20);
+        assertEquals(20, view.getTextSize(), 0);
+        assertEquals(1, view.getMaxLines());
     }
 
     @Test

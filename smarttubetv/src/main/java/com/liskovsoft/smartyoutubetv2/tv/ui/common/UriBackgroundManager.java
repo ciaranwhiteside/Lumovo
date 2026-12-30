@@ -26,7 +26,7 @@ import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
 public class UriBackgroundManager {
     private static final String TAG = UriBackgroundManager.class.getSimpleName();
     private static final int BACKGROUND_UPDATE_DELAY_MS = 300;
-    private static final int TONE_UPDATE_DELAY_MS = 500;
+    private static final int TONE_UPDATE_DELAY_MS = 150; // together with the picture of the home screen
     private Uri mBackgroundURI;
     private Drawable mDefaultBackground;
     private DisplayMetrics mMetrics;

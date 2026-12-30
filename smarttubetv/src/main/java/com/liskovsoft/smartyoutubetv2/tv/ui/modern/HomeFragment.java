@@ -235,7 +235,7 @@ public class HomeFragment extends Fragment implements BrowseView, HomeNav.Listen
         mInfo.getLayoutParams().width = width - stageWidth - side * 2 - ModernUi.dp(getContext(), 28);
         mInfo.getLayoutParams().height = stageHeight;
         mInfo.requestLayout();
-        fitTitle();
+        fitTitles();
         mRowsOffset = stageTop + stageHeight + ModernUi.dp(getContext(), 9) - getResources().getDimensionPixelSize(R.dimen.modern_header_height);
         updateState();
     }
@@ -267,7 +267,7 @@ public class HomeFragment extends Fragment implements BrowseView, HomeNav.Listen
             setText(mHeaderDetails, ModernUi.join(channel, details));
             mProgress.setProgress(Math.round(video.percentWatched));
             mProgress.setVisibility(video.percentWatched > 0 ? View.VISIBLE : View.GONE);
-            fitTitle();
+            fitTitles();
 
             mHandler.removeCallbacks(mLoadStage);
             mHandler.postDelayed(mLoadStage, STAGE_DELAY_MS);
@@ -279,14 +279,15 @@ public class HomeFragment extends Fragment implements BrowseView, HomeNav.Listen
     /**
      * A large UI scale leaves little space next to the picture
      */
-    private void fitTitle() {
+    private void fitTitles() {
         boolean isSmall = mInfo.getLayoutParams().height < ModernUi.dp(getContext(), 180);
-        boolean isLong = mTitle.length() > 60;
         mInfo.setPadding(0, 0, 0, isSmall ? ModernUi.dp(getContext(), 28) : 0); // the title of the row
-        mTitle.setTextSize(isSmall ? 22 : isLong ? 26 : 31);
         int below = ModernUi.dp(getContext(), mProgress.getVisibility() == View.VISIBLE ? 80 : 62); // the channel, the details, the progress
-        int lines = (mInfo.getLayoutParams().height - mInfo.getPaddingBottom() - below) / mTitle.getLineHeight();
-        mTitle.setMaxLines(Math.max(1, Math.min(lines, isLong ? 5 : 4)));
+        float[] sizes = isSmall ? new float[] {22, 18, 15} : mTitle.length() > 60 ? new float[] {26, 23, 20, 17} : new float[] {31, 26, 23, 20};
+        ModernUi.fitText(mTitle, mInfo.getLayoutParams().width, mInfo.getLayoutParams().height - mInfo.getPaddingBottom() - below, sizes);
+        // One large line or two smaller ones
+        int headerWidth = ((View) mHeader.getParent()).getWidth() - getResources().getDimensionPixelSize(R.dimen.modern_side) * 2;
+        ModernUi.fitText(mHeaderTitle, headerWidth, ModernUi.dp(getContext(), 48), 24, 20, 17);
     }
 
     private static void setText(TextView view, String text) {

@@ -16,7 +16,7 @@ import androidx.annotation.Nullable;
  * Soft gradient in the colours of a thumbnail. Fades when they change.
  */
 public class ToneBackground extends Drawable {
-    private static final int FADE_MS = 600;
+    private static final int FADE_MS = 300;
     private final Paint mPaint = new Paint(Paint.FILTER_BITMAP_FLAG);
     private Tone mTone = Tone.current();
     private Bitmap mPicture = paint(mTone);

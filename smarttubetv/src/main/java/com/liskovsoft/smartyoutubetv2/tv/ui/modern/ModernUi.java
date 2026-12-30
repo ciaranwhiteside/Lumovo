@@ -120,6 +120,22 @@ public class ModernUi {
         return view;
     }
 
+    /**
+     * Uses the first size that shows the whole text
+     * @param sizesSp from large to small
+     */
+    public static void fitText(TextView view, int width, int height, float... sizesSp) {
+        view.setMaxLines(Integer.MAX_VALUE);
+        for (float size : sizesSp) {
+            view.setTextSize(size);
+            view.measure(View.MeasureSpec.makeMeasureSpec(Math.max(0, width), View.MeasureSpec.EXACTLY), 0);
+            if (view.getMeasuredHeight() <= height) {
+                return;
+            }
+        }
+        view.setMaxLines(Math.max(1, height / view.getLineHeight()));
+    }
+
     public static GradientDrawable createShape(Context context, int color, float radiusDp) {
         GradientDrawable shape = new GradientDrawable();
         shape.setColor(color);
