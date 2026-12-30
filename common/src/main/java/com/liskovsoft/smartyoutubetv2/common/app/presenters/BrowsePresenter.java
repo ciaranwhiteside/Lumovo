@@ -165,6 +165,10 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         VideoGroup group = ContinueRow.create(getContext(), mCurrentSection);
 
         if (group.getVideos().equals(mContinueVideos)) {
+            if (!group.isEmpty()) {
+                group.setAction(VideoGroup.ACTION_SYNC); // only the progress
+                getView().updateSection(group);
+            }
             return;
         }
 

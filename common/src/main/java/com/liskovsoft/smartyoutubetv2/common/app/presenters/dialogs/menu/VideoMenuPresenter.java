@@ -34,6 +34,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.StreamReminderService;
 import com.liskovsoft.smartyoutubetv2.common.prefs.BlockedChannelData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.FeedFilter;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.common.utils.AppDialogUtil;
@@ -525,7 +526,9 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
         mDialogPresenter.appendSingleButton(
                 UiOptionItem.from(getContext().getString(R.string.hide_by_word_of_title), optionItem ->
                         HiddenWordsPresenter.showWordsOf(getContext(), mVideo, () -> {
-                            if (mCallback != null) {
+                            // Not from the history, playlists etc
+                            if (mCallback != null && mVideo.getGroup() != null
+                                    && FeedFilter.instance(getContext()).isHidden(mVideo, mVideo.getGroup().getType())) {
                                 mCallback.onItemAction(mVideo, VideoMenuCallback.ACTION_REMOVE);
                             }
                         })));

@@ -1512,18 +1512,29 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
     /** @return false if the video has none */
     private boolean openChapters() {
-        VideoGroup group = mChapters != null ? getSuggestionsByIndex(0) : null;
+        int index = mChapters != null ? findChapters() : -1;
 
-        if (group == null || !group.isChapters()) {
+        if (index == -1) {
             return false;
         }
 
         hideControlsOverlay(true);
-        mChapters.open(group.getVideos(), getPositionMs(), getDurationMs());
+        mChapters.open(getSuggestionsByIndex(index).getVideos(), getPositionMs(), getDurationMs());
         mLoading.showTitle(false);
         raiseSubtitles(true);
         updatePrompt();
         return true;
+    }
+
+    /** @return the index of their row, the queue may be above it, or -1 */
+    private int findChapters() {
+        VideoGroup group;
+        for (int i = 0; (group = getSuggestionsByIndex(i)) != null; i++) {
+            if (group.isChapters()) {
+                return i;
+            }
+        }
+        return -1;
     }
 
     private void onChaptersClosed(boolean toControls) {
@@ -1977,10 +1988,10 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
             mPrompt.show(null);
             mChapters.close();
 
-            VideoGroup chapters = getSuggestionsByIndex(0);
-            if (chapters != null && chapters.isChapters()) { // of the last video, the other rows stay while the panel is open
-                mVideoGroupAdapters.remove(chapters.getId());
-                mRowsAdapter.removeItems(SUGGESTIONS_START_INDEX, 1);
+            int chapters = findChapters();
+            if (chapters != -1) { // of the last video, the other rows stay while the panel is open
+                mVideoGroupAdapters.remove(getSuggestionsByIndex(chapters).getId());
+                mRowsAdapter.removeItems(SUGGESTIONS_START_INDEX + chapters, 1);
             }
         }
         // The next video may be seekable before its storyboard metadata arrives.
