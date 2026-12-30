@@ -389,11 +389,14 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         String fullMsg = String.format("loadFormatInfo error: %s: %s", className, Utils.getStackTraceAsString(error));
         Log.e(TAG, fullMsg);
 
+        if (CategoryEmptyError.isOffline(fullMsg)) {
+            fullMsg = getContext().getString(R.string.error_offline);
+        }
+
         if (!Helpers.containsAny(message, RxHelper.NULL_RESULT)) {
-            String shownMsg = CategoryEmptyError.isOffline(fullMsg) ? getContext().getString(R.string.error_offline) : fullMsg;
-            MessageHelpers.showLongMessage(getContext(), shownMsg);
+            MessageHelpers.showLongMessage(getContext(), fullMsg);
             if (getPlayer() != null) {
-                getPlayer().setTitle(shownMsg);
+                getPlayer().setTitle(fullMsg);
             }
         }
 
