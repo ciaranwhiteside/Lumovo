@@ -65,6 +65,7 @@ public class HomeFragment extends Fragment implements BrowseView, HomeNav.Listen
     private BrowsePresenter mPresenter;
     private BrowseSectionFragmentFactory mFactory;
     private ProgressBarManager mProgressBarManager;
+    private MoreCards mMoreCards;
     private CrashRestorer mCrashRestorer;
     private BrowseSection mCurrent;
     private Fragment mShownFragment;
@@ -116,6 +117,7 @@ public class HomeFragment extends Fragment implements BrowseView, HomeNav.Listen
             }
         }, false);
         mProgressBarManager = new ProgressBarManager();
+        mMoreCards = new MoreCards(mProgressBarManager);
         mFactory = new BrowseSectionFragmentFactory(row -> {
             if (mCurrent != null) {
                 focusOnContentIfNeeded();
@@ -447,7 +449,7 @@ public class HomeFragment extends Fragment implements BrowseView, HomeNav.Listen
         mCurrent = section;
         mIsLoading = true;
         mHandler.removeCallbacks(mEndIfEmpty);
-        mProgressBarManager.hide(); // more videos of the last section
+        mMoreCards.hide(); // more videos of the last section
         mProgressBarManager.disableProgressBar();
         if (mStageHeight > 0) {
             mLoading.resize(getStageWidth(), mStageHeight, getInfoWidth());
@@ -596,7 +598,7 @@ public class HomeFragment extends Fragment implements BrowseView, HomeNav.Listen
                 mLoading.hide(1);
             } else if (group.getAction() == VideoGroup.ACTION_REPLACE) {
                 mLoading.showChannel();
-                mHandler.post(mProgressBarManager::hide);
+                mHandler.post(mMoreCards::hide);
             }
         }
     }
@@ -662,7 +664,7 @@ public class HomeFragment extends Fragment implements BrowseView, HomeNav.Listen
         }
 
         // Essential. Need to run on the main thread.
-        mHandler.post(show ? mProgressBarManager::show : mProgressBarManager::hide);
+        mHandler.post(show ? () -> mMoreCards.show(mContent) : mMoreCards::hide);
         mHandler.removeCallbacks(mEndIfEmpty);
         if (!show) {
             mHandler.postDelayed(mEndIfEmpty, 1_000);

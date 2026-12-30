@@ -1,0 +1,38 @@
+package com.liskovsoft.smartyoutubetv2.tv.ui.modern;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
+
+import android.app.Application;
+import android.graphics.Rect;
+
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.annotation.Config;
+
+import java.util.Arrays;
+
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = 28, application = Application.class)
+public class MoreCardsTest {
+    /** Three columns: at 0, 110 and 220 */
+    @Test
+    public void gridsAreFilledUpToTheBottom() {
+        assertEquals(
+                Arrays.asList(new Rect(220, 50, 320, 100), new Rect(0, 150, 100, 200), new Rect(110, 150, 210, 200), new Rect(220, 150, 320, 200)),
+                MoreCards.getPlaces(new Rect(110, 50, 210, 100), 0, 320, 240, 10, 100));
+    }
+
+    @Test
+    public void rowsContinueBehindTheEdge() {
+        assertEquals(
+                Arrays.asList(new Rect(110, 0, 210, 50), new Rect(220, 0, 320, 50)),
+                MoreCards.getPlaces(new Rect(0, 0, 100, 50), 0, 250, 50, 10, 0));
+    }
+
+    @Test(timeout = 1_000)
+    public void cardsThatDoNotFitEnd() {
+        assertTrue(MoreCards.getPlaces(new Rect(0, 0, 100, 50), 0, 90, 500, 10, 100).isEmpty());
+    }
+}

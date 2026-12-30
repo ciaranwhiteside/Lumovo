@@ -22,7 +22,8 @@ instead of sitting next to it, and keeps receiving SmartTube's fixes without man
 - **Loading a tab:** each tab has its own moving picture, a line about what is being loaded, and empty cards.
   They are exactly where the videos will be, so nothing jumps (`TabLoading`, `TabScene`). It appears after 0.3 s, so fast
   tabs don't flash. Tabs that SmartTube adds later and pinned channels get a picture with their icon.
-  In Shorts the big picture is upright, while loading and afterwards.
+  In Shorts the big picture is upright, while loading and afterwards. While more videos load, empty cards continue
+  the list after the last video (`MoreCards`). The spinner is only for screens without videos.
 - **A tab without videos** says in one sentence what belongs there or what went wrong, next to the picture of the tab,
   with "Sign in" or "Try again". The technical error is behind "Show details" (`TabError`). SmartTube still tries
   again by itself after 30 seconds.

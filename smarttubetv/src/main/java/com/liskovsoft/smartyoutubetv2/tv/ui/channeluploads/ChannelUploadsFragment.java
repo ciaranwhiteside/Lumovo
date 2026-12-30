@@ -15,10 +15,12 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.interfaces.VideoGrou
 import com.liskovsoft.smartyoutubetv2.common.app.views.ChannelUploadsView;
 import com.liskovsoft.smartyoutubetv2.tv.ui.browse.video.VideoGridFragment;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.misc.ProgressBarManager;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.MoreCards;
 
 public class ChannelUploadsFragment extends VideoGridFragment implements ChannelUploadsView {
     private static final String SELECTED_ITEM_INDEX = "SelectedItemIndex";
     private ProgressBarManager mProgressBarManager;
+    private MoreCards mMoreCards;
     private ChannelUploadsPresenter mChannelUploadsPresenter;
     private boolean mIsFragmentCreated;
     private int mRestoredItemIndex = -1;
@@ -33,6 +35,7 @@ public class ChannelUploadsFragment extends VideoGridFragment implements Channel
         mChannelUploadsPresenter.setView(this);
 
         mProgressBarManager = new ProgressBarManager();
+        mMoreCards = new MoreCards(mProgressBarManager);
     }
 
     @Override
@@ -103,9 +106,9 @@ public class ChannelUploadsFragment extends VideoGridFragment implements Channel
     @Override
     public void showProgressBar(boolean show) {
         if (show) {
-            mProgressBarManager.show();
+            mMoreCards.show(getView());
         } else {
-            mProgressBarManager.hide();
+            mMoreCards.hide();
         }
     }
 

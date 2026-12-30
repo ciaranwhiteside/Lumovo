@@ -200,6 +200,12 @@ public class TabLoading extends FrameLayout {
     }
 
     /** The icon of the tab without its prefix */
+    /** @param time 0 to 1 */
+    static int getLight(float time, int place) {
+        double wave = Math.cos(2 * Math.PI * (time * 2 - place * .09));
+        return Color.argb((int) (28 + 14 * wave), 255, 255, 255);
+    }
+
     static String getName(Context context, BrowseSection section) {
         if (section.getId() == MediaGroup.TYPE_MY_VIDEOS) {
             return "my_videos"; // has the icon of the playlists
@@ -295,8 +301,7 @@ public class TabLoading extends FrameLayout {
 
         /** A light runs over all of them */
         private void setLight(int place) {
-            double wave = Math.cos(2 * Math.PI * (mScene.mTime * 2 - place * .09));
-            mPaint.setColor(Color.argb((int) (28 + 14 * wave), 255, 255, 255));
+            mPaint.setColor(getLight(mScene.mTime, place));
         }
     }
 }

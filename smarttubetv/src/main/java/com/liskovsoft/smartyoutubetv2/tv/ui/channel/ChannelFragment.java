@@ -19,12 +19,14 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.modern.ModernUi;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.ChannelHeaderPresenter.ChannelHeaderCallback;
 import com.liskovsoft.smartyoutubetv2.tv.ui.browse.video.MultipleRowsFragment;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.misc.ProgressBarManager;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.MoreCards;
 import com.liskovsoft.googlecommon.common.helpers.YouTubeHelper;
 
 public class ChannelFragment extends MultipleRowsFragment implements ChannelView {
     private static final String TAG = ChannelFragment.class.getSimpleName();
     private ChannelPresenter mChannelPresenter;
     private ProgressBarManager mProgressBarManager;
+    private MoreCards mMoreCards;
     private boolean mIsFragmentCreated;
     private CrashRestorer mCrashRestorer;
     private final ChannelSubscription mSubscription = new ChannelSubscription();
@@ -43,6 +45,7 @@ public class ChannelFragment extends MultipleRowsFragment implements ChannelView
         mChannelPresenter.setView(this);
 
         mProgressBarManager = new ProgressBarManager();
+        mMoreCards = new MoreCards(mProgressBarManager);
         if (MainUIData.instance(getContext()).isChannelSearchBarEnabled()) {
             addHeader(new ChannelHeaderCallback() {
                 @Override
@@ -151,9 +154,9 @@ public class ChannelFragment extends MultipleRowsFragment implements ChannelView
     @Override
     public void showProgressBar(boolean show) {
         if (show) {
-            mProgressBarManager.show();
+            mMoreCards.show(getView());
         } else {
-            mProgressBarManager.hide();
+            mMoreCards.hide();
         }
     }
 }

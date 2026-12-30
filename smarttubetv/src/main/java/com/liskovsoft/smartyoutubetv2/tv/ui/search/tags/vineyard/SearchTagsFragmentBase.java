@@ -30,6 +30,7 @@ import com.liskovsoft.smartyoutubetv2.tv.presenter.CustomListRowPresenter;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.base.OnItemLongPressedListener;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.vineyard.TagPresenter;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.misc.ProgressBarManager;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.MoreCards;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.search.SearchSupportFragment;
 
 import net.gotev.speech.GoogleVoiceTypingDisabledException;
@@ -55,12 +56,14 @@ public abstract class SearchTagsFragmentBase extends SearchSupportFragment
     private boolean mIsStopping;
     private SearchTagsProvider mSearchTagsProvider;
     private ProgressBarManager mProgressBarManager;
+    private MoreCards mMoreCards;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
         mProgressBarManager = new ProgressBarManager();
+        mMoreCards = new MoreCards(mProgressBarManager);
         mResultsPresenter = new CustomListRowPresenter(getMainUIData().isModernLook());
         mResultsPresenter.enableChildRoundedCorners(getMainUIData().isUiTweakEnabled(MainUIData.UI_TWEAK_ROUNDED_CORNERS));
         mResultsAdapter = new ArrayObjectAdapter(mResultsPresenter);
@@ -115,9 +118,9 @@ public abstract class SearchTagsFragmentBase extends SearchSupportFragment
     @Override
     public void showProgressBar(boolean show) {
         if (show) {
-            mProgressBarManager.show();
+            mMoreCards.show(getView());
         } else {
-            mProgressBarManager.hide();
+            mMoreCards.hide();
         }
     }
 

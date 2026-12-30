@@ -18,7 +18,7 @@ import com.liskovsoft.smartyoutubetv2.tv.R;
  */
 @SuppressLint("ViewConstructor")
 class TabScene extends SceneView {
-    private static final int LOOP_MS = 4_800;
+    static final int LOOP_MS = 4_800;
     private static final int TEAL = 0xFF5FD3C4;
     private static final int VIOLET = 0xFF9B7BFF;
     private Bitmap mGround;
