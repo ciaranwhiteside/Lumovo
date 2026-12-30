@@ -1,0 +1,37 @@
+name: Something doesn't work
+description: Report a bug in Lumovo
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens?
+      description: What did you do, what happened, and what did you expect? A photo of the screen helps. Hide your account name if it shows.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Lumovo version
+      description: You find it in Settings, under About.
+      placeholder: "33.07.12"
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device and Android version
+      placeholder: Chromecast with Google TV, Android 14
+    validations:
+      required: true
+  - type: dropdown
+    id: smarttube
+    attributes:
+      label: Does it also happen in SmartTube?
+      description: If so, SmartTube's developers can fix it for everyone, and Lumovo gets the fix with the next update.
+      options:
+        - I don't know
+        - "No"
+        - "Yes"
+    validations:
+      required: true

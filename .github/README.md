@@ -1,51 +1,47 @@
-# Lumovo
+<p align="center"><img src="../smarttubetv/src/stlumovo/res/mipmap-nodpi/app_banner.png" alt="Lumovo" width="320"></p>
 
-[SmartTube](https://github.com/yuliskov/SmartTube) for Android TV with a different interface. Everything
-underneath is SmartTube, made by yuliskov and its contributors. This is not an official SmartTube app, so
-please report problems here and not there.
+<p align="center">
+  <a href="../../../releases/latest"><b>Download</b></a> ·
+  <a href="../../../issues/new/choose">Report a problem</a> ·
+  <a href="CONTRIBUTING.md">Contribute</a>
+</p>
 
-It installs next to SmartTube and doesn't touch its settings. It needs Android 7.1 or newer.
+Lumovo is [SmartTube](https://github.com/yuliskov/SmartTube) for Android TV with a new interface. Everything
+underneath, from the player to SponsorBlock, is SmartTube, made by yuliskov and its contributors.
 
-## How it stays up to date
+| Home | Player |
+|---|---|
+| ![Home screen: a large preview of the selected video above rows of videos](../docs/screenshots/home.jpg) | ![Player: one row of buttons under the video](../docs/screenshots/player.jpg) |
+| **Channels** | **Browse while a video plays** |
+| ![Channels: a list of channels next to the videos of the selected one](../docs/screenshots/channels.jpg) | ![A panel with the next videos beside the playing video](../docs/screenshots/browse.jpg) |
 
-Every day [a job](workflows/fork.yml) looks for a new SmartTube release. It merges it, runs the tests, starts the
-app on a TV emulator and opens a pull request that says what changed and what to look at. Merge that one and
-the app offers the update. Nothing is published without you.
+## What's different
 
-If both sides changed the same lines, they are put together automatically and the pull request names the files. If that
-isn't possible, or something fails, an issue called "SmartTube sync needs a look" is opened.
+- **Home** shows a large preview of the selected video, and the screen takes on its colours.
+- **The player** has one row with the buttons people use most. "All controls" has the rest.
+- **Browse while a video plays:** press Down for what's up next and your other tabs.
+- **Settings** explain every option in plain words, with a picture of what it does.
+- **Whole titles** instead of cut-off or scrolling ones.
+- **No account needed**, not even to subscribe to channels.
 
-To fix a clash, in a copy of this repository:
+SmartTube's settings and player buttons are all there, except its colour schemes and rounded corners.
 
-```
-bash .github/scripts/sync.sh
-```
+## Installing
 
-Resolve the files it lists, commit and push to `master`. That publishes a new version.
+You need a TV or box with Android 7.1 or newer. Lumovo installs next to SmartTube and doesn't touch its settings.
 
-## Rules that keep the merges clean
+1. Open the [latest release](../../../releases/latest) and download the file ending in `universal.apk`. It works on
+   every device. `arm64-v8a` and `armeabi-v7a` are smaller, if you know which one your TV needs.
+2. Open it on the TV with a file manager and allow the installation.
 
-- Put new code in new files: `ui/modern/`, `modern_*` resources, the `stlumovo` flavor.
-- Change SmartTube's files as little as possible, and don't reformat, move or delete them.
-- Don't rename `fork.yml`. Version numbers count its runs and have to keep rising.
+After that, the app tells you about new versions. SmartTube's fixes arrive with them: a job looks for new SmartTube
+releases [every day](CONTRIBUTING.md#how-it-stays-up-to-date).
 
-[The design](../docs/superpowers/specs/2026-12-29-new-look-design.md)
+## Good to know
 
-## Setting up the repository (once)
-
-1. Turn on **Actions** and **Issues**. GitHub switches both off in a new fork.
-2. Add the secrets `SIGNING_KEY` (the keystore as base64, key alias `lumovo`) and `SIGNING_PASSWORD`.
-   Keep a copy of both: without them, nobody can update an installed app.
-3. Add a deploy key with write access, and its private half as the secret `SYNC_KEY`.
-4. Settings > Actions > General: allow GitHub Actions to create pull requests.
-5. Settings > General > Pull Requests: allow merge commits only. Squashing makes every later update clash.
-6. To let Claude solve clashes, run `claude setup-token` and add the result as the secret
-   `CLAUDE_CODE_OAUTH_TOKEN`. It uses your Claude plan. Without it, clashes open an issue.
-
-## Building
-
-```
-./gradlew :smarttubetv:assembleStlumovoDebug
-```
+- Lumovo's own texts are in English only. The rest is translated like SmartTube.
+- This is not an official SmartTube app, and it has nothing to do with YouTube or Google. Please report problems
+  [here](../../../issues) and not to SmartTube.
+- To support the people who built the engine, see [SmartTube](https://github.com/yuliskov/SmartTube).
 
 MIT licence, like SmartTube. See [LICENSE](../LICENSE). The Archivo font uses the SIL Open Font License.

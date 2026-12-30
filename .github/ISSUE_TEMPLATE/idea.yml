@@ -1,0 +1,10 @@
+name: Idea
+description: Suggest something for the interface
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like, and when would it help you?
+    validations:
+      required: true
