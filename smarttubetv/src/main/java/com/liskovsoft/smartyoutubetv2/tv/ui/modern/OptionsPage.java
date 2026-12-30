@@ -171,7 +171,7 @@ public class OptionsPage extends Fragment {
         ImageView image = new ImageView(context);
         image.setScaleType(ImageView.ScaleType.CENTER_CROP);
         ModernUi.clip(image, 7);
-        Glide.with(context).load(ModernUi.getThumbnail(context, mVideo)).transform(new WholePicture()).into(image);
+        Glide.with(context).load(ModernUi.getThumbnail(context, mVideo)).transform(ModernUi.createThumbnailFrame(context)).into(image);
         header.addView(image, dp(120), dp(67.5f));
 
         LinearLayout texts = new LinearLayout(context);

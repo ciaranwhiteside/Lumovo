@@ -128,7 +128,11 @@
     <string name="search_nothing">Nothing found for \u201C%s\u201D</string>
     <string name="search_nothing_desc">Check the spelling, try fewer words, or remove the filters.</string>
     <string name="search_failed">The search didn\'t work</string>
+    <string name="blur_videos">Blur around videos</string>
+    <string name="blur_thumbnails">Blur around thumbnails</string>
     <!-- What a setting does, next to it -->
+    <string name="help_blur_videos">Songs, Shorts and old videos get soft colours at their sides instead of black.</string>
+    <string name="help_blur_thumbnails">Square covers and other narrow pictures are shown whole, on a blurred copy of themselves.</string>
     <string name="help_category_background_playback">What happens to the video when you leave the app.</string>
     <string name="help_action_repeat_mode">What happens when a video ends.</string>
     <string name="help_title_video_presets">The quality that every video starts with.</string>

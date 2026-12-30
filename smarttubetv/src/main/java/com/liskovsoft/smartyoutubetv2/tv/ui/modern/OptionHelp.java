@@ -44,6 +44,8 @@ class OptionHelp {
             {R.string.card_text_scroll_factor, R.string.help_card_text_scroll_factor},
             {R.string.card_title_lines_num, R.string.help_card_title_lines_num},
             {R.string.cards_style, R.string.help_cards_style},
+            {R.string.blur_videos, R.string.help_blur_videos},
+            {R.string.blur_thumbnails, R.string.help_blur_thumbnails},
             {R.string.channels_section_sorting, R.string.help_channels_section_sorting},
             {R.string.playlists_style, R.string.help_playlists_style},
             {R.string.scale_ui, R.string.help_scale_ui},

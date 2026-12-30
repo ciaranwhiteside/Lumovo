@@ -344,7 +344,7 @@ class VideoListAdapter extends RecyclerView.Adapter<VideoListAdapter.Holder> {
                 && (event.getAction() != KeyEvent.ACTION_DOWN || event.getRepeatCount() > 0 || mListener.onVideoLongClicked(video)));
 
         if (ModernUi.isUsable(holder.image.getContext())) {
-            Glide.with(holder.image).load(ModernUi.getThumbnail(holder.image.getContext(), video)).transform(new WholePicture()).into(holder.image);
+            Glide.with(holder.image).load(ModernUi.getThumbnail(holder.image.getContext(), video)).transform(ModernUi.createThumbnailFrame(holder.image.getContext())).into(holder.image);
         }
 
         if (position >= mItems.size() - PRELOAD) {

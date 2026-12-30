@@ -30,6 +30,7 @@ import com.google.android.exoplayer2.Player;
 import com.google.android.exoplayer2.SimpleExoPlayer;
 import com.google.android.exoplayer2.video.VideoListener;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
+import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 
 /**
@@ -56,8 +57,10 @@ public class LoadingScreen extends FrameLayout implements VideoListener, Player.
     private final View mShade;
     private final Line mLine;
     private float mRadius;
+    /** The picture is wider than a portrait that was clicked */
+    private float mInset;
     private final ImageView mPicture;
-    /** Behind the square cover of a song, or an old video */
+    /** Behind a video that is narrower than the screen */
     private final ImageView mSides;
     private final LinearLayout mTexts;
     private final TextView mTitle;
@@ -78,7 +81,7 @@ public class LoadingScreen extends FrameLayout implements VideoListener, Player.
         mPicture.setOutlineProvider(new ViewOutlineProvider() {
             @Override
             public void getOutline(View view, Outline outline) {
-                outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), mRadius);
+                outline.setRoundRect((int) mInset, 0, view.getWidth() - (int) mInset, view.getHeight(), mRadius);
             }
         });
         addView(mPicture, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
@@ -172,7 +175,7 @@ public class LoadingScreen extends FrameLayout implements VideoListener, Player.
             setVisibility(VISIBLE);
             setBackground(new ToneBackground());
             mPicture.setImageDrawable(null);
-            ModernUi.loadPicture(mPicture, video);
+            ModernUi.loadPicture(mPicture, video, hasBlur());
             ModernUi.loadBlur(mSides, null);
             movePicture();
             mTitle.setText(null);
@@ -185,6 +188,10 @@ public class LoadingScreen extends FrameLayout implements VideoListener, Player.
             mTitle.setText(video.getTitleFull());
             mChannel.setText(ModernUi.getChannel(video));
         }
+    }
+
+    private boolean hasBlur() {
+        return ModernUi.hasBlur(getContext(), MainUIData.UI_TWEAK_NO_VIDEO_BLUR);
     }
 
     private void movePicture() {
@@ -206,13 +213,16 @@ public class LoadingScreen extends FrameLayout implements VideoListener, Player.
         float scale = origin.height() / (float) screen.heightPixels; // a portrait is in the middle of the picture
         float radius = ModernUi.dp(getContext(), 16) / scale;
         place(scale, origin.exactCenterX() - screen.widthPixels * scale / 2, origin.top);
+        float inset = Math.max(0, (screen.widthPixels - origin.width() / scale) / 2);
         mRadius = radius;
+        mInset = inset;
         mPicture.setClipToOutline(true);
         mPicture.invalidateOutline();
         mPicture.animate().scaleX(1).scaleY(1).translationX(0).translationY(0)
                 .setStartDelay(0).setDuration(GROW_MS).setInterpolator(new DecelerateInterpolator(2))
                 .setUpdateListener(animation -> {
                     mRadius = radius * (1 - animation.getAnimatedFraction());
+                    mInset = inset * (1 - animation.getAnimatedFraction());
                     mPicture.invalidateOutline();
                 })
                 .withEndAction(this::drift);
@@ -275,12 +285,12 @@ public class LoadingScreen extends FrameLayout implements VideoListener, Player.
     @Override
     public void onVideoSizeChanged(int width, int height, int rotation, float pixelRatio) {
         float shape = width * pixelRatio / height;
-        mHasSides = shape < 1.7f && shape > 1 / WholePicture.SQUARE; // not Shorts
+        mHasSides = shape < 1.7f;
     }
 
     @Override
     public void onRenderedFirstFrame() {
-        ModernUi.loadBlur(mSides, mHasSides ? mVideo : null);
+        ModernUi.loadBlur(mSides, mHasSides && hasBlur() ? mVideo : null);
         hide();
     }
 

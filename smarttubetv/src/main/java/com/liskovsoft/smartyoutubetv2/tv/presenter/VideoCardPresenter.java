@@ -2,7 +2,6 @@ package com.liskovsoft.smartyoutubetv2.tv.presenter;
 
 import com.liskovsoft.smartyoutubetv2.tv.ui.channel.ChannelActivity;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.ModernUi;
-import com.liskovsoft.smartyoutubetv2.tv.ui.modern.WholePicture;
 import android.app.Activity;
 import android.content.Context;
 import android.graphics.Bitmap;
@@ -170,7 +169,7 @@ public class VideoCardPresenter extends LongClickPresenter {
 
         RequestOptions options = ViewUtil.glideOptions();
         if (mIsModernLook) {
-            options = options.transform(new WholePicture());
+            options = options.transform(ModernUi.createThumbnailFrame(context));
         }
 
         Glide.with(context)

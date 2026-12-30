@@ -59,6 +59,8 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
         }
         appendCardPreviews(settingsPresenter);
         appendCardStyle(settingsPresenter);
+        appendBlurSwitch(settingsPresenter, R.string.blur_videos, MainUIData.UI_TWEAK_NO_VIDEO_BLUR);
+        appendBlurSwitch(settingsPresenter, R.string.blur_thumbnails, MainUIData.UI_TWEAK_NO_THUMB_BLUR);
         appendThumbSource(settingsPresenter);
         //appendCardTitleLines(settingsPresenter);
         appendChannelSortingCategory(settingsPresenter);
@@ -165,6 +167,18 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
         }
 
         settingsPresenter.appendCheckedCategory(getContext().getString(R.string.cards_style), options);
+    }
+
+    private void appendBlurSwitch(AppDialogPresenter settingsPresenter, int titleResId, long offTweak) {
+        settingsPresenter.appendSingleSwitch(UiOptionItem.from(getContext().getString(titleResId),
+                option -> {
+                    if (option.isSelected()) {
+                        mMainUIData.setUiTweakDisabled(offTweak);
+                    } else {
+                        mMainUIData.setUiTweakEnabled(offTweak);
+                    }
+                },
+                !mMainUIData.isUiTweakEnabled(offTweak)));
     }
 
     private void appendCardTitleLines(AppDialogPresenter settingsPresenter) {

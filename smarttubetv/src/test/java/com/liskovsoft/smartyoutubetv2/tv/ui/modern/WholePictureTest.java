@@ -1,12 +1,18 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.modern;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
+import android.content.Context;
 import android.graphics.Rect;
+
+import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 
 @RunWith(RobolectricTestRunner.class)
@@ -47,6 +53,17 @@ public class WholePictureTest {
                 WholePicture.findPicture((x, y) -> Math.hypot(x - 240, y - 180) < 120 ? picture(x, y) : BROWN, FRAME));
         assertEquals("line of text", FRAME,
                 WholePicture.findPicture((x, y) -> x >= 80 && x < 400 && y >= 150 && y < 210 ? 0xFFFFFFFF : BROWN, FRAME));
+    }
+
+    @Test
+    public void blurIsOnUntilSwitchedOff() {
+        Context context = RuntimeEnvironment.getApplication();
+        assertTrue(ModernUi.hasBlur(context, MainUIData.UI_TWEAK_NO_VIDEO_BLUR));
+        assertTrue(ModernUi.createThumbnailFrame(context) instanceof WholePicture);
+
+        MainUIData.instance(context).setUiTweakEnabled(MainUIData.UI_TWEAK_NO_THUMB_BLUR);
+        assertTrue(ModernUi.hasBlur(context, MainUIData.UI_TWEAK_NO_VIDEO_BLUR));
+        assertFalse(ModernUi.createThumbnailFrame(context) instanceof WholePicture);
     }
 
     private static int picture(int x, int y) {

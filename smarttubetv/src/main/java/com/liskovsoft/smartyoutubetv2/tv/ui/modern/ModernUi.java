@@ -52,6 +52,7 @@ import com.bumptech.glide.Glide;
 import com.bumptech.glide.RequestBuilder;
 import com.bumptech.glide.load.DecodeFormat;
 import com.bumptech.glide.load.resource.bitmap.BitmapTransformation;
+import com.bumptech.glide.load.resource.bitmap.CenterCrop;
 import com.bumptech.glide.load.resource.bitmap.FitCenter;
 import com.bumptech.glide.request.target.SimpleTarget;
 import com.bumptech.glide.request.transition.Transition;
@@ -407,6 +408,10 @@ public class ModernUi {
      * Big picture. The thumbnail of the card is shown until it's loaded.
      */
     public static void loadPicture(ImageView view, Video video) {
+        loadPicture(view, video, hasBlur(view.getContext(), MainUIData.UI_TWEAK_NO_THUMB_BLUR));
+    }
+
+    static void loadPicture(ImageView view, Video video, boolean hasBlur) {
         if (!isUsable(view.getContext())) {
             return;
         }
@@ -415,8 +420,8 @@ public class ModernUi {
         boolean isOriginal = video.videoId != null && !video.isShorts && video.altCardImageUrl == null
                 && MainUIData.instance(view.getContext()).getThumbQuality() == ClickbaitRemover.THUMB_QUALITY_DEFAULT;
         boolean isUpright = view.getHeight() > view.getWidth();
-        boolean isWhole = video.isShorts && !isUpright;
-        BitmapTransformation frame = isWhole ? new FitCenter() : new WholePicture();
+        boolean isWhole = video.isShorts && !isUpright && !hasBlur;
+        BitmapTransformation frame = hasBlur ? new WholePicture() : isWhole ? new FitCenter() : new CenterCrop();
         RequestBuilder<Bitmap> card = Glide.with(view).asBitmap().load(small).transform(frame);
         view.setScaleType(isWhole ? ImageView.ScaleType.FIT_CENTER : ImageView.ScaleType.CENTER_CROP); // the whole portrait
 
@@ -429,6 +434,14 @@ public class ModernUi {
                 .thumbnail(card)
                 .error(Glide.with(view).asBitmap().load(video.getCardImageUrl()).transform(frame))
                 .into(view);
+    }
+
+    static boolean hasBlur(Context context, long offTweak) {
+        return !MainUIData.instance(context).isUiTweakEnabled(offTweak);
+    }
+
+    public static BitmapTransformation createThumbnailFrame(Context context) {
+        return hasBlur(context, MainUIData.UI_TWEAK_NO_THUMB_BLUR) ? new WholePicture() : new CenterCrop();
     }
 
     /** The colours around the picture of {@link #loadPicture} */

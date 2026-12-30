@@ -25,10 +25,10 @@ import java.security.MessageDigest;
  * themselves instead. So do old videos with black bars. Everything else is cropped as usual.
  */
 public class WholePicture extends BitmapTransformation {
-    private static final String ID = "WholePicture.1";
+    private static final String ID = "WholePicture.2";
     private static final int SAMPLES = 24;
     private static final int TOLERANCE = 20;
-    static final float SQUARE = 1.2f;
+    private static final float SQUARE = 1.2f;
     private static final int BLUR_WIDTH = 64;
     private static final int BLUR_RADIUS = 4;
 
@@ -51,7 +51,7 @@ public class WholePicture extends BitmapTransformation {
     protected Bitmap transform(@NonNull BitmapPool pool, @NonNull Bitmap source, int width, int height) {
         float shape = source.getWidth() / (float) source.getHeight();
 
-        if (width <= height || shape < 1 / SQUARE) { // Shorts
+        if (width <= height) { // the cards of Shorts
             return TransformationUtils.centerCrop(pool, source, width, height);
         }
 
@@ -82,7 +82,7 @@ public class WholePicture extends BitmapTransformation {
             return result;
         }
 
-        boolean isCover = picture.width() < picture.height() * SQUARE;
+        boolean isCover = picture.width() < picture.height() * SQUARE && shape > 1 / SQUARE; // a portrait is as high as its video
         float scale = Math.min(width / (float) picture.width(), height / (float) picture.height()) * (isCover ? .84f : 1);
         RectF place = new RectF(0, 0, picture.width() * scale, picture.height() * scale);
         place.offset((width - place.width()) / 2, (height - place.height()) / 2);
