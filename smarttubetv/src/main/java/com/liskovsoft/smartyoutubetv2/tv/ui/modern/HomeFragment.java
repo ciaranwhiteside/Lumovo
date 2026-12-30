@@ -744,7 +744,7 @@ public class HomeFragment extends Fragment implements BrowseView, HomeNav.Listen
         }
 
         // Essential. Need to run on the main thread.
-        mHandler.post(show ? () -> mMoreCards.show(mContent) : mMoreCards::hide);
+        mHandler.post(show && !mIsLoading ? () -> mMoreCards.show(mContent) : mMoreCards::hide); // a new tab has the cards of mLoading
         mHandler.removeCallbacks(mEndIfEmpty);
         if (!show && mPreview == null) {
             mHandler.postDelayed(mEndIfEmpty, 1_000);
