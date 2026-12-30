@@ -688,6 +688,7 @@ public class DialServer {
             String method = parts[0];
             String path = parts[1];
             int contentLength = 0;
+            String origin = null;
             String line;
             while ((line = reader.readLine()) != null && !line.isEmpty()) {
                 int colon = line.indexOf(':');
@@ -696,6 +697,8 @@ public class DialServer {
                         contentLength = Integer.parseInt(line.substring(colon + 1).trim());
                     } catch (NumberFormatException ignored) {
                     }
+                } else if (colon > 0 && line.substring(0, colon).trim().equalsIgnoreCase("Origin")) {
+                    origin = line.substring(colon + 1).trim();
                 }
             }
             String body = "";
@@ -724,7 +727,9 @@ public class DialServer {
             String base = "http://" + host + ":" + HTTP_PORT;
             String appPath = "/apps/" + APP_NAME;
 
-            if ("GET".equals(method) && path.startsWith("/dd.xml")) {
+            if (isForeignWebsite(origin)) {
+                respond(out, "403 Forbidden", null, null, null);
+            } else if ("GET".equals(method) && path.startsWith("/dd.xml")) {
                 respond(out, "200 OK", "text/xml; charset=utf-8", deviceDescription(),
                         Collections.singletonMap("Application-URL", base + "/apps/"));
             } else if ("GET".equals(method) && stripSlash(path).equals(appPath)) {
@@ -749,6 +754,13 @@ public class DialServer {
                 mHttpClients.remove(client);
             }
         }
+    }
+
+    /**
+     * Any page opened in a browser of this network could pair itself with the TV. Apps send no origin or one like "package:...".
+     */
+    static boolean isForeignWebsite(String origin) {
+        return origin != null && origin.matches("(?i)null|https?:.*") && !origin.equalsIgnoreCase("https://www.youtube.com");
     }
 
     private void onLaunch(String pairingCode) {

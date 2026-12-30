@@ -5,14 +5,12 @@ import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
-import com.bumptech.glide.Glide;
 import com.liskovsoft.smartyoutubetv2.common.app.models.errors.CategoryEmptyError;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AddDevicePresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.SignInPresenter;
@@ -20,7 +18,6 @@ import com.liskovsoft.smartyoutubetv2.common.app.views.AddDeviceView;
 import com.liskovsoft.smartyoutubetv2.common.app.views.SignInView;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.tv.R;
-import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
 
 /**
  * A code to enter on the phone: sign in or link a device
@@ -158,13 +155,13 @@ public class CodeFragment extends Fragment implements SignInView, AddDeviceView 
         ((TextView) getView().findViewById(R.id.code_description)).setText(
                 Utils.color(description, Tone.current().accent, start, start + address.length()));
 
-        ImageView picture = getView().findViewById(R.id.code_picture);
-        picture.setVisibility(View.VISIBLE);
-        Glide.with(this)
-                .load(Utils.toQrCodeLink(mFullSignInUrl))
-                .apply(ViewUtil.glideOptions())
-                .error(R.drawable.activate_account_qrcode)
-                .into(picture);
+        // Leads to yt.be/activate. A picture with the code in it would have to be made by another website, which could then use the code.
+        getView().findViewById(R.id.code_picture).setVisibility(isYouTube(signInUrl) ? View.VISIBLE : View.GONE);
+    }
+
+    /** Google Drive has another address */
+    static boolean isYouTube(String signInUrl) {
+        return "https://yt.be/activate".equals(signInUrl);
     }
 
     @Override

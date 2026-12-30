@@ -26,10 +26,21 @@ public class AppUpdatePresenter extends BasePresenter<Void> implements AppUpdate
     private final AppDialogPresenter mSettingsPresenter;
     private final String[] mUpdateManifestUrls;
     private boolean mIsForceCheck;
+    private boolean mIsUpdateFound;
 
     public AppUpdatePresenter(Context context) {
         super(context);
-        mUpdateChecker = new AppUpdateChecker(context, this);
+        mUpdateChecker = new AppUpdateChecker(context, this) {
+            @Override
+            public void onApkDownloaded(String path) {
+                mIsUpdateFound = false;
+                super.onApkDownloaded(path);
+
+                if (!mIsUpdateFound) { // it says nothing about a damaged file
+                    onUpdateError(new IllegalStateException("The downloaded file is damaged"));
+                }
+            }
+        };
         mSettingsPresenter = AppDialogPresenter.instance(context);
         mUpdateManifestUrls = context.getResources().getStringArray(R.array.update_urls);
     }
@@ -61,6 +72,8 @@ public class AppUpdatePresenter extends BasePresenter<Void> implements AppUpdate
 
     @Override
     public void onUpdateFound(String versionName, List<String> changelog, String apkPath) {
+        mIsUpdateFound = true;
+
         if (mIsForceCheck) {
             LoadingManager.showLoading(getContext(), false);
             showUpdateDialog(versionName, changelog, apkPath);

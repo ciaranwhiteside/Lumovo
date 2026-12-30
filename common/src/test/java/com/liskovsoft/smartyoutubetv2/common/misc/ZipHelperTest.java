@@ -60,7 +60,7 @@ public class ZipHelperTest {
 
         assertTrue(ZipHelper2.zipDirectory(data, zip));
         assertTrue(ZipHelper.isComplete(zip));
-        assertTrue(ZipHelper2.unzip(zip, result));
+        assertTrue(ZipHelper.unzipToFolder(zip, result));
         assertEquals("videos", read(new File(result, "data/files/app_prefs/history")));
     }
 

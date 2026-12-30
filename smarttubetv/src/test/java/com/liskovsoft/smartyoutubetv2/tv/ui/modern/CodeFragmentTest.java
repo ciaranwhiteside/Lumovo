@@ -14,4 +14,10 @@ public class CodeFragmentTest {
         assertFalse(CodeFragment.isCode("timeout"));
         assertFalse(CodeFragment.isCode("java.net.UnknownHostException: Unable to resolve host"));
     }
+
+    @Test
+    public void thePictureIsForYouTubeOnly() {
+        assertTrue(CodeFragment.isYouTube("https://yt.be/activate"));
+        assertFalse(CodeFragment.isYouTube("https://www.google.com/device"));
+    }
 }

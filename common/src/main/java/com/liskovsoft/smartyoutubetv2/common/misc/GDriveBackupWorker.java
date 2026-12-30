@@ -1,7 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.common.misc;
 
 import android.content.Context;
-import android.net.Uri;
 import android.os.Build.VERSION;
 
 import androidx.annotation.NonNull;
@@ -11,19 +10,20 @@ import com.liskovsoft.leanbackassistant.utils.SafeWorkManager;
 import androidx.work.Worker;
 import androidx.work.WorkerParameters;
 
-import com.liskovsoft.googleapi.service.DriveService;
 import com.liskovsoft.sharedutils.helpers.Helpers;
+import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.BackupSettingsPresenter;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.HiddenPrefs;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
+import java.io.IOException;
+import java.io.InputStream;
 import java.util.concurrent.TimeUnit;
 
-import io.reactivex.android.schedulers.AndroidSchedulers;
 import io.reactivex.disposables.Disposable;
-import io.reactivex.schedulers.Schedulers;
 
 /**
  * Work to synchronize the TV provider database with the desired list of channels and
@@ -84,17 +84,13 @@ public class GDriveBackupWorker extends Worker {
         String backupDir = GDriveBackupManager.instance(context).getBackupDir();
 
         // then persist id to gdrive
-        sAction = DriveService.uploadFile(id, Uri.parse(String.format("%s/%s", backupDir, BLOCKED_FILE_NAME)))
-                .subscribeOn(Schedulers.io())
-                .observeOn(AndroidSchedulers.mainThread())
-                .subscribe(unused -> {
-                    // NOP
-                }, throwable -> {
-                    // NOP
-                }, () -> {
-                    // then run schedule
-                    scheduleReal(context);
-                });
+        sAction = RxHelper.execute(
+                RxHelper.fromRunnable(() -> DriveFiles.signedIn().upload(DriveFiles.asBody(id), String.format("%s/%s", backupDir, BLOCKED_FILE_NAME))),
+                error -> {
+                    HiddenPrefs.instance(context).setDriveBackupFailed(true);
+                    MessageHelpers.showLongMessage(context, error.getMessage());
+                },
+                () -> scheduleReal(context)); // then run schedule
     }
 
     public static void cancel(Context context) {
@@ -119,9 +115,14 @@ public class GDriveBackupWorker extends Worker {
 
         Log.d(TAG, "Starting worker %s...", this);
 
-        checkedRunBackup();
-
-        return Result.success();
+        try {
+            checkedRunBackup();
+            return Result.success();
+        } catch (IOException | RuntimeException e) {
+            Log.e(TAG, "Backup failed: %s", e.getMessage());
+            HiddenPrefs.instance(getApplicationContext()).setDriveBackupFailed(true);
+            return Result.failure();
+        }
     }
 
     private void runBackup() {
@@ -129,7 +130,7 @@ public class GDriveBackupWorker extends Worker {
         GDriveBackupManager.unhold();
     }
 
-    private void checkedRunBackup() {
+    private void checkedRunBackup() throws IOException {
         // get local id
         String id = Utils.getUniqueId(getApplicationContext());
 
@@ -137,16 +138,14 @@ public class GDriveBackupWorker extends Worker {
         String backupDir = GDriveBackupManager.instance(getApplicationContext()).getBackupDir();
 
         // get id form gdrive
-        DriveService.getFile(Uri.parse(String.format("%s/%s", backupDir, BLOCKED_FILE_NAME)))
-                .blockingSubscribe(inputStream -> {
-                    // if id match run work as usual
-                    String actualId = Helpers.toString(inputStream);
-                    if (Helpers.equals(id, actualId)) {
-                        runBackup();
-                    } else {
-                        // if id not found then disable auto backup in settings
-                        GeneralData.instance(getApplicationContext()).setGDriveBackupFreqDays(-1);
-                    }
-                }, error -> Log.e(TAG, error.getMessage()));
+        try (InputStream inputStream = DriveFiles.signedIn().open(String.format("%s/%s", backupDir, BLOCKED_FILE_NAME))) {
+            // if id match run work as usual
+            if (Helpers.equals(id, Helpers.toString(inputStream))) {
+                runBackup();
+            } else {
+                // if id not found then disable auto backup in settings
+                GeneralData.instance(getApplicationContext()).setGDriveBackupFreqDays(-1);
+            }
+        }
     }
 }

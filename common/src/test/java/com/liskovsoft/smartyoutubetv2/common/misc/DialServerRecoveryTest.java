@@ -80,6 +80,17 @@ public class DialServerRecoveryTest {
         assertTrue(failures.record(15_005));
     }
 
+    @Test
+    public void websitesCannotCast() {
+        assertTrue(DialServer.isForeignWebsite("https://example.com"));
+        assertTrue(DialServer.isForeignWebsite("HTTP://192.168.1.5:8080"));
+        assertTrue(DialServer.isForeignWebsite("https://www.youtube.com.example.com"));
+        assertTrue(DialServer.isForeignWebsite("null")); // a page that hides where it comes from
+        assertFalse(DialServer.isForeignWebsite(null));
+        assertFalse(DialServer.isForeignWebsite("package:com.google.android.youtube"));
+        assertFalse(DialServer.isForeignWebsite("https://www.youtube.com"));
+    }
+
     private static DialServer.LanAddress lan(String ip, int prefix) throws UnknownHostException {
         // Address-selection tests do not need a physical network interface.
         return new DialServer.LanAddress(null, (Inet4Address) InetAddress.getByName(ip), (short) prefix);

@@ -55,13 +55,14 @@ dependencies {
     implementation fileTree(dir: 'libs', include: ['*.jar'])
 
     implementation 'androidx.appcompat:appcompat:' + appCompatXVersion
-    testImplementation 'junit:junit:' + junitVersion
-    testImplementation 'org.robolectric:robolectric:' + robolectricVersion
+    testImplementation 'junit:junit:4.13.2' // assertThrows
+    testImplementation 'org.robolectric:robolectric:4.9' // SmartTube's 4.6.1 can't run on Java 17
 
     implementation project(':sharedutils')
     implementation project(':fragment-1.1.0')
     implementation project(':mediaserviceinterfaces')
     implementation project(':youtubeapi')
+    implementation 'com.squareup.retrofit2:retrofit:' + retrofitVersion // DriveFiles
     implementation project(':filepicker-lib')
 
     implementation 'io.reactivex.rxjava2:rxandroid:' + rxAndroidVersion

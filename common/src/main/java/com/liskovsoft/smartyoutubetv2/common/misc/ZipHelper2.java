@@ -3,7 +3,6 @@ package com.liskovsoft.smartyoutubetv2.common.misc;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
-import java.io.IOException;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 import java.util.zip.ZipOutputStream;
@@ -35,40 +34,6 @@ public class ZipHelper2 {
             while ((len = fis.read(buf)) > 0) zos.write(buf, 0, len);
             fis.close();
             zos.closeEntry();
-        }
-    }
-
-    public static boolean unzip(File zipFile, File targetRoot) {
-        try (ZipInputStream zis = new ZipInputStream(new FileInputStream(zipFile))) {
-            String canonicalRoot = targetRoot.getCanonicalPath() + File.separator;
-            ZipEntry entry;
-            byte[] buffer = new byte[8192];
-
-            while ((entry = zis.getNextEntry()) != null) {
-                File out = new File(targetRoot, entry.getName());
-
-                String canonicalOut = out.getCanonicalPath();
-
-                // Zip Slip protection
-                if (!canonicalOut.startsWith(canonicalRoot)) {
-                    throw new IOException("Blocked Zip Slip entry: " + entry.getName());
-                }
-
-                if (entry.isDirectory()) {
-                    out.mkdirs();
-                } else {
-                    out.getParentFile().mkdirs();
-                    FileOutputStream fos = new FileOutputStream(out);
-                    int len;
-                    while ((len = zis.read(buffer)) > 0) fos.write(buffer, 0, len);
-                    fos.close();
-                }
-                zis.closeEntry();
-            }
-            return true;
-        } catch (Exception e) {
-            e.printStackTrace();
-            return false;
         }
     }
 

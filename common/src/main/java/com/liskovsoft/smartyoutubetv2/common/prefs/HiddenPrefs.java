@@ -10,6 +10,8 @@ public class HiddenPrefs extends SharedPreferencesBase {
     private static HiddenPrefs sInstance;
     public static final String SHARED_PREFERENCES_NAME = HiddenPrefs.class.getName();
     private static final String UNIQUE_ID = "unique_id";
+    private static final String LOCAL_BACKUP_FAILED = "local_backup_failed";
+    private static final String DRIVE_BACKUP_FAILED = "drive_backup_failed";
 
     private HiddenPrefs(Context context) {
         super(context, SHARED_PREFERENCES_NAME);
@@ -29,5 +31,21 @@ public class HiddenPrefs extends SharedPreferencesBase {
 
     public void setUniqueId(String id) {
         putString(UNIQUE_ID, id);
+    }
+
+    public boolean isLocalBackupFailed() {
+        return getBoolean(LOCAL_BACKUP_FAILED, false);
+    }
+
+    public void setLocalBackupFailed(boolean failed) {
+        putBoolean(LOCAL_BACKUP_FAILED, failed);
+    }
+
+    public boolean isDriveBackupFailed() {
+        return getBoolean(DRIVE_BACKUP_FAILED, false);
+    }
+
+    public void setDriveBackupFailed(boolean failed) {
+        putBoolean(DRIVE_BACKUP_FAILED, failed);
     }
 }

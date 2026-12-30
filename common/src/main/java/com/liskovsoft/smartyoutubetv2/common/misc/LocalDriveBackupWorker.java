@@ -10,7 +10,9 @@ import com.liskovsoft.leanbackassistant.utils.SafeWorkManager;
 import androidx.work.Worker;
 import androidx.work.WorkerParameters;
 
+import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
+import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.BackupSettingsPresenter;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 
@@ -62,7 +64,8 @@ public class LocalDriveBackupWorker extends Worker {
     }
 
     public static void forceSchedule(Context context) {
-        new BackupAndRestoreManager(context).checkPermAndBackup();
+        new BackupAndRestoreManager(context).checkPermAndBackup(isSaved ->
+                MessageHelpers.showLongMessage(context, isSaved ? R.string.msg_done : R.string.backup_failed));
         scheduleReal(context);
     }
 
@@ -86,8 +89,6 @@ public class LocalDriveBackupWorker extends Worker {
 
         Log.d(TAG, "Starting worker %s...", this);
 
-        new BackupAndRestoreManager(getApplicationContext()).backupData();
-
-        return Result.success();
+        return new BackupAndRestoreManager(getApplicationContext()).backupData() ? Result.success() : Result.failure();
     }
 }

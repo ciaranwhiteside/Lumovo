@@ -11,6 +11,7 @@ import com.liskovsoft.googlecommon.common.helpers.YouTubeHelper;
 import com.liskovsoft.mediaserviceinterfaces.MediaItemService;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemMetadata;
 import com.liskovsoft.sharedutils.helpers.Helpers;
+import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
@@ -27,6 +28,7 @@ public class ChannelSubscription {
     private static final String TAG = ChannelSubscription.class.getSimpleName();
     private final MediaItemService mService = YouTubeServiceManager.instance().getMediaItemService();
     private Disposable mLoadAction;
+    private Disposable mToggleAction;
     private String mChannelId;
     private CharSequence mTitle;
     private boolean mIsSubscribed;
@@ -86,9 +88,25 @@ public class ChannelSubscription {
     }
 
     private void toggle() {
-        RxHelper.execute(mIsSubscribed ? mService.unsubscribeObserve(mChannelId) : mService.subscribeObserve(mChannelId));
-        mIsSubscribed = !mIsSubscribed;
+        if (RxHelper.isAnyActionRunning(mToggleAction)) {
+            return;
+        }
+
+        String channelId = mChannelId;
+        boolean wasSubscribed = mIsSubscribed;
+        mIsSubscribed = !wasSubscribed;
         update();
+
+        mToggleAction = RxHelper.execute(wasSubscribed ? mService.unsubscribeObserve(channelId) : mService.subscribeObserve(channelId), error -> {
+            Log.e(TAG, "Can't change the subscription: %s", error.getMessage());
+            Context context = mHeader.getContext();
+            MessageHelpers.showLongMessage(context, TabError.isDisconnected(context) ? R.string.error_offline : R.string.error_failed);
+
+            if (channelId.equals(mChannelId)) { // still the same page
+                mIsSubscribed = wasSubscribed;
+                update();
+            }
+        });
     }
 
     private void update() {
@@ -113,6 +131,7 @@ public class ChannelSubscription {
     public void reset() {
         RxHelper.disposeActions(mLoadAction);
         mLoadAction = null;
+        mToggleAction = null; // goes on
         mChannelId = null;
         mTitle = null;
         mIsSubscribed = false;

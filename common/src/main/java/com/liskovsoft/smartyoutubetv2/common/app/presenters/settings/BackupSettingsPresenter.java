@@ -18,6 +18,7 @@ import com.liskovsoft.smartyoutubetv2.common.misc.GDriveBackupManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.GDriveBackupWorker;
 import com.liskovsoft.smartyoutubetv2.common.misc.LocalDriveBackupWorker;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.HiddenPrefs;
 import com.liskovsoft.smartyoutubetv2.common.utils.AppDialogUtil;
 
 import java.util.ArrayList;
@@ -98,7 +99,8 @@ public class BackupSettingsPresenter extends BasePresenter<Void> {
     private void appendLocalAutoBackupOption(List<OptionItem> options) {
         options.add(
                 UiOptionItem.from(
-                        getContext().getString(R.string.auto_backup_category), option -> {
+                        getContext().getString(R.string.auto_backup_category),
+                        HiddenPrefs.instance(getContext()).isLocalBackupFailed() ? getContext().getString(R.string.auto_backup_failed) : null, option -> {
                             AppDialogPresenter settingsPresenter2 = AppDialogPresenter.instance(getContext());
                             List<OptionItem> options2 = new ArrayList<>();
 
@@ -129,7 +131,8 @@ public class BackupSettingsPresenter extends BasePresenter<Void> {
 
     private void appendGDriveAutoBackupButton(AppDialogPresenter settingsPresenter) {
         settingsPresenter.appendSingleButton(UiOptionItem.from(
-                getContext().getString(R.string.auto_backup_category), option -> {
+                getContext().getString(R.string.auto_backup_category),
+                HiddenPrefs.instance(getContext()).isDriveBackupFailed() ? getContext().getString(R.string.auto_backup_failed) : null, option -> {
                     AppDialogPresenter settingsPresenter2 = AppDialogPresenter.instance(getContext());
                     List<OptionItem> options = new ArrayList<>();
 
@@ -192,8 +195,8 @@ public class BackupSettingsPresenter extends BasePresenter<Void> {
                 option -> {
                     AppDialogUtil.showConfirmationDialog(getContext(), getContext().getString(R.string.app_backup), () -> {
                         mSidebarService.enableSection(MediaGroup.TYPE_SETTINGS, true); // prevent Settings lock
-                        MessageHelpers.showLongMessage(getContext(),
-                                backupManager.checkPermAndBackup() ? R.string.msg_done : R.string.backup_failed);
+                        backupManager.checkPermAndBackup(isSaved ->
+                                MessageHelpers.showLongMessage(getContext(), isSaved ? R.string.msg_done : R.string.backup_failed));
                     });
                 }));
 
