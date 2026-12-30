@@ -40,6 +40,15 @@ public class FeedFilterTest {
     }
 
     @Test
+    public void knowsTheLettersOfOtherLanguages() {
+        mFilter.setHidden("राम", true);
+        mFilter.setHidden("vi", true);
+        assertTrue(isHidden("जय राम"));
+        assertFalse(isHidden("रामायण"));
+        assertFalse(isHidden("Việt Nam"));
+    }
+
+    @Test
     public void hidesPhrasesAndScriptsWithoutSpaces() {
         mFilter.setHidden("live reaction", true);
         mFilter.setHidden("反応", true);

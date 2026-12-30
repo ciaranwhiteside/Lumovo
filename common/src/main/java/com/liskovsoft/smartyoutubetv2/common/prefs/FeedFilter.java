@@ -129,7 +129,13 @@ public class FeedFilter implements AppPrefs.ProfileChangeListener {
     }
 
     private static boolean isLetter(String text, int index) {
-        return index >= 0 && index < text.length() && text.charAt(index) < FIRST_UNSPACED && Character.isLetterOrDigit(text.charAt(index));
+        if (index < 0 || index >= text.length()) {
+            return false;
+        }
+
+        char c = text.charAt(index);
+        boolean isSpaced = c < FIRST_UNSPACED || c >= '\u1E00' && c < '\u1F00'; // the second part is Latin, e.g. Vietnamese
+        return isSpaced && String.valueOf(c).matches("[\\p{L}\\p{M}\\p{N}]");
     }
 
     private static String normalize(String text) {

@@ -1976,6 +1976,12 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         if (mPrompt != null) {
             mPrompt.show(null);
             mChapters.close();
+
+            VideoGroup chapters = getSuggestionsByIndex(0);
+            if (chapters != null && chapters.isChapters()) { // of the last video, the other rows stay while the panel is open
+                mVideoGroupAdapters.remove(chapters.getId());
+                mRowsAdapter.removeItems(SUGGESTIONS_START_INDEX, 1);
+            }
         }
         // The next video may be seekable before its storyboard metadata arrives.
         if (mPlayerGlue != null && mPlayerGlue.getSeekProvider() instanceof StoryboardSeekDataProvider) {

@@ -134,6 +134,7 @@ public class VideoLoaderController extends BasePlayerController {
     @Override
     public boolean onNextClicked() {
         if (getGeneralData().isChildModeEnabled()) {
+            mLastVideo = null; // changed their mind after cancelling the next one
             onPlayEnd();
         } else {
             loadNext();

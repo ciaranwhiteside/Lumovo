@@ -14,6 +14,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.service.VideoStateService;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.service.VideoStateService.State;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 
 import org.junit.After;
 import org.junit.Before;
@@ -92,6 +93,15 @@ public class ContinueRowTest {
 
         mStates.save(new State(video("a"), 6 * MINUTE, 20 * MINUTE)); // watched again
         assertEquals(2, ContinueRow.create(mContext, mHome).getSize());
+    }
+
+    @Test
+    public void isNotAPlaylist() {
+        PlayerTweaksData.instance(mContext).setSectionPlaylistEnabled(true);
+        Video other = video("other");
+        assertTrue(other.isSectionPlaylistEnabled(mContext));
+        mStates.save(new State(other, 5 * MINUTE, 20 * MINUTE));
+        assertFalse(ContinueRow.create(mContext, mHome).get(0).isSectionPlaylistEnabled(mContext));
     }
 
     @Test
