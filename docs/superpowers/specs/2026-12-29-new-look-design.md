@@ -82,8 +82,8 @@ instead of sitting next to it, and keeps receiving SmartTube's fixes without man
 - Whatever SmartTube adds has to appear by itself: unknown player buttons end up under "Tools", and
   settings are matched to their explanation by icon instead of position.
 - `.github/scripts/sync.sh` merges SmartTube's newest numbered release *(call: not its unfinished work)*.
-  `.github/workflows/fork.yml` runs it daily, tests, builds and publishes. If anything fails, the published
-  app stays as it is and an issue is opened.
+  `.github/workflows/fork.yml` runs it daily, tests, starts the app and opens a pull request. Merging that
+  publishes it. If anything fails, an issue is opened instead.
 
 ## Constraints
 
