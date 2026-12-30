@@ -36,7 +36,7 @@ public class ChannelSubscription {
         Context context = header.getContext();
         TextView button = new TextView(context);
         button.setId(R.id.action_subscribe);
-        ModernUi.styleButton(button);
+        ModernUi.styleButton(button, R.drawable.modern_ic_bell);
         button.setVisibility(View.GONE);
         FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.END);
@@ -100,6 +100,7 @@ public class ChannelSubscription {
 
         button.setVisibility(mChannelId != null ? View.VISIBLE : View.GONE);
         button.setText(mIsSubscribed ? R.string.subscribed_to_channel : R.string.action_subscribe);
+        ModernUi.setButtonIcon(button, mIsSubscribed ? R.drawable.modern_ic_ok : R.drawable.modern_ic_bell);
 
         if (mTitle != null) {
             ((TextView) mHeader.findViewById(android.R.id.title)).setText(mTitle);

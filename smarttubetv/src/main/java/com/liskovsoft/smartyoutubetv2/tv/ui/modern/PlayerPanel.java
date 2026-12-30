@@ -52,7 +52,7 @@ import java.util.Map;
 @SuppressLint("ViewConstructor")
 public class PlayerPanel extends FrameLayout implements BrowseView, VideoListAdapter.Listener {
     public static final int LIST_WIDTH = 400;
-    private static final int SECTIONS_WIDTH = 200;
+    private static final int SECTIONS_WIDTH = 224;
     public static final int CONTROLS_WIDTH = 606;
     private static final int COLUMNS = 4;
     private static final int SECTION_DELAY_MS = 300;
@@ -597,6 +597,7 @@ public class PlayerPanel extends FrameLayout implements BrowseView, VideoListAda
             TextView view = ModernUi.createText(getContext(), R.font.archivo_medium, 16, 1);
             view.setGravity(Gravity.CENTER_VERTICAL);
             view.setPadding(dp(12), 0, dp(12), 0);
+            view.setCompoundDrawablePadding(dp(10));
             view.setFocusable(true);
             view.setLayoutParams(new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(36)));
             view.setOnFocusChangeListener((v, hasFocus) -> {
@@ -620,6 +621,8 @@ public class PlayerPanel extends FrameLayout implements BrowseView, VideoListAda
         public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
             TextView view = (TextView) holder.itemView;
             view.setText(position == 0 ? getContext().getString(R.string.up_next) : mSections.get(position - 1).getTitle());
+            view.setCompoundDrawablesRelative(ModernUi.createIcon(getContext(), position == 0 ? R.drawable.modern_ic_next : TabLoading.getIcon(getContext(), mSections.get(position - 1)),
+                    20, ColorStateList.valueOf(ModernUi.TEXT)), null, null, null);
             updateCurrent(view);
             view.setBackground(ModernUi.createRowBackground(getContext(), mTone, 10));
         }

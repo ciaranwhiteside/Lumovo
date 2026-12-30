@@ -65,8 +65,8 @@ public class AccountsActivity extends MotherActivity implements AccountChangeLis
         mMore = findViewById(R.id.accounts_more);
         ModernUi.setTitleFont(mTitle);
         ModernUi.setFont(mHint, R.font.archivo_regular);
-        ModernUi.styleButton(mManage);
-        ModernUi.styleButton((TextView) mMore);
+        ModernUi.styleButton(mManage, R.drawable.modern_ic_eye_off);
+        ModernUi.styleButton((TextView) mMore, R.drawable.modern_ic_gear);
         mManage.setOnClickListener(v -> setManaging(!mIsManaging, null));
         mMore.setOnClickListener(v -> AccountSettingsPresenter.instance(this).show());
         MediaServiceManager.instance().addAccountListener(this);
@@ -125,6 +125,7 @@ public class AccountsActivity extends MotherActivity implements AccountChangeLis
         mHint.setVisibility(mAccounts.size() > 1 ? View.VISIBLE : View.GONE);
         mManage.setText(mIsManaging ? getString(R.string.accounts_done) :
                 hidden > 0 ? getString(R.string.accounts_manage_hidden, hidden) : getString(R.string.accounts_manage));
+        ModernUi.setButtonIcon(mManage, mIsManaging ? R.drawable.modern_ic_ok : R.drawable.modern_ic_eye_off);
         mManage.setVisibility(mAccounts.size() > 1 ? View.VISIBLE : View.GONE);
         mMore.setVisibility(mIsManaging ? View.GONE : View.VISIBLE);
 

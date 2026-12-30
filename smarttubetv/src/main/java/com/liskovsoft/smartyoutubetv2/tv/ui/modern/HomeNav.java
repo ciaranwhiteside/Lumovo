@@ -175,6 +175,7 @@ public class HomeNav extends LinearLayout implements OnDataChange, AccountChange
         tab.setMaxWidth(ModernUi.dp(context, 220));
         tab.setPadding(ModernUi.dp(context, 12), 0, ModernUi.dp(context, 12), 0);
         tab.setBackground(ModernUi.createButtonBackground(context, Color.TRANSPARENT, 16));
+        setCurrent(tab, false);
         tab.setFocusable(true);
         tab.setLayoutParams(new LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT));
         tab.setOnFocusChangeListener((v, focused) -> {
@@ -203,10 +204,16 @@ public class HomeNav extends LinearLayout implements OnDataChange, AccountChange
         for (int i = 0; i < mTabs.getChildCount(); i++) {
             TextView tab = (TextView) mTabs.getChildAt(i);
             boolean current = ((BrowseSection) tab.getTag()).getId() == mCurrentId;
-            ModernUi.setFont(tab, current ? R.font.archivo_bold : R.font.archivo_medium);
-            tab.setTextColor(ModernUi.createButtonText(current ? ModernUi.TEXT : 0xCCFFFFFF));
-            tab.setSelected(current);
+            if (tab.isSelected() != current) { // otherwise all of them are measured again
+                setCurrent(tab, current);
+            }
         }
+    }
+
+    private static void setCurrent(TextView tab, boolean current) {
+        ModernUi.setFont(tab, current ? R.font.archivo_bold : R.font.archivo_medium);
+        tab.setTextColor(ModernUi.createButtonText(current ? ModernUi.TEXT : 0xCCFFFFFF));
+        tab.setSelected(current);
     }
 
     /**

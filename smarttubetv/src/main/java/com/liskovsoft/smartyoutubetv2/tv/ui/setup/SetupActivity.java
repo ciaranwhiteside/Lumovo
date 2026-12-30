@@ -29,8 +29,8 @@ public class SetupActivity extends MotherActivity {
         ModernUi.setFont(findViewById(R.id.setup_name), R.font.archivo_medium);
         ModernUi.setTitleFont(findViewById(R.id.setup_title));
         ModernUi.setFont(findViewById(R.id.setup_desc), R.font.archivo_regular);
-        ModernUi.styleButton(findViewById(R.id.setup_signin));
-        ModernUi.styleButton(findViewById(R.id.setup_skip));
+        ModernUi.styleButton(findViewById(R.id.setup_signin), R.drawable.modern_ic_chan);
+        ModernUi.styleButton(findViewById(R.id.setup_skip), R.drawable.modern_ic_play);
 
         findViewById(R.id.setup_signin).setOnClickListener(v -> finishSetup(true));
         findViewById(R.id.setup_skip).setOnClickListener(v -> finishSetup(false));

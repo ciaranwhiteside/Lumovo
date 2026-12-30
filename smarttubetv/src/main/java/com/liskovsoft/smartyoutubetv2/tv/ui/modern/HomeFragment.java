@@ -58,6 +58,7 @@ public class HomeFragment extends Fragment implements BrowseView, HomeNav.Listen
     private static final int SECTION_DELAY_MS = 250;
     private static final int STAGE_DELAY_MS = 150;
     private static final int MOVE_MS = 260;
+    private static final int PREVIEW_MS = 120;
     /** Room for the heading above the selected row */
     private static final int ROW_HEADING = 30;
     private final Handler mHandler = new Handler(Looper.getMainLooper());
@@ -68,6 +69,8 @@ public class HomeFragment extends Fragment implements BrowseView, HomeNav.Listen
     private MoreCards mMoreCards;
     private CrashRestorer mCrashRestorer;
     private BrowseSection mCurrent;
+    /** The focused tab, until the user stops there. Only its loading screen is shown, building its videos would make the tabs stutter. */
+    private BrowseSection mPreview;
     private Fragment mShownFragment;
     private boolean mIsFragmentCreated;
     private boolean mFocusOnContent;
@@ -121,7 +124,7 @@ public class HomeFragment extends Fragment implements BrowseView, HomeNav.Listen
         mProgressBarManager = new ProgressBarManager();
         mMoreCards = new MoreCards(mProgressBarManager);
         mFactory = new BrowseSectionFragmentFactory(row -> {
-            if (mCurrent != null) {
+            if (mCurrent != null && mPreview == null) {
                 focusOnContentIfNeeded();
                 mPresenter.onSectionFocused(mCurrent.getId());
             }
@@ -171,6 +174,10 @@ public class HomeFragment extends Fragment implements BrowseView, HomeNav.Listen
                 return mNav.findTab();
             }
             if (direction == View.FOCUS_DOWN && mNav.hasFocus()) {
+                if (mPreview != null) {
+                    onTabClicked(mPreview);
+                    return focused;
+                }
                 return mContent.getChildCount() > 0 ? mContent : focused;
             }
             // Don't fall from the edges into another part of the screen
@@ -265,7 +272,8 @@ public class HomeFragment extends Fragment implements BrowseView, HomeNav.Listen
 
     /** Upright in Shorts */
     private int getStageWidth() {
-        boolean isUpright = mCurrent != null && mCurrent.getType() == BrowseSection.TYPE_SHORTS_GRID;
+        BrowseSection section = mPreview != null ? mPreview : mCurrent;
+        boolean isUpright = section != null && section.getType() == BrowseSection.TYPE_SHORTS_GRID;
         return isUpright ? mStageHeight * 9 / 16 : mStageHeight * 16 / 9;
     }
 
@@ -276,7 +284,7 @@ public class HomeFragment extends Fragment implements BrowseView, HomeNav.Listen
 
     /** Without videos the space next to the list would stay blank */
     private void checkChannel() {
-        if (isSplit() && !mIsLoading && mShownFragment instanceof MultiVideoGridFragment && !((MultiVideoGridFragment) mShownFragment).hasVideos()) {
+        if (isSplit() && !mIsLoading && mPreview == null && mShownFragment instanceof MultiVideoGridFragment && !((MultiVideoGridFragment) mShownFragment).hasVideos()) {
             mLoading.showChannelMessage(MainUIData.instance(getContext()).isUploadsAutoLoadEnabled() ? R.string.channels_no_videos : R.string.channels_hint_load);
         }
     }
@@ -294,7 +302,7 @@ public class HomeFragment extends Fragment implements BrowseView, HomeNav.Listen
     // Selected video
 
     private void onVideoSelected(Video video) {
-        if (mNav == null || mShownFragment instanceof ErrorDialogFragment || mShownFragment instanceof TabError) {
+        if (mNav == null || mPreview != null || mShownFragment instanceof ErrorDialogFragment || mShownFragment instanceof TabError) {
             return;
         }
 
@@ -359,7 +367,7 @@ public class HomeFragment extends Fragment implements BrowseView, HomeNav.Listen
      * Picture + the first row, or the rows only
      */
     private void updateState() {
-        if (mNav == null || mRowsOffset == 0) {
+        if (mNav == null || mRowsOffset == 0 || mPreview != null) {
             return;
         }
 
@@ -404,7 +412,10 @@ public class HomeFragment extends Fragment implements BrowseView, HomeNav.Listen
     public void onTabFocused(BrowseSection section) {
         mHandler.removeCallbacks(mOpenSection);
 
-        if (section != mCurrent) { // wait until the user stops on a tab
+        if (section == mCurrent) {
+            endPreview();
+        } else { // wait until the user stops on a tab
+            preview(section);
             mOpenSection = () -> openSection(section);
             mHandler.postDelayed(mOpenSection, SECTION_DELAY_MS);
         }
@@ -418,6 +429,7 @@ public class HomeFragment extends Fragment implements BrowseView, HomeNav.Listen
             mFocusOnContent = true;
             openSection(section);
         } else {
+            endPreview();
             focusOnContent(); // before the content is replaced
             mPresenter.onSectionFocused(section.getId()); // refresh
         }
@@ -448,6 +460,40 @@ public class HomeFragment extends Fragment implements BrowseView, HomeNav.Listen
 
     // Sections
 
+    private void preview(BrowseSection section) {
+        mPreview = section;
+        mHandler.removeCallbacks(mEndIfEmpty);
+        showLoading(section);
+        mInfo.animate().cancel();
+        mInfo.setAlpha(0); // the new text is at the same place
+        for (View old : new View[] {mContent, mStage}) {
+            old.animate().alpha(0).setDuration(PREVIEW_MS);
+        }
+    }
+
+    /** Back on the open tab */
+    private void endPreview() {
+        if (mPreview == null) {
+            return;
+        }
+
+        mPreview = null;
+        if (mIsLoading) { // its videos have been ignored
+            openSection(mCurrent);
+        } else {
+            mLoading.hide(1);
+            updateState();
+            checkChannel();
+        }
+    }
+
+    private void showLoading(BrowseSection section) {
+        if (mStageHeight > 0) {
+            mLoading.resize(getStageWidth(), mStageHeight, getInfoWidth());
+        }
+        mLoading.show(section);
+    }
+
     private void openSection(BrowseSection section) {
         if (getActivity() == null || getActivity().isFinishing()) {
             return;
@@ -458,10 +504,11 @@ public class HomeFragment extends Fragment implements BrowseView, HomeNav.Listen
         mHandler.removeCallbacks(mEndIfEmpty);
         mMoreCards.hide(); // more videos of the last section
         mProgressBarManager.disableProgressBar();
-        if (mStageHeight > 0) {
-            mLoading.resize(getStageWidth(), mStageHeight, getInfoWidth());
+        if (section != mPreview) {
+            mPreview = null;
+            showLoading(section);
         }
-        mLoading.show(section);
+        mPreview = null;
         mNav.setCurrentSection(section);
         mFactory.createFragment(new PageRow(new SectionHeaderItem(section)));
         show(mFactory.getCurrentFragment());
@@ -572,6 +619,7 @@ public class HomeFragment extends Fragment implements BrowseView, HomeNav.Listen
         mHandler.removeCallbacks(mOpenSection);
 
         if (mCurrent != null && mCurrent.getId() == section.getId() && mFactory.getCurrentFragment() != null) {
+            endPreview();
             focusOnContentIfNeeded();
             mPresenter.onSectionFocused(section.getId()); // refresh
         } else {
@@ -594,6 +642,10 @@ public class HomeFragment extends Fragment implements BrowseView, HomeNav.Listen
 
     @Override
     public void updateSection(VideoGroup group) {
+        if (isIgnored()) {
+            return;
+        }
+
         boolean isSync = group.getAction() == VideoGroup.ACTION_SYNC; // a watched video, maybe of another tab
         if (!(mShownFragment instanceof TabError) || !group.isEmpty() && !isSync) { // the message stays while SmartTube tries again
             show(mFactory.getCurrentFragment()); // restore after the error fragment
@@ -615,6 +667,11 @@ public class HomeFragment extends Fragment implements BrowseView, HomeNav.Listen
                 mHandler.post(mMoreCards::hide);
             }
         }
+    }
+
+    /** The user has moved on before the tab was loaded. See {@link #endPreview()}. */
+    private boolean isIgnored() {
+        return mPreview != null && mIsLoading;
     }
 
     @Override
@@ -641,6 +698,10 @@ public class HomeFragment extends Fragment implements BrowseView, HomeNav.Listen
     public void showError(ErrorFragmentData data) {
         if (mStageHeight == 0) {
             mEarlyError = data;
+            return;
+        }
+
+        if (mPreview != null) {
             return;
         }
 
@@ -685,7 +746,7 @@ public class HomeFragment extends Fragment implements BrowseView, HomeNav.Listen
         // Essential. Need to run on the main thread.
         mHandler.post(show ? () -> mMoreCards.show(mContent) : mMoreCards::hide);
         mHandler.removeCallbacks(mEndIfEmpty);
-        if (!show) {
+        if (!show && mPreview == null) {
             mHandler.postDelayed(mEndIfEmpty, 1_000);
             mHandler.removeCallbacks(mCheckChannel);
             mHandler.postDelayed(mCheckChannel, 400);

@@ -27,6 +27,7 @@ class TabScene extends SceneView {
 
     TabScene(Context context) {
         super(context);
+        preload(FILMS);
     }
 
     /**

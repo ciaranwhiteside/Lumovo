@@ -547,6 +547,20 @@ public class SceneView extends AppCompatImageView {
         canvas.drawBitmap(getBitmap(resId), null, mRect, mFilm);
     }
 
+    /** Decoded while drawing, each new picture would be a late frame */
+    void preload(int... resIds) {
+        new Thread(() -> {
+            for (int resId : resIds) {
+                Bitmap bitmap = BitmapFactory.decodeResource(getResources(), resId);
+                post(() -> {
+                    if (mBitmaps.get(resId) == null) {
+                        mBitmaps.put(resId, bitmap);
+                    }
+                });
+            }
+        }).start();
+    }
+
     private Bitmap getBitmap(@DrawableRes int resId) {
         Bitmap bitmap = mBitmaps.get(resId);
         if (bitmap == null) {

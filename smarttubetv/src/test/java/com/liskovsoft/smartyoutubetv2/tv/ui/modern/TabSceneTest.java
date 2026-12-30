@@ -8,12 +8,14 @@ import android.content.res.Resources;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 
+import com.liskovsoft.smartyoutubetv2.common.app.models.data.BrowseSection;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 
 import java.lang.reflect.Field;
@@ -37,6 +39,20 @@ public class TabSceneTest {
         }
 
         assertTrue("Found " + count, count >= 17);
+    }
+
+    @Test
+    public void everyDescribedTabHasItsOwnIcon() {
+        Resources resources = RuntimeEnvironment.application.getResources();
+
+        for (Field text : R.string.class.getFields()) {
+            String name = text.getName().replace("loading_", "");
+            int icon = resources.getIdentifier("icon_" + name, "drawable", RuntimeEnvironment.application.getPackageName());
+            if (text.getName().startsWith("loading_") && icon > 0) {
+                int modernIcon = TabLoading.getIcon(RuntimeEnvironment.application, new BrowseSection(1, name, BrowseSection.TYPE_ROW, icon));
+                assertTrue(name, resources.getResourceEntryName(modernIcon).startsWith("modern_ic_"));
+            }
+        }
     }
 
     @Test(expected = Resources.NotFoundException.class)

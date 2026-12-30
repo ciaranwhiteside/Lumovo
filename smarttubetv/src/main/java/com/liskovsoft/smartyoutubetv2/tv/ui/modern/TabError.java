@@ -12,6 +12,7 @@ import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
@@ -21,6 +22,7 @@ import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.BrowseSection;
 import com.liskovsoft.smartyoutubetv2.common.app.models.errors.CategoryEmptyError;
 import com.liskovsoft.smartyoutubetv2.common.app.models.errors.ErrorFragmentData;
+import com.liskovsoft.smartyoutubetv2.common.app.models.errors.PasswordError;
 import com.liskovsoft.smartyoutubetv2.common.app.models.errors.SignInError;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 
@@ -82,11 +84,11 @@ public class TabError extends Fragment {
         texts.addView(buttons);
 
         if (mData.getActionText() != null && !mIsDisconnected) {
-            addButton(buttons, mData.getActionText(), v -> mData.onAction());
+            addButton(buttons, mData.getActionText(), mData instanceof PasswordError ? R.drawable.modern_ic_lock : R.drawable.modern_ic_chan, v -> mData.onAction());
         }
 
         if (!(mData instanceof SignInError) || getEmptyText(context, mSection) == 0 || mIsDisconnected) { // otherwise signing in is what helps
-            addButton(buttons, getString(R.string.error_retry), v -> mRetry.run());
+            addButton(buttons, getString(R.string.error_retry), R.drawable.modern_ic_retry, v -> mRetry.run());
         }
 
         String error = getTechnicalError(context, mData);
@@ -100,7 +102,7 @@ public class TabError extends Fragment {
             int side = getResources().getDimensionPixelSize(R.dimen.modern_side);
             params.setMargins(side, getTop() + mHeight + ModernUi.dp(context, 20), side, 0);
             root.addView(details, params);
-            addButton(buttons, getString(R.string.error_details), v -> {
+            addButton(buttons, getString(R.string.error_details), R.drawable.modern_ic_info, v -> {
                 boolean isShown = details.getVisibility() == View.VISIBLE;
                 details.setVisibility(isShown ? View.GONE : View.VISIBLE);
                 ((TextView) v).setText(isShown ? R.string.error_details : R.string.error_details_hide);
@@ -126,10 +128,10 @@ public class TabError extends Fragment {
         return getResources().getDimensionPixelSize(R.dimen.modern_stage_top) - getResources().getDimensionPixelSize(R.dimen.modern_header_height);
     }
 
-    private void addButton(LinearLayout parent, String text, View.OnClickListener listener) {
+    private void addButton(LinearLayout parent, String text, @DrawableRes int iconResId, View.OnClickListener listener) {
         TextView button = new TextView(parent.getContext());
         button.setText(text);
-        ModernUi.styleButton(button);
+        ModernUi.styleButton(button, iconResId);
         button.setMaxLines(1);
         button.setOnClickListener(listener);
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);

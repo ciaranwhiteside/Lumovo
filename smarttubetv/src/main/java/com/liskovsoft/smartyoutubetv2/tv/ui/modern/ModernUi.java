@@ -210,6 +210,17 @@ public class ModernUi {
         button.setFocusable(true);
     }
 
+    public static void styleButton(TextView button, @DrawableRes int iconResId) {
+        styleButton(button);
+        setButtonIcon(button, iconResId);
+        button.setCompoundDrawablePadding(dp(button.getContext(), 8));
+        button.setPaddingRelative(dp(button.getContext(), 18), 0, dp(button.getContext(), 24), 0);
+    }
+
+    public static void setButtonIcon(TextView button, @DrawableRes int iconResId) {
+        button.setCompoundDrawablesRelative(createIcon(button.getContext(), iconResId, 20, createButtonText()), null, null, null);
+    }
+
     public static ColorStateList createButtonText() {
         return createButtonText(TEXT);
     }

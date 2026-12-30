@@ -12,6 +12,7 @@ import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import androidx.annotation.DrawableRes;
 import androidx.annotation.StringRes;
 
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
@@ -25,7 +26,7 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.browse.video.GridFragmentHelper;
  * Everything is where its replacement will be, so nothing jumps.
  */
 public class TabLoading extends FrameLayout {
-    /** Tabs that are faster don't need it */
+    /** Channels that are faster don't need it */
     private static final int DELAY_MS = 300;
     private static final int FADE_MS = 220;
     /** Before the new text is readable at the same place */
@@ -115,8 +116,7 @@ public class TabLoading extends FrameLayout {
         setSplit(section.getType() == BrowseSection.TYPE_MULTI_GRID, true);
         mCards.type = section.getType();
         mScene.loop(name, section.getResId());
-
-        appear(DELAY_MS);
+        setVisibility(VISIBLE); // at once: the tab answers to the remote
         postDelayed(mSlow, SLOW_MS);
     }
 
@@ -199,13 +199,38 @@ public class TabLoading extends FrameLayout {
         });
     }
 
-    /** The icon of the tab without its prefix */
     /** @param time 0 to 1 */
     static int getLight(float time, int place) {
         double wave = Math.cos(2 * Math.PI * (time * 2 - place * .09));
         return Color.argb((int) (28 + 14 * wave), 255, 255, 255);
     }
 
+    @DrawableRes
+    static int getIcon(Context context, BrowseSection section) {
+        switch (getName(context, section)) {
+            case "home": return R.drawable.modern_ic_home;
+            case "shorts": return R.drawable.modern_ic_shorts;
+            case "trending": return R.drawable.modern_ic_trend;
+            case "kids_home": return R.drawable.modern_ic_kids;
+            case "sports": return R.drawable.modern_ic_sports;
+            case "live": return R.drawable.modern_ic_live;
+            case "gaming": return R.drawable.modern_ic_game;
+            case "news": return R.drawable.modern_ic_news;
+            case "music": return R.drawable.modern_ic_music;
+            case "channels": return R.drawable.modern_ic_chan;
+            case "blocked_channels": return R.drawable.modern_ic_eye_off;
+            case "subscriptions": return R.drawable.modern_ic_subs;
+            case "history": return R.drawable.modern_ic_clock;
+            case "my_videos": return R.drawable.modern_ic_camera;
+            case "notification": return R.drawable.modern_ic_bell;
+            case "pin": return R.drawable.modern_ic_pin;
+            case "playlist":
+            case "queue": return R.drawable.modern_ic_list;
+            default: return section.getResId() > 0 ? section.getResId() : R.drawable.modern_ic_play; // added by SmartTube later
+        }
+    }
+
+    /** The icon of the tab without its prefix */
     static String getName(Context context, BrowseSection section) {
         if (section.getId() == MediaGroup.TYPE_MY_VIDEOS) {
             return "my_videos"; // has the icon of the playlists

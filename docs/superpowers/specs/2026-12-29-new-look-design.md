@@ -22,13 +22,15 @@ instead of sitting next to it, and keeps receiving SmartTube's fixes without man
   that only moves forward (faster once YouTube has answered), until the first frame. After 8 s it says that it takes longer.
   The spinner is for pauses during a video, and when the controls are shown (`LoadingScreen`).
 - **Loading a tab:** each tab has its own moving picture, a line about what is being loaded, and empty cards.
-  They are exactly where the videos will be, so nothing jumps (`TabLoading`, `TabScene`). It appears after 0.3 s, so fast
-  tabs don't flash. Tabs that SmartTube adds later and pinned channels get a picture with their icon.
+  They are exactly where the videos will be, so nothing jumps (`TabLoading`, `TabScene`). It appears as soon as
+  a tab has the focus. The tab itself is only built once the user stops there, otherwise flicking through the tabs stutters. Tabs that SmartTube adds later and pinned channels get a picture with their icon.
   In Shorts the big picture is upright, while loading and afterwards. While more videos load, empty cards continue
   the list after the last video (`MoreCards`). Channel pages and the search start with them too.
 - **A tab without videos** says in one sentence what belongs there or what went wrong, next to the picture of the tab,
   with "Sign in" or "Try again". The technical error is behind "Show details" (`TabError`). SmartTube still tries
   again by itself after 30 seconds.
+- **Icons** are in lists that people scan and on buttons that do something (`TabLoading.getIcon`, `OptionHelp`,
+  `ModernUi.styleButton`). The tabs at the top have none: fewer of them would fit.
 - **The Channels tab** has no big picture: a list with whole names and next to it the videos of the chosen channel
   (`ChannelColumns` has the sizes, also for its loading screen). The heading names what has the focus, a channel or a video.
   The channel stays marked while its videos have the focus, and Back returns to it. A red dot means new videos.
