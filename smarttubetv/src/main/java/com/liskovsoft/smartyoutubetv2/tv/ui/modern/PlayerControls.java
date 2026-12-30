@@ -103,4 +103,7 @@ public interface PlayerControls {
     void click(int id);
     boolean longClick(int id);
     void openAllControls();
+    /** @return false in the child mode */
+    boolean canArrange();
+    void arrangeButtons();
 }

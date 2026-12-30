@@ -15,6 +15,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.LiveStatePro
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.SeekBarSegment;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.controller.PlayerView;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.ModernUi;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.PlayerButtons;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.PlayerControls;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.PlayerTitlePresenter;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.Tone;
@@ -276,6 +277,11 @@ public abstract class MaxControlsVideoPlayerGlue<T extends PlayerAdapter>
             getTransportViewHolder().setControlsMode(ViewHolder.CONTROLS_MODE_FULL);
             getTransportViewHolder().mButtons.focusButton(id);
         }
+    }
+
+    /** @return null in the Legacy look */
+    public PlayerButtons getButtons() {
+        return getTransportViewHolder() != null ? getTransportViewHolder().mButtons : null;
     }
 
     public boolean isButtonsFocused() {

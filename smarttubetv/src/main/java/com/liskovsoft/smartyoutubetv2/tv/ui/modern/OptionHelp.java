@@ -103,6 +103,7 @@ class OptionHelp {
             {R.string.pin_unpin_from_sidebar, R.drawable.modern_ic_pin},
             {R.string.save_playlist, R.drawable.modern_ic_plus},
             {R.string.save_remove_playlist, R.drawable.modern_ic_plus},
+            {R.string.move_tab, R.drawable.modern_ic_move},
             {R.string.unpin_from_sidebar, R.drawable.modern_ic_pin},
             {R.string.remove_playlist, R.drawable.modern_ic_bin},
             {R.string.add_video_to_watch_later, R.drawable.modern_ic_add},

@@ -22,4 +22,6 @@ public interface BrowseView {
     void focusOnContent();
     boolean isEmpty();
     void updateBadge();
+    /** Let the user move it with the remote */
+    default void startMoving(BrowseSection section) {}
 }

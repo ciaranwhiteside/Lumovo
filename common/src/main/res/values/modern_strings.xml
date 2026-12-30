@@ -219,4 +219,8 @@
     <string name="add_hidden_word">Add a word or phrase</string>
     <string name="hide_by_word_of_title">Hide videos with a word…</string>
     <string name="word_hidden">Videos with “%s” in the title are hidden from your feeds</string>
+    <string name="move_tab">Move this tab</string>
+    <string name="move_tab_hint">Left and right move the tab, OK puts it down</string>
+    <string name="arrange_buttons">Arrange buttons</string>
+    <string name="arrange_buttons_hint">OK picks up a button, left and right move it. Back to finish.</string>
 </resources>

@@ -570,6 +570,12 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         updateSections();
     }
 
+    /** The view has already moved it */
+    public void moveSection(BrowseSection section, BrowseSection other) {
+        getSidebarService().moveSection(section.getId(), other.getId());
+        sortSections();
+    }
+
     public void renameSection(BrowseSection section) {
         mCurrentSection = section; // move current focus
         getSidebarService().renameSection(section.getId(), section.getTitle());

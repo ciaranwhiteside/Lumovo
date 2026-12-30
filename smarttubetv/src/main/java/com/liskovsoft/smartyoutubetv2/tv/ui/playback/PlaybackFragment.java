@@ -932,6 +932,15 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
             mPanel.openControls(mPlayerGlue);
             makeRoomForPanel(PlayerPanel.CONTROLS_WIDTH);
         }
+
+        @Override
+        public void onArrangeButtons() {
+            closePanel();
+            showOverlay(true);
+            if (mPlayerGlue.getButtons() != null) {
+                mPlayerGlue.getButtons().startArranging();
+            }
+        }
     }
 
     // Begin Ui events
@@ -1382,7 +1391,8 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
     @Override
     public boolean isControlsShown() {
-        return isControlsOverlayVisible() && getPlayerRowIndex() == 0 && !isPanelShown();
+        return isControlsOverlayVisible() && getPlayerRowIndex() == 0 && !isPanelShown()
+                && (mPlayerGlue == null || mPlayerGlue.getButtons() == null || !mPlayerGlue.getButtons().isArranging()); // don't hide them meanwhile
     }
 
     @Override
@@ -1545,7 +1555,18 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
     @Override
     protected boolean onPromptKey(KeyEvent event) {
-        return mPrompt != null && mPrompt.onKey(event);
+        if (mPrompt != null && mPrompt.onKey(event)) {
+            return true;
+        }
+
+        if (mPlayerGlue != null && mPlayerGlue.getButtons() != null && isControlsOverlayVisible() && mPlayerGlue.getButtons().onArrangeKey(event)) {
+            if (!mPlayerGlue.getButtons().isArranging()) {
+                mPlaybackPresenter.onControlsShown(true); // hide them later again
+            }
+            return true;
+        }
+
+        return false;
     }
 
     private void openBrowsePanel() {

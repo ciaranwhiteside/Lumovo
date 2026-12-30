@@ -441,6 +441,19 @@ public class HomeFragment extends Fragment implements BrowseView, HomeNav.Listen
     }
 
     @Override
+    public void startMoving(BrowseSection section) {
+        mNav.startMoving(section);
+    }
+
+    @Override
+    public void onTabMoved(BrowseSection section, BrowseSection other) {
+        int index = indexOf(other);
+        mSections.remove(section);
+        mSections.add(index, section);
+        mPresenter.moveSection(section, other);
+    }
+
+    @Override
     public void onSettingsClicked() {
         String password = GeneralData.instance(getContext()).getSettingsPassword();
 
