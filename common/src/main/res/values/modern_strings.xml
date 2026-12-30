@@ -40,6 +40,10 @@
     <string name="settings_block_desc">SponsorBlock skips paid messages inside videos. Viewers mark them, and the coloured marks on the timeline show what will be skipped.</string>
     <string name="settings_dearrow_desc">DeArrow swaps shouty titles and thumbnails for calmer ones, chosen by other viewers.</string>
     <string name="settings_backup_desc">Saves your settings and accounts on this device. Press OK to choose.</string>
+    <string name="backup_private">Contains your sign-in. Don\'t share this file.</string>
+    <string name="backup_damaged">This backup is damaged or incomplete, so it wasn\'t restored.</string>
+    <string name="backup_failed">The backup couldn\'t be saved. Check that there is enough free space.</string>
+    <string name="signin_again">You\'ve been signed out. Please sign in again.</string>
     <string name="accounts_title">Who\'s watching?</string>
     <string name="accounts_hint">Hold OK on an account to choose which ones are shown here.</string>
     <string name="accounts_none">No account</string>

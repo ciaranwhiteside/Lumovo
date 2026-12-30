@@ -8,7 +8,9 @@ import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager.AccountChangeListener;
 
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public class AccountsData implements AccountChangeListener {
@@ -19,14 +21,15 @@ public class AccountsData implements AccountChangeListener {
     private final AppPrefs mAppPrefs;
     private boolean mIsSelectAccountOnBootEnabled;
     private boolean mIsPasswordAccepted;
+    private boolean mIsPasswordById;
     private final Map<String, PasswordItem> mPasswords = new HashMap<>();
 
     private static class PasswordItem {
-        public String accountName;
+        public String accountId;
         public String password;
 
-        public PasswordItem(String accountName, String password) {
-            this.accountName = accountName;
+        public PasswordItem(String accountId, String password) {
+            this.accountId = accountId;
             this.password = password;
         }
 
@@ -43,7 +46,7 @@ public class AccountsData implements AccountChangeListener {
         @NonNull
         @Override
         public String toString() {
-            return Helpers.mergeObj(accountName, password);
+            return Helpers.mergeObj(accountId, password);
         }
     }
 
@@ -72,17 +75,17 @@ public class AccountsData implements AccountChangeListener {
     }
 
     public void setAccountPassword(String password) {
-        mPasswords.put(getAccountName(), new PasswordItem(getAccountName(), password));
+        mPasswords.put(getAccountId(), new PasswordItem(getAccountId(), password));
 
         persistState();
     }
 
     public String getAccountPassword() {
-        if (getAccountName() == null) {
+        if (getAccountId() == null) {
             return null;
         }
 
-        PasswordItem passwordItem = mPasswords.get(getAccountName());
+        PasswordItem passwordItem = mPasswords.get(getAccountId());
 
         return passwordItem != null ? passwordItem.password : null;
     }
@@ -108,24 +111,50 @@ public class AccountsData implements AccountChangeListener {
         if (passwords != null) {
             for (String passwordSpec : passwords) {
                 PasswordItem item = PasswordItem.fromString(passwordSpec);
-                mPasswords.put(item.accountName, item);
+                mPasswords.put(item.accountId, item);
             }
         }
+
+        mIsPasswordById = Helpers.parseBoolean(split, 4, false);
+        copyPasswordsByName();
+    }
+
+    /**
+     * SmartTube keeps them by name. Every account with that name stays locked.
+     */
+    private void copyPasswordsByName() {
+        List<Account> accounts = mIsPasswordById ? Collections.emptyList() : AccountIds.getStored(mContext);
+
+        if (accounts.isEmpty()) {
+            return;
+        }
+
+        for (Account account : accounts) {
+            PasswordItem item = mPasswords.get(account.getName());
+            if (item != null) {
+                String id = AccountIds.getId(account);
+                mPasswords.put(id, new PasswordItem(id, item.password));
+            }
+        }
+
+        mIsPasswordById = true;
+        persistState();
     }
 
     private void persistState() {
         mAppPrefs.setData(ACCOUNTS_DATA, Helpers.mergeData(
-                mIsSelectAccountOnBootEnabled, null, null, Helpers.mergeArray(mPasswords.values().toArray())
+                mIsSelectAccountOnBootEnabled, null, null, Helpers.mergeArray(mPasswords.values().toArray()), mIsPasswordById
         ));
     }
 
-    private String getAccountName() {
+    private String getAccountId() {
         Account account = MediaServiceManager.instance().getSelectedAccount();
-        return account != null ? account.getName() : null;
+        return account != null ? AccountIds.getId(account) : null;
     }
 
     @Override
     public void onAccountChanged(Account account) {
         mIsPasswordAccepted = false;
+        copyPasswordsByName();
     }
 }

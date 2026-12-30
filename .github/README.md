@@ -4,7 +4,7 @@
 underneath is SmartTube, made by yuliskov and its contributors. This is not an official SmartTube app, so
 please report problems here and not there.
 
-It installs next to SmartTube and doesn't touch its settings.
+It installs next to SmartTube and doesn't touch its settings. It needs Android 7.1 or newer.
 
 ## How it stays up to date
 

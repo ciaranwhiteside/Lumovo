@@ -26,6 +26,10 @@ public class CategoryEmptyError implements ErrorFragmentData {
 
     @Override
     public String getMessage() {
+        if (isSignInError()) {
+            return mContext.getString(R.string.signin_again);
+        }
+
         String result = mContext.getString(R.string.msg_cant_load_content);
         if (mError != null && !Helpers.containsAny(mError.getMessage(), RxHelper.NULL_RESULT)) {
             String className = mError.getClass().getSimpleName();
@@ -37,6 +41,10 @@ public class CategoryEmptyError implements ErrorFragmentData {
 
     @Override
     public String getActionText() {
-        return mError != null && Helpers.startsWith(mError.getMessage(), "AuthError") ? mContext.getString(R.string.action_signin) : null;
+        return isSignInError() ? mContext.getString(R.string.action_signin) : null;
+    }
+
+    private boolean isSignInError() {
+        return mError != null && Helpers.startsWith(mError.getMessage(), "AuthError");
     }
 }

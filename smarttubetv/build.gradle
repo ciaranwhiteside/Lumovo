@@ -162,6 +162,8 @@ android {
         // The fork. The libraries don't have this flavor and use the one of SmartTube's beta.
         stlumovo {
             applicationId "app.lumovo"
+            // 7.1. On older ones SmartTube accepts any certificate, so others could read the sign-in.
+            minSdkVersion 25
             targetSdkVersion project.properties.compileSdkVersion
             matchingFallbacks = ['stbeta']
 

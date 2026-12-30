@@ -75,7 +75,7 @@ public class AccountSettingsPresenter extends BasePresenter<Void> {
 
         Account account = getSignInService().getSelectedAccount();
         int accountIndex = accounts != null ? accounts.indexOf(account) : -1;
-        CharSequence accountIcon = accountIndex != -1 ? Utils.icon(icons.get(accountIndex)) : null;
+        CharSequence accountIcon = accountIndex != -1 ? Utils.icon(icons.get(accountIndex)) : "";
         settingsPresenter.showDialog(account != null ? TextUtils.concat(accountIcon, " ", account.getName())
                 : getContext().getString(R.string.settings_accounts), this::unhold);
     }

@@ -39,10 +39,13 @@ public class BackupAndRestoreHelper implements OnResult {
         mContext = context;
     }
 
-    public void exportAppMediaFolder() {
+    /**
+     * @return false if the backup couldn't be written
+     */
+    public boolean exportAppMediaFolder() {
         File mediaDir = FileHelpers.getExternalMediaDirectory(mContext);
         File dataDir = new File(mediaDir, "data");
-        if (!dataDir.exists() || FileHelpers.isEmpty(dataDir) || VERSION.SDK_INT < 29) return;
+        if (!dataDir.exists() || FileHelpers.isEmpty(dataDir) || VERSION.SDK_INT < 29) return true;
 
         String backupZipName = getSavedBackupZipName();
 
@@ -60,15 +63,25 @@ public class BackupAndRestoreHelper implements OnResult {
             file = new MediaStoreFile(mContext, backupZipName, BACKUP_FOLDER_NAME);
         }
 
-        if (file.isWritable()) {
-            final File zipFile = new File(mediaDir, backupZipName);
-            ZipHelper2.zipDirectory(dataDir, zipFile);
+        if (!file.isWritable()) {
+            return false;
+        }
 
-            if (zipFile.exists()) {
-                file.copyFrom(zipFile);
-                // Delete temporary zip
-                zipFile.delete();
+        final File zipFile = new File(mediaDir, backupZipName);
+        try {
+            // Don't replace the previous backup with a half one
+            if (!ZipHelper2.zipDirectory(dataDir, zipFile)) {
+                return false;
             }
+
+            file.copyFrom(zipFile);
+            return true;
+        } catch (Exception e) { // no space left
+            e.printStackTrace();
+            return false;
+        } finally {
+            // Delete temporary zip
+            zipFile.delete();
         }
 
         //Uri uri = FileProvider.getUriForFile(
@@ -168,9 +181,16 @@ public class BackupAndRestoreHelper implements OnResult {
         );
     }
 
+    /**
+     * @throws IllegalStateException if the zip is damaged
+     */
     public void unpackTempZip(File tempZip) {
         if (!tempZip.exists()) {
             return;
+        }
+
+        if (!ZipHelper.isComplete(tempZip)) {
+            throw new IllegalStateException(mContext.getString(R.string.backup_damaged));
         }
 
         // Target folder: /Android/media/<package>/data
@@ -180,12 +200,9 @@ public class BackupAndRestoreHelper implements OnResult {
         // Remove old data
         if (dataDir.exists()) FileHelpers.delete(dataDir);
 
-        if (ZipHelper2.hasRootDir(tempZip, "data")) {
-            // Unpack ZIP with data folder
-            ZipHelper2.unzip(tempZip, mediaDir);
-        } else {
-            // Seems we've packed the contents of the data dir not data itself
-            ZipHelper2.unzip(tempZip, dataDir);
+        // Without the data folder: seems we've packed the contents of the data dir not data itself
+        if (!ZipHelper2.unzip(tempZip, ZipHelper2.hasRootDir(tempZip, "data") ? mediaDir : dataDir)) {
+            throw new IllegalStateException(mContext.getString(R.string.backup_damaged));
         }
 
         // Delete the temporary ZIP
@@ -222,9 +239,13 @@ public class BackupAndRestoreHelper implements OnResult {
         // Copy ZIP from URI to the temporary file
         String backupZipName = getSavedBackupZipName();
         File tempZip = new File(mediaDir, backupZipName);
-        copyUriToFile(zipUri, tempZip);
+        try {
+            copyUriToFile(zipUri, tempZip);
 
-        unpackTempZip(tempZip);
+            unpackTempZip(tempZip);
+        } finally {
+            tempZip.delete();
+        }
     }
 
     private void copyUriToDir(Uri uri, File targetDir) {

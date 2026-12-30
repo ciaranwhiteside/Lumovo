@@ -133,7 +133,10 @@ public class GDriveBackupManager {
         File source = new File(FileHelpers.getExternalMediaDirectory(mContext), "data");
         new BackupAndRestoreManager(mContext).backupToDir(source);
         File zipFile = new File(mContext.getCacheDir(), BACKUP_NAME);
-        ZipHelper.zipFolder(source, zipFile, null);
+        if (!ZipHelper.zipFolder(source, zipFile, null)) { // don't replace the previous backup with a half one
+            MessageHelpers.showLongMessage(mContext, R.string.backup_failed);
+            return;
+        }
 
         Observable<Void> uploadFile = DriveService.uploadFile(zipFile, Uri.parse(String.format("%s/%s", backupDir, BACKUP_NAME)));
 
@@ -167,13 +170,12 @@ public class GDriveBackupManager {
                 .subscribeOn(Schedulers.io())
                 .observeOn(Schedulers.io()) // run subscribe on separate thread
                 .subscribe(names -> {
-                    if (names == null)
-                        return;
+                    // The new format is here, but couldn't be used
+                    if (names == null || names.isEmpty() || names.contains(BACKUP_NAME))
+                        throw new IllegalStateException(mContext.getString(R.string.backup_damaged));
 
-                    // remove old data
-                    for (String dataDir : mDataDirs) {
-                        FileHelpers.delete(dataDir);
-                    }
+                    File downloaded = new File(mContext.getCacheDir(), "restore");
+                    FileHelpers.delete(downloaded);
 
                     for (String name : names) {
                         if (name == null)
@@ -181,9 +183,17 @@ public class GDriveBackupManager {
 
                         MessageHelpers.showLongMessage(mContext, mContext.getString(R.string.app_restore) + "\n" + name);
 
-                        DriveService.getFile(Uri.parse(String.format("%s/%s", backupDir, name)))
-                                .blockingSubscribe(inputStream -> FileHelpers.copy(inputStream, new File(mSharedPrefs, fixAltPackageName(name))));
+                        FileHelpers.copy(DriveService.getFile(Uri.parse(String.format("%s/%s", backupDir, name))).blockingFirst(),
+                                new File(downloaded, fixAltPackageName(name)));
                     }
+
+                    // remove old data, now that everything has arrived
+                    for (String dataDir : mDataDirs) {
+                        FileHelpers.delete(dataDir);
+                    }
+
+                    FileHelpers.copy(downloaded, new File(mSharedPrefs));
+                    FileHelpers.delete(downloaded);
 
                     // NOTE: Don't restart the app, just kill. The reboot will broke the files.
                     // To apply settings we need to kill the app
@@ -202,7 +212,11 @@ public class GDriveBackupManager {
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(inputStream -> {
                     File zipFile = new File(mContext.getCacheDir(), BACKUP_NAME);
+                    FileHelpers.delete(zipFile);
                     FileHelpers.copy(inputStream, zipFile);
+
+                    if (!ZipHelper.isComplete(zipFile))
+                        throw new IllegalStateException(mContext.getString(R.string.backup_damaged));
 
                     File sharedPrefs = new File(mSharedPrefs);
 
@@ -211,11 +225,11 @@ public class GDriveBackupManager {
                         FileHelpers.delete(dataDir);
                     }
 
-                    if (ZipHelper.hasDirectories(zipFile)) { // the new format, dirs: /files /share_prefs
-                        ZipHelper.unzipToFolder(zipFile, new File(mRootDir));
-                    } else { // the old format: only xml files
-                        ZipHelper.unzipToFolder(zipFile, sharedPrefs);
-                    }
+                    // the new format, dirs: /files /share_prefs
+                    // the old format: only xml files
+                    if (!ZipHelper.unzipToFolder(zipFile, ZipHelper.hasDirectories(zipFile) ? new File(mRootDir) : sharedPrefs))
+                        throw new IllegalStateException(mContext.getString(R.string.backup_damaged));
+
                     fixFileNames(sharedPrefs);
 
                     // NOTE: Don't restart the app, just kill. The reboot will broke the files.

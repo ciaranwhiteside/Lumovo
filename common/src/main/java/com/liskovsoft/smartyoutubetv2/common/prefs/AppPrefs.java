@@ -42,10 +42,19 @@ public class AppPrefs extends SharedPreferencesBase implements AccountChangeList
 
     private void initProfiles() {
         MediaServiceManager.instance().addAccountListener(this);
+
+        if (AccountIds.copyProfiles(this)) {
+            for (Account account : AccountIds.getStored(getContext())) {
+                if (account.isSelected()) {
+                    selectProfile(account);
+                }
+            }
+        }
     }
 
     @Override
     public void onAccountChanged(Account account) {
+        AccountIds.copyProfiles(this);
         selectProfile(account);
         onProfileChanged();
     }
@@ -167,7 +176,7 @@ public class AppPrefs extends SharedPreferencesBase implements AccountChangeList
     }
 
     private void selectProfile(Account account) {
-        String profileName = account != null && account.getName() != null ? account.getName().replace(" ", "_") : ANONYMOUS_PROFILE_NAME;
+        String profileName = account != null && account.getName() != null ? AccountIds.toFileName(AccountIds.getId(account)) : ANONYMOUS_PROFILE_NAME;
 
         setProfileName(profileName);
     }

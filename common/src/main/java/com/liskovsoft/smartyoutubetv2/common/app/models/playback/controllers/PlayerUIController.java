@@ -50,6 +50,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+import java.util.regex.Pattern;
 
 public class PlayerUIController extends BasePlayerController {
     private static final String TAG = PlayerUIController.class.getSimpleName();
@@ -293,9 +294,13 @@ public class PlayerUIController extends BasePlayerController {
         return format.isDefault() ? 0 : format.getTitle() != null && format.getTitle().toString().toLowerCase().startsWith(userLanguage) ? 1 : 2;
     }
 
+    /** "Automatic" in every language of the app, as YouTube writes it */
+    private static final Pattern SPOKEN = Pattern.compile("\\(.*(auto|avto|otomat|samodej|tự động|авто|аўта|ауто|αυτ|ავტო|ավտո|אוטומט"
+            + "|تلقائ|خودکار|अपने-आप|自動|自动|자동|อัตโนมัติ|ఆటోమేటిక్).*\\)");
+
     /** english (auto-generated): what is said in the video, not a translation. YouTube names it in the language of the user. */
     static boolean isSpoken(String title) {
-        return title.toLowerCase().matches(".*\\(.*auto.*\\).*");
+        return SPOKEN.matcher(title.toLowerCase()).find();
     }
 
     /** german (austria) */

@@ -128,25 +128,31 @@ public class BackupAndRestoreManager implements MotherActivity.OnPermissions {
         }
     }
 
-    public void checkPermAndBackup() {
-        if (FileHelpers.isExternalStorageWritable()) {
-            if (hasStoragePermissions(mContext)) {
-                backupData();
-            } else {
-                mPendingHandler = this::backupData;
-                verifyStoragePermissionsAndReturn();
-            }
+    /**
+     * @return false if the backup couldn't be written
+     */
+    public boolean checkPermAndBackup() {
+        if (!FileHelpers.isExternalStorageWritable()) {
+            return false;
         }
+
+        if (hasStoragePermissions(mContext)) {
+            return backupData();
+        }
+
+        mPendingHandler = this::backupData;
+        verifyStoragePermissionsAndReturn();
+        return true;
     }
 
-    public void backupData() {
+    public boolean backupData() {
         Log.d(TAG, "App has been updated or installed. Doing data backup...");
 
         File currentBackup = getBackup();
 
         if (currentBackup == null || !hasStoragePermissions(mContext)) {
             Log.d(TAG, "Oops. Backup location not writable.");
-            return;
+            return false;
         }
 
         //if (hasAccessOnlyToAppFolders()) {
@@ -174,11 +180,12 @@ public class BackupAndRestoreManager implements MotherActivity.OnPermissions {
         backupToDir(currentBackup);
 
         if (hasAccessOnlyToAppFolders()) {
-            mHelper.exportAppMediaFolder();
-        } else {
-            RxHelper.disposeActions(mZipAction);
-            mZipAction = RxHelper.runAsync(this::saveDataToZip);
+            return mHelper.exportAppMediaFolder();
         }
+
+        RxHelper.disposeActions(mZipAction);
+        mZipAction = RxHelper.runAsync(this::saveDataToZip);
+        return true;
     }
 
     public void backupToDir(File target) {
@@ -407,7 +414,11 @@ public class BackupAndRestoreManager implements MotherActivity.OnPermissions {
         if (files != null) {
             for (File file : files) {
                 if (file.getName().endsWith(".zip")) {
-                    mHelper.unpackTempZip(file);
+                    try {
+                        mHelper.unpackTempZip(file);
+                    } catch (IllegalStateException e) {
+                        MessageHelpers.showLongMessage(mContext, file.getName() + ": " + e.getMessage());
+                    }
                     // More than one zip file
                     //break;
                 }

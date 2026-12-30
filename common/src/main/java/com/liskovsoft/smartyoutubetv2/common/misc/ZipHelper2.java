@@ -9,12 +9,14 @@ import java.util.zip.ZipInputStream;
 import java.util.zip.ZipOutputStream;
 
 public class ZipHelper2 {
-    public static void zipDirectory(File sourceDir, File zipFile) {
-        try {
-            ZipOutputStream zos = new ZipOutputStream(new FileOutputStream(zipFile));
+    public static boolean zipDirectory(File sourceDir, File zipFile) {
+        try (ZipOutputStream zos = new ZipOutputStream(new FileOutputStream(zipFile))) {
             zipFileRecursive(zos, sourceDir, sourceDir.getName() + "/");
-            zos.close();
-        } catch (Exception e) { e.printStackTrace(); }
+            return true;
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
+        }
     }
 
     private static void zipFileRecursive(ZipOutputStream zos, File file, String base) throws Exception {
@@ -36,9 +38,8 @@ public class ZipHelper2 {
         }
     }
 
-    public static void unzip(File zipFile, File targetRoot) {
-        try {
-            ZipInputStream zis = new ZipInputStream(new FileInputStream(zipFile));
+    public static boolean unzip(File zipFile, File targetRoot) {
+        try (ZipInputStream zis = new ZipInputStream(new FileInputStream(zipFile))) {
             String canonicalRoot = targetRoot.getCanonicalPath() + File.separator;
             ZipEntry entry;
             byte[] buffer = new byte[8192];
@@ -64,8 +65,11 @@ public class ZipHelper2 {
                 }
                 zis.closeEntry();
             }
-            zis.close();
-        } catch (Exception e) { e.printStackTrace(); }
+            return true;
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
+        }
     }
 
     public static boolean hasRootDir(File zipFile, String rootDir) {

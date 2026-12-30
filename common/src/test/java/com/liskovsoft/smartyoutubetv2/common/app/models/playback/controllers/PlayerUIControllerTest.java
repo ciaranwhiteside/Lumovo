@@ -25,9 +25,29 @@ public class PlayerUIControllerTest {
     @Test
     public void testThatSpokenSubtitlesAreNotTranslations() {
         assertTrue(PlayerUIController.isSpoken("English (auto-generated)"));
-        assertTrue(PlayerUIController.isSpoken("Deutsch (automatisch erzeugt)"));
+        // From YouTube, for an English video and every language of the app
+        for (String title : new String[] {
+                "الإنجليزية (تم إنشاؤها تلقائيًا)", "ingilis (avtomatik yaradılmış)", "англійская (аўтаматычна згенерыравана)",
+                "английски (автоматично генерирано)", "anglès (generat automàticament)", "Angličtina (vytvořeno automaticky)",
+                "Engelsk (autogenereret)", "Englisch (automatisch erzeugt)", "Αγγλικά (δημιουργήθηκε αυτόματα)",
+                "Inglés (generados automáticamente)", "inglise (automaatselt koostatud)", "انگلیسی (ایجادشده به\u200cصورت خودکار)",
+                "Englanti (automaattisesti luotu)", "Anglais (générés automatiquement)", "inglés (xerados automaticamente)",
+                "אנגלית (נוצר באופן אוטומטי)", "अंग्रेज़ी (अपने-आप जनरेट हुआ)", "Engleski (automatski generirano)",
+                "angol (automatikusan létrehozott)", "անգլերեն (ավտոմատ ստեղծված)", "Inggris (dibuat otomatis)",
+                "Inglese (generati automaticamente)", "英語 (自動生成)", "ინგლისური (ავტოგენერირებული)", "영어 (자동 생성됨)",
+                "anglų (automatiškai sukurta)", "angļu (automātiski izveidots)", "engelsk (generert automatisk)",
+                "Engels (automatisch gegenereerd)", "angielski (wygenerowane automatycznie)", "Inglês (gerada automaticamente)",
+                "engleză (generată automat)", "Английский (создано автоматически)", "Angličtina (automaticky generované)",
+                "angleščina (samodejno ustvarjeno)", "anglisht (Gjeneruar automatikisht)", "енглески (аутоматски генерисано)",
+                "Engelska (autogenererad)", "ఇంగ్లీష్ (ఆటోమేటిక్\u200cగా రూపొందించబడింది)", "อังกฤษ (สร้างอัตโนมัติ)",
+                "İngilizce (otomatik olarak oluşturuldu)", "Англійська (створено автоматично)", "Tiếng Anh (được tạo tự động)",
+                "英语 (自动生成)", "英文 (自動產生)"}) {
+            assertTrue(title, PlayerUIController.isSpoken(title));
+        }
         assertFalse(PlayerUIController.isSpoken("English"));
         assertFalse(PlayerUIController.isSpoken("Chinese (Simplified)"));
+        assertFalse(PlayerUIController.isSpoken("китайский (упрощенная)"));
+        assertFalse(PlayerUIController.isSpoken("中文（简体）"));
     }
 
     @Test

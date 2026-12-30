@@ -187,12 +187,13 @@ public class BackupSettingsPresenter extends BasePresenter<Void> {
         options.add(UiOptionItem.from(
                 backupPath == null ? getContext().getString(R.string.app_backup) :
                     String.format("%s:\n%s", getContext().getString(R.string.app_backup), backupPath),
-                hasFullStorageAccess ? null : getContext().getString(R.string.app_backup_desc),
+                hasFullStorageAccess ? getContext().getString(R.string.backup_private) :
+                    getContext().getString(R.string.app_backup_desc) + "\n" + getContext().getString(R.string.backup_private),
                 option -> {
                     AppDialogUtil.showConfirmationDialog(getContext(), getContext().getString(R.string.app_backup), () -> {
                         mSidebarService.enableSection(MediaGroup.TYPE_SETTINGS, true); // prevent Settings lock
-                        backupManager.checkPermAndBackup();
-                        MessageHelpers.showMessage(getContext(), R.string.msg_done);
+                        MessageHelpers.showLongMessage(getContext(),
+                                backupManager.checkPermAndBackup() ? R.string.msg_done : R.string.backup_failed);
                     });
                 }));
 

@@ -233,7 +233,8 @@ internal class MediaStoreFile @JvmOverloads constructor(
             findUri()
         } ?: return
 
-        resolver.openOutputStream(uri)?.use { out ->
+        // "t": Android 10+ keeps the end of a longer old file otherwise
+        resolver.openOutputStream(uri, "wt")?.use { out ->
             src.inputStream().use { input ->
                 input.copyTo(out)
             }

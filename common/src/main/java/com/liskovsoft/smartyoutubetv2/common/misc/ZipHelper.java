@@ -8,6 +8,8 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.RandomAccessFile;
+import java.nio.charset.StandardCharsets;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 import java.util.zip.ZipOutputStream;
@@ -87,6 +89,34 @@ public class ZipHelper {
             }
             return true;
         } catch (IOException e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
+    /**
+     * Reads the whole archive without unpacking it. Check this before replacing any data with it.
+     */
+    public static boolean isComplete(File zipFile) {
+        try (ZipInputStream zipIn = new ZipInputStream(new BufferedInputStream(new FileInputStream(zipFile)));
+             RandomAccessFile file = new RandomAccessFile(zipFile, "r")) {
+            if (zipIn.getNextEntry() == null) {
+                return false;
+            }
+
+            byte[] buffer = new byte[8192];
+            do {
+                while (zipIn.read(buffer) >= 0) { // fails on wrong checksums
+                }
+            } while (zipIn.getNextEntry() != null);
+
+            // A file that was cut off between two entries can be read, but its last record is missing.
+            // Not ZipFile: older backups may have leftovers of a longer one at the end.
+            byte[] end = new byte[(int) Math.min(file.length(), 65_557)];
+            file.seek(file.length() - end.length);
+            file.readFully(end);
+            return new String(end, StandardCharsets.ISO_8859_1).contains("PK\5\6");
+        } catch (IOException | IllegalArgumentException e) {
             e.printStackTrace();
             return false;
         }
