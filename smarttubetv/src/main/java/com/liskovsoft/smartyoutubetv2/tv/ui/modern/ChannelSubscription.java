@@ -7,6 +7,8 @@ import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.TextView;
 
+import androidx.annotation.Nullable;
+
 import com.liskovsoft.googlecommon.common.helpers.YouTubeHelper;
 import com.liskovsoft.mediaserviceinterfaces.MediaItemService;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemMetadata;
@@ -16,6 +18,7 @@ import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
+import com.liskovsoft.smartyoutubetv2.common.app.models.errors.CategoryEmptyError;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
 
@@ -30,6 +33,7 @@ public class ChannelSubscription {
     private Disposable mLoadAction;
     private Disposable mToggleAction;
     private String mChannelId;
+    private String mName;
     private CharSequence mTitle;
     private boolean mIsSubscribed;
     private View mHeader;
@@ -83,8 +87,15 @@ public class ChannelSubscription {
 
         mChannelId = id;
         mIsSubscribed = metadata.isSubscribed();
+        mName = metadata.getAuthor();
         mTitle = metadata.getAuthor() != null ? YouTubeHelper.createInfo(metadata.getAuthor(), metadata.getSubscriberCount()) : null;
         update();
+    }
+
+    /** @return null if it isn't loaded */
+    @Nullable
+    public String getName() {
+        return mName;
     }
 
     private void toggle() {
@@ -100,7 +111,7 @@ public class ChannelSubscription {
         mToggleAction = RxHelper.execute(wasSubscribed ? mService.unsubscribeObserve(channelId) : mService.subscribeObserve(channelId), error -> {
             Log.e(TAG, "Can't change the subscription: %s", error.getMessage());
             Context context = mHeader.getContext();
-            MessageHelpers.showLongMessage(context, TabError.isDisconnected(context) ? R.string.error_offline : R.string.error_failed);
+            MessageHelpers.showLongMessage(context, CategoryEmptyError.isDisconnected(context) ? R.string.error_offline : R.string.error_failed);
 
             if (channelId.equals(mChannelId)) { // still the same page
                 mIsSubscribed = wasSubscribed;
@@ -133,6 +144,7 @@ public class ChannelSubscription {
         mLoadAction = null;
         mToggleAction = null; // goes on
         mChannelId = null;
+        mName = null;
         mTitle = null;
         mIsSubscribed = false;
         update();

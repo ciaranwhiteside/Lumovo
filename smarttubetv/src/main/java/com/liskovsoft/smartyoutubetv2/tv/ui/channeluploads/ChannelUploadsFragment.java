@@ -15,12 +15,15 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.interfaces.VideoGrou
 import com.liskovsoft.smartyoutubetv2.common.app.views.ChannelUploadsView;
 import com.liskovsoft.smartyoutubetv2.tv.ui.browse.video.VideoGridFragment;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.misc.ProgressBarManager;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.EndNote;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.MoreCards;
 
 public class ChannelUploadsFragment extends VideoGridFragment implements ChannelUploadsView {
     private static final String SELECTED_ITEM_INDEX = "SelectedItemIndex";
     private ProgressBarManager mProgressBarManager;
     private MoreCards mMoreCards;
+    private final EndNote mEndNote = new EndNote(this::getEndText);
+    private String mTitle;
     private ChannelUploadsPresenter mChannelUploadsPresenter;
     private boolean mIsFragmentCreated;
     private int mRestoredItemIndex = -1;
@@ -96,6 +99,7 @@ public class ChannelUploadsFragment extends VideoGridFragment implements Channel
     @Override
     public void update(VideoGroup group) {
         super.update(group);
+        mTitle = group.getTitle();
 
         TextView title = getActivity() != null ? getActivity().findViewById(R.id.channel_uploads_title) : null;
         if (title != null && !TextUtils.isEmpty(group.getTitle())) {
@@ -110,6 +114,11 @@ public class ChannelUploadsFragment extends VideoGridFragment implements Channel
         } else {
             mMoreCards.hide();
         }
+        mEndNote.update(getBrowseGrid());
+    }
+
+    private String getEndText() {
+        return TextUtils.isEmpty(mTitle) ? getString(R.string.end_of_list) : getString(R.string.end_of_tab, mTitle);
     }
 
     /**

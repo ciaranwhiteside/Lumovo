@@ -33,6 +33,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.tv.ui.browse.video.MultiVideoGridFragment;
+import com.liskovsoft.smartyoutubetv2.tv.ui.browse.video.VideoGridFragment;
 import com.liskovsoft.smartyoutubetv2.common.app.models.errors.ErrorFragmentData;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.BrowsePresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.BrowseView;
@@ -67,6 +68,7 @@ public class HomeFragment extends Fragment implements BrowseView, HomeNav.Listen
     private BrowseSectionFragmentFactory mFactory;
     private ProgressBarManager mProgressBarManager;
     private MoreCards mMoreCards;
+    private final EndNote mEndNote = new EndNote(this::getEndText);
     private CrashRestorer mCrashRestorer;
     private BrowseSection mCurrent;
     /** The focused tab, until the user stops there. Only its loading screen is shown, building its videos would make the tabs stutter. */
@@ -376,6 +378,7 @@ public class HomeFragment extends Fragment implements BrowseView, HomeNav.Listen
                 && (!(mShownFragment instanceof RowsSupportFragment) || ((RowsSupportFragment) mShownFragment).getSelectedPosition() > 0);
 
         int heading = mShownFragment instanceof RowsSupportFragment ? ModernUi.dp(requireContext(), ROW_HEADING) : 0;
+        mHandler.post(this::updateEndNote); // may be in a layout
         move(mContent, hasVideo && !isBrowsing && !isSplit() ? mRowsOffset - heading : 0, 1);
         move(mNav, isBrowsing ? -mRowsOffset / 4f : 0, isBrowsing ? 0 : 1);
         boolean isStageShown = hasVideo && !isBrowsing && !mIsLoading && !isSplit();
@@ -758,12 +761,23 @@ public class HomeFragment extends Fragment implements BrowseView, HomeNav.Listen
 
         // Essential. Need to run on the main thread.
         mHandler.post(show && !mIsLoading ? () -> mMoreCards.show(mContent) : mMoreCards::hide); // a new tab has the cards of mLoading
+        mHandler.post(this::updateEndNote);
         mHandler.removeCallbacks(mEndIfEmpty);
         if (!show && mPreview == null) {
             mHandler.postDelayed(mEndIfEmpty, 1_000);
             mHandler.removeCallbacks(mCheckChannel);
             mHandler.postDelayed(mCheckChannel, 400);
         }
+    }
+
+    private String getEndText() {
+        // Below the tabs it would be cut off
+        return mIsLoading || !mIsContentFocused || mCurrent == null || mPresenter.isIncomplete() ? null : getString(R.string.end_of_tab, mCurrent.getTitle());
+    }
+
+    private void updateEndNote() {
+        mEndNote.update(mShownFragment instanceof RowsSupportFragment ? ((RowsSupportFragment) mShownFragment).getVerticalGridView() :
+                mShownFragment instanceof VideoGridFragment ? ((VideoGridFragment) mShownFragment).getBrowseGrid() : null);
     }
 
     @Override

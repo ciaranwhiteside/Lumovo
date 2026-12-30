@@ -223,4 +223,8 @@
     <string name="move_tab_hint">Left and right move the tab, OK puts it down</string>
     <string name="arrange_buttons">Arrange buttons</string>
     <string name="arrange_buttons_hint">OK picks up a button, left and right move it. Back to finish.</string>
+    <string name="end_of_list">That\'s everything</string>
+    <string name="end_of_tab">That\'s everything in %s</string>
+    <string name="end_of_channel">That\'s everything from %s</string>
+    <string name="end_of_search">That\'s everything for “%s”</string>
 </resources>

@@ -6,6 +6,7 @@ import com.liskovsoft.mediaserviceinterfaces.data.MediaItem;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.sharedutils.prefs.GlobalPreferences;
+import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.service.VideoStateService;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.service.VideoStateService.State;
 import com.liskovsoft.smartyoutubetv2.common.prefs.BlockedChannelData;
@@ -42,6 +43,7 @@ public class VideoGroup {
     private int mPosition = -1;
     private int mAction = ACTION_APPEND;
     private int mType = -1;
+    private MediaGroup mLastPage;
     public boolean isQueue;
 
     public static VideoGroup from(BrowseSection section) {
@@ -270,6 +272,21 @@ public class VideoGroup {
 
     public String getNextPageKey() {
         return getMediaGroup() != null ? getMediaGroup().getNextPageKey() : null;
+    }
+
+    /**
+     * Some lists have the key of a next page that doesn't exist<br/>
+     * shortcut: an error of the server looks the same, ask MediaServiceCore for the reason if that happens
+     * @param error of the next page
+     */
+    public void onContinueError(Throwable error, boolean isDisconnected) {
+        if (!isDisconnected && Helpers.containsAny(error.getMessage(), RxHelper.NULL_RESULT)) {
+            mLastPage = mMediaGroup;
+        }
+    }
+
+    public boolean isEnd() {
+        return getNextPageKey() == null || mLastPage == mMediaGroup;
     }
 
     /**

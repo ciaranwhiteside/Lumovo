@@ -2,6 +2,7 @@ package com.liskovsoft.smartyoutubetv2.tv.ui.channel;
 
 import android.view.View;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
+import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.ChannelSubscription;
 import android.os.Bundle;
 import android.view.ViewGroup;
@@ -20,6 +21,7 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.modern.ModernUi;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.ChannelHeaderPresenter.ChannelHeaderCallback;
 import com.liskovsoft.smartyoutubetv2.tv.ui.browse.video.MultipleRowsFragment;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.misc.ProgressBarManager;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.EndNote;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.MoreCards;
 import com.liskovsoft.googlecommon.common.helpers.YouTubeHelper;
 
@@ -28,6 +30,7 @@ public class ChannelFragment extends MultipleRowsFragment implements ChannelView
     private ChannelPresenter mChannelPresenter;
     private ProgressBarManager mProgressBarManager;
     private MoreCards mMoreCards;
+    private final EndNote mEndNote = new EndNote(this::getEndText);
     private boolean mIsFragmentCreated;
     private CrashRestorer mCrashRestorer;
     private final ChannelSubscription mSubscription = new ChannelSubscription();
@@ -160,5 +163,16 @@ public class ChannelFragment extends MultipleRowsFragment implements ChannelView
         } else {
             mMoreCards.hide();
         }
+        mEndNote.update(getVerticalGridView());
+    }
+
+    private String getEndText() {
+        if (mChannelPresenter.isIncomplete()) {
+            return null;
+        }
+
+        Video channel = mChannelPresenter.getChannel();
+        String name = Helpers.firstNonNull(mSubscription.getName(), channel != null ? Helpers.firstNonNull(channel.getAuthor(), channel.getTitle()) : null);
+        return name != null ? getString(R.string.end_of_channel, name) : getString(R.string.end_of_list);
     }
 }

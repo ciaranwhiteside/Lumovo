@@ -36,6 +36,8 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
     private Disposable mUpdateAction;
     private Disposable mScrollAction;
     private int mSortIdx;
+    /** The rows still load, or that has failed on the way */
+    private boolean mIsIncomplete;
     private Video mChannel;
 
     private interface OnChannelId {
@@ -133,6 +135,10 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
         return RxHelper.isAnyActionRunning(mScrollAction, mUpdateAction);
     }
 
+    public boolean isIncomplete() {
+        return mIsIncomplete;
+    }
+
     public static boolean canOpenChannel(Video item) {
         if (item == null) {
             return false;
@@ -183,6 +189,7 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
 
     private void disposeActions() {
         RxHelper.disposeActions(mUpdateAction, mScrollAction);
+        mIsIncomplete = false;
         getServiceManager().disposeActions();
         mSortIdx = 0;
         mBrowseProcessor.dispose();
@@ -195,12 +202,19 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
 
         getView().showProgressBar(true);
 
+        mIsIncomplete = true;
         mUpdateAction = group
                 .subscribe(
                         this::updateRows,
                         error -> {
                             Log.e(TAG, "updateRows error: %s", error.getMessage());
                             getView().showProgressBar(false);
+                        },
+                        () -> {
+                            mIsIncomplete = false;
+                            if (getView() != null) {
+                                getView().showProgressBar(false);
+                            }
                         }
                  );
     }

@@ -40,6 +40,9 @@ instead of sitting next to it, and keeps receiving SmartTube's fixes without man
   a tab has the focus. The tab itself is only built once the user stops there, otherwise flicking through the tabs stutters. Tabs that SmartTube adds later and pinned channels get a picture with their icon.
   In Shorts the big picture is upright, while loading and afterwards. While more videos load, empty cards continue
   the list after the last video (`MoreCards`). Channel pages and the search start with them too.
+- **The end of a list** says so in one quiet line below the last videos: "That's everything in Home" (`EndNote`). In tabs,
+  channel pages, playlists and the search, but not in the Channels tab and not at the end of a single row. It can't have the focus,
+  and it only appears if nothing more is coming: never while videos load, nor after an error.
 - **A tab without videos** says in one sentence what belongs there or what went wrong, next to the picture of the tab,
   with "Sign in" or "Try again". The technical error is behind "Show details" (`TabError`). SmartTube still tries
   again by itself after 30 seconds.
