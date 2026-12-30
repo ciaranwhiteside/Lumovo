@@ -30,6 +30,11 @@ underneath is SmartTube, made by yuliskov and its contributors.
 - **Home** shows a large preview of the selected video, and the screen takes on its colours.
 - **The player** has one row with the buttons people use most. "All controls" has the rest.
 - **Browse while a video plays:** press Down for what's up next and your other tabs.
+- **Chapters:** press Up for their pictures and jump to one.
+- **Skipped a segment by mistake?** Undo takes you back. The next video announces itself before it starts.
+- **Continue watching** below Home's first row, for the videos you didn't finish.
+- **Quieter feeds:** hide videos by a word in the title.
+- **Your order:** move the tabs and the player's buttons with the remote.
 - **Settings** explain every option in plain words, with a picture of what it does.
 - **Whole titles** instead of cut-off or scrolling ones.
 - **No account needed**, not even to subscribe to channels.
