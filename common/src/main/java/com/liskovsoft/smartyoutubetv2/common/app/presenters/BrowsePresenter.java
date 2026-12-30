@@ -696,7 +696,14 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
     }
 
     private void updateLocalGrid(BrowseSection section, Callable<List<Video>> items) {
-        VideoGroup videoGroup = VideoGroup.from(Helpers.get(items), section);
+        List<Video> videos = Helpers.get(items);
+        if (videos == null || videos.isEmpty()) {
+            getView().showProgressBar(false);
+            getView().showError(new CategoryEmptyError(getContext(), null));
+            return;
+        }
+
+        VideoGroup videoGroup = VideoGroup.from(videos, section);
         videoGroup.setAction(VideoGroup.ACTION_REPLACE);
         videoGroup.setId(videoGroup.hashCode());
         videoGroup.setTitle(section.getTitle());

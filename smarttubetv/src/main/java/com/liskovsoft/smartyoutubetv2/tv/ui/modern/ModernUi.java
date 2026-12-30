@@ -394,7 +394,7 @@ public class ModernUi {
                 .override(isUpright ? 720 : 1280, isUpright ? 1280 : 720)
                 .transform(isWhole ? new FitCenter() : new CenterCrop())
                 .thumbnail(card)
-                .error(Glide.with(view).asBitmap().load(video.cardImageUrl))
+                .error(Glide.with(view).asBitmap().load(video.getCardImageUrl()))
                 .into(view);
     }
 
@@ -500,16 +500,13 @@ public class ModernUi {
      * Take the colours from the thumbnail and remember them for the screens opened next
      */
     public static void loadTone(Context context, Video video, OnTone callback) {
-        if (video == null || !isUsable(context) || (video.getCardImageUrl() == null && video.videoId == null)) {
+        if (video == null || !isUsable(context) || video.getCardImageUrl() == null) {
             return;
         }
 
-        // Videos opened by a link have no card
-        String url = video.getCardImageUrl() != null ? getThumbnail(context, video) : "https://i.ytimg.com/vi/" + video.videoId + "/mqdefault.jpg";
-
         Glide.with(context)
                 .asBitmap()
-                .load(url)
+                .load(getThumbnail(context, video))
                 .format(DecodeFormat.PREFER_RGB_565)
                 .centerCrop() // cuts the black bars of 4:3 thumbnails
                 .into(new SimpleTarget<Bitmap>(Tone.COLS * 4, Tone.ROWS * 4) {

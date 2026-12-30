@@ -14,6 +14,8 @@
     <string name="controls_live">Back to live</string>
     <string name="live_behind">%s behind live</string>
     <string name="signin_needed">Sign in to do this</string>
+    <string name="controls_comments">Comments</string>
+    <string name="controls_chat">Live chat</string>
     <string name="controls_quality">Quality</string>
     <string name="quality_best">Best for this TV</string>
     <string name="quality_more">More options</string>

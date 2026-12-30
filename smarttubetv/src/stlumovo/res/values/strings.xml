@@ -54,7 +54,6 @@
     <string name="player_seek_preview">Pictures while skipping</string>
     <string name="player_seek_preview_none">Off</string>
     <string name="player_seek_preview_single">One picture</string>
-    <string name="player_seek_preview_carousel">Row of pictures</string>
     <string name="player_seek_preview_carousel_slow">Row of pictures (exact, slower)</string>
     <string name="player_seek_preview_carousel_fast">Row of pictures (quick, less exact)</string>
     <string name="card_title_lines_num">Lines for video titles</string>

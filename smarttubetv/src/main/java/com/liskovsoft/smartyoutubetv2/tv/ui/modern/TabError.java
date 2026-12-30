@@ -34,6 +34,7 @@ public class TabError extends Fragment {
     private final Runnable mRetry;
     private final int mWidth;
     private final int mHeight;
+    private boolean mIsDisconnected;
 
     public TabError() {
         this(null, null, null, 0, 0);
@@ -49,7 +50,7 @@ public class TabError extends Fragment {
 
     /** SmartTube tries again every 30 seconds */
     boolean isSame(ErrorFragmentData data) {
-        return mData != null && mData.getClass() == data.getClass() && Helpers.equals(mData.getActionText(), data.getActionText());
+        return mData != null && (getContext() == null || mIsDisconnected == isDisconnected(getContext())) && mData.getClass() == data.getClass() && Helpers.equals(mData.getActionText(), data.getActionText());
     }
 
     @Nullable
@@ -63,6 +64,7 @@ public class TabError extends Fragment {
             return root;
         }
 
+        mIsDisconnected = isDisconnected(context);
         LinearLayout texts = new LinearLayout(context);
         texts.setOrientation(LinearLayout.VERTICAL);
         texts.setGravity(Gravity.CENTER_VERTICAL);
@@ -78,11 +80,11 @@ public class TabError extends Fragment {
         LinearLayout buttons = new LinearLayout(context);
         texts.addView(buttons);
 
-        if (mData.getActionText() != null && !isDisconnected(context)) {
+        if (mData.getActionText() != null && !mIsDisconnected) {
             addButton(buttons, mData.getActionText(), v -> mData.onAction());
         }
 
-        if (!(mData instanceof SignInError) || getEmptyText(context) == 0 || isDisconnected(context)) { // otherwise signing in is what helps
+        if (!(mData instanceof SignInError) || getEmptyText(context) == 0 || mIsDisconnected) { // otherwise signing in is what helps
             addButton(buttons, getString(R.string.error_retry), v -> mRetry.run());
         }
 
@@ -137,7 +139,7 @@ public class TabError extends Fragment {
     private String getMessage(Context context) {
         String error = getTechnicalError(mData);
 
-        if (isOffline(error) || isDisconnected(context)) {
+        if (isOffline(error) || mIsDisconnected) {
             return getString(R.string.error_offline);
         }
 

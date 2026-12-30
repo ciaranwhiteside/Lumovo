@@ -147,14 +147,12 @@ public class SearchTagsFragment extends SearchTagsFragmentBase {
     }
 
     @Override
-    public void showSearchError(String error) {
-        mSearchQuery = null; // the same words can be searched again
-        mHint.setError(error, getSearchText());
-        updateHint();
+    public void showSearchEnd(String searchText, String error) {
+        mHint.setEnd(searchText, error);
     }
 
     private void updateHint() {
-        mHint.update(findResultsIndex() != -1, mSearchQuery, getSearchText());
+        mHint.update(findResultsIndex() != -1, getSearchText());
     }
 
     @Override

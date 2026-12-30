@@ -1,0 +1,10 @@
+<!-- Instead of a picture that doesn't exist -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape>
+            <solid android:color="#1FFFFFFF" />
+            <size android:width="160dp" android:height="90dp" />
+        </shape>
+    </item>
+    <item android:drawable="@drawable/modern_ic_chan" android:width="28dp" android:height="28dp" android:gravity="center" />
+</layer-list>

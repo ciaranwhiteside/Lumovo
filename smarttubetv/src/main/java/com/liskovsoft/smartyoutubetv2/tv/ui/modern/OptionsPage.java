@@ -156,6 +156,7 @@ public class OptionsPage extends Fragment {
         for (int i = 0; i < adapter.getItemCount() && result < max; i++) {
             Holder holder = adapter.onCreateViewHolder(mList, 0);
             adapter.onBindViewHolder(holder, i);
+            holder.itemView.setLayoutDirection(getResources().getConfiguration().getLayoutDirection()); // or the switches aren't measured
             holder.itemView.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY), View.MeasureSpec.UNSPECIFIED);
             result += holder.itemView.getMeasuredHeight();
         }
@@ -332,7 +333,7 @@ public class OptionsPage extends Fragment {
             if (mCategory == null) {
                 holder.itemView.setOnFocusChangeListener((v, hasFocus) -> {
                     if (hasFocus) {
-                        getOptions().showHelp(category.title);
+                        getOptions().showHelp(holder.title.getText());
                     }
                 });
             }

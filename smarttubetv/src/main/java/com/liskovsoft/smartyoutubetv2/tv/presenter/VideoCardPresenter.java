@@ -184,7 +184,7 @@ public class VideoCardPresenter extends LongClickPresenter {
                         //.placeholder(mDefaultCardImage)
                         .apply(ViewUtil.glideOptions())
                         .listener(mErrorListener)
-                        .error(R.drawable.card_placeholder) // R.color.lb_grey
+                        .error(R.drawable.modern_placeholder) // R.color.lb_grey
                 )
                 .into(cardView.getMainImageView());
     }

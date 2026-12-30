@@ -60,6 +60,7 @@ class VideoListAdapter extends RecyclerView.Adapter<VideoListAdapter.Holder> {
         ProgressBar progress;
         TextView title;
         TextView details;
+        TextView badge;
 
         Holder(View view) {
             super(view);
@@ -277,6 +278,12 @@ class VideoListAdapter extends RecyclerView.Adapter<VideoListAdapter.Holder> {
         frame.addView(holder.image);
         holder.progress = new ProgressBar(parent.getContext(), null, android.R.attr.progressBarStyleHorizontal);
         frame.addView(holder.progress, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(parent, 4), Gravity.BOTTOM));
+        holder.badge = ModernUi.createText(parent.getContext(), R.font.archivo_medium, 13, 1);
+        holder.badge.setBackground(ModernUi.createShape(parent.getContext(), 0xCC000000, 4));
+        holder.badge.setPadding(dp(parent, 4), 0, dp(parent, 4), 0);
+        FrameLayout.LayoutParams badge = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM | Gravity.END);
+        badge.setMargins(dp(parent, 5), 0, dp(parent, 5), dp(parent, 6));
+        frame.addView(holder.badge, badge);
         row.addView(frame, dp(parent, 120), dp(parent, 67.5f));
 
         LinearLayout texts = new LinearLayout(parent.getContext());
@@ -318,7 +325,9 @@ class VideoListAdapter extends RecyclerView.Adapter<VideoListAdapter.Holder> {
         String title = video.getTitle() != null ? video.getTitle() : "";
         String channel = title.equals(ModernUi.getChannel(video)) ? "" : ModernUi.getChannel(video);
         holder.title.setText(title);
-        holder.details.setText(ModernUi.join(channel, video.badge != null && !video.badge.isEmpty() ? video.badge : ModernUi.getDetails(video)));
+        holder.details.setText(ModernUi.join(channel, ModernUi.getDetails(video)));
+        holder.badge.setText(video.badge);
+        holder.badge.setVisibility(holder.badge.length() > 0 ? View.VISIBLE : View.GONE);
         holder.details.setVisibility(holder.details.length() > 0 ? View.VISIBLE : View.GONE);
         holder.progress.setProgressDrawable(ModernUi.createProgress(holder.itemView.getContext(), mTone.accent, 0x80000000, 0));
         holder.progress.setProgress(Math.round(video.percentWatched));

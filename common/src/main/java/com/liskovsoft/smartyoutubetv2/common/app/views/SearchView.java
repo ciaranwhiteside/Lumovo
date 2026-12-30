@@ -11,7 +11,8 @@ public interface SearchView {
     void removeSearchTag(Tag tag);
     void setTagsProvider(MediaServiceSearchTagProvider provider);
     void showProgressBar(boolean show);
-    void showSearchError(String error);
+    /** @param error null if the search worked */
+    void showSearchEnd(String searchText, String error);
     void startSearch(String searchText);
     String getSearchText();
     void startVoiceRecognition();

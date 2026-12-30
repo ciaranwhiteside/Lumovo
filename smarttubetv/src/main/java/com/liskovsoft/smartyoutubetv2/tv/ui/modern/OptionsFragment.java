@@ -196,9 +196,9 @@ public class OptionsFragment extends AppDialogFragment {
         mContainer.setLayoutParams(params);
         mContainer.setBackground(background);
         if (frame == FRAME_PANEL && !mIsOverVideo) { // the menu belongs to one of the videos behind it
-            Drawable scrim = new ColorDrawable(0x99000000);
+            Drawable scrim = new ColorDrawable(0x5C000000);
             ((View) mContainer.getParent()).setBackground(scrim);
-            ObjectAnimator.ofInt(scrim, "alpha", 0, 0x99).setDuration(260).start();
+            ObjectAnimator.ofInt(scrim, "alpha", 0, 0xFF).setDuration(260).start();
         }
         ViewCompat.setElevation(mContainer, 0); // its shadow is square
 

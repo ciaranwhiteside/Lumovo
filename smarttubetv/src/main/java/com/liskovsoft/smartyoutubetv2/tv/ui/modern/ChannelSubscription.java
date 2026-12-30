@@ -56,8 +56,9 @@ public class ChannelSubscription {
 
     /**
      * @param channelId the opened channel. Its page may start with a video of someone else.
+     * @param name musicians have a second channel with the same name
      */
-    public void load(VideoGroup group, String channelId) {
+    public void load(VideoGroup group, String channelId, String name) {
         Video video = mLoadAction == null && group.getVideos() != null ? Helpers.findFirst(group.getVideos(), item -> item.videoId != null) : null;
 
         if (video == null) {
@@ -65,15 +66,16 @@ public class ChannelSubscription {
         }
 
         mLoadAction = mService.getMetadataObserve(video.videoId).subscribe(
-                metadata -> onLoaded(metadata, channelId),
+                metadata -> onLoaded(metadata, channelId, name),
                 error -> Log.e(TAG, "Can't load the subscription: %s", error.getMessage())
         );
     }
 
-    private void onLoaded(MediaItemMetadata metadata, String channelId) {
+    private void onLoaded(MediaItemMetadata metadata, String channelId, String name) {
         String id = metadata.getChannelId();
 
-        if (id == null || (Helpers.startsWith(channelId, "UC") && !id.equals(channelId))) {
+        if (id == null || Helpers.startsWith(channelId, "UC") && !id.equals(channelId)
+                && (name == null || !name.equalsIgnoreCase(metadata.getAuthor()))) {
             return;
         }
 

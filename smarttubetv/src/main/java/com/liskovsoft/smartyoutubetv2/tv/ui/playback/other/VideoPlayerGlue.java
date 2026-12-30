@@ -23,6 +23,7 @@ import com.bumptech.glide.request.target.SimpleTarget;
 import com.bumptech.glide.request.transition.Transition;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
+import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
@@ -602,6 +603,13 @@ public class VideoPlayerGlue extends MaxControlsVideoPlayerGlue<PlayerAdapter> i
 
     // New look
 
+    /** The counts of the buttons may come later */
+    @Override
+    public void setVideo(Video video) {
+        super.setVideo(video);
+        onControlsChanged();
+    }
+
     private void onControlsChanged() {
         updateButtons();
 
@@ -716,6 +724,9 @@ public class VideoPlayerGlue extends MaxControlsVideoPlayerGlue<PlayerAdapter> i
         if (id == R.id.action_subscribe) {
             return getContext().getString(isOn(id) ? R.string.subscribed_to_channel : R.string.action_subscribe);
         }
+        if (id == R.id.action_chat) {
+            return getContext().getString(getVideo() != null && getVideo().isLive ? R.string.controls_chat : R.string.controls_comments);
+        }
         Action action = mActions.get(id);
         return action != null ? action.getLabel1() : "";
     }
@@ -730,7 +741,8 @@ public class VideoPlayerGlue extends MaxControlsVideoPlayerGlue<PlayerAdapter> i
         }
         if (getVideo() != null) {
             return id == R.id.action_thumbs_up ? getVideo().likeCount :
-                    id == R.id.action_thumbs_down ? getVideo().dislikeCount : null;
+                    id == R.id.action_thumbs_down ? getVideo().dislikeCount :
+                    id == R.id.action_chat ? getVideo().commentCount : null;
         }
         return null;
     }

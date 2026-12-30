@@ -8,7 +8,7 @@ import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import com.liskovsoft.sharedutils.helpers.Helpers;
+import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 
 /**
@@ -29,7 +29,8 @@ public class SearchHint {
     private boolean mIsLoading;
     private boolean mIsShown;
     private String mError;
-    private String mErrorQuery;
+    /** Null: not searched to the end yet */
+    private String mSearched;
     private final Runnable mAppear;
 
     public SearchHint(Context context) {
@@ -72,20 +73,19 @@ public class SearchHint {
     public void setLoading(boolean isLoading) {
         mIsLoading = isLoading;
         if (isLoading) {
-            mError = null;
+            mSearched = null;
         }
     }
 
-    public void setError(String error, String query) {
+    public void setEnd(String searched, String error) {
+        mSearched = searched;
         mError = error;
-        mErrorQuery = query;
     }
 
     /**
-     * @param searched the last words that were searched
      * @param current the words in the search field
      */
-    public void update(boolean hasVideos, String searched, String current) {
+    public void update(boolean hasVideos, String current) {
         if (mIsLoading || hasVideos) {
             if (mIsShown) {
                 mIsShown = false;
@@ -98,7 +98,7 @@ public class SearchHint {
         }
 
         Context context = mRoot.getContext();
-        int state = getState(mError, mErrorQuery, TabError.isDisconnected(context), searched, current);
+        int state = getState(mSearched, mError, TabError.isDisconnected(context), current);
         mTitle.setText(state == NOTHING_FOUND ? context.getString(R.string.search_nothing, current) :
                 context.getString(state == IDLE ? R.string.search_idle : R.string.search_failed));
         mDetails.setText(state == IDLE ? R.string.search_idle_desc : state == NOTHING_FOUND ? R.string.search_nothing_desc :
@@ -111,11 +111,15 @@ public class SearchHint {
         }
     }
 
-    static int getState(String error, String errorQuery, boolean isDisconnected, String searched, String current) {
-        if (error != null && Helpers.equals(errorQuery, current)) {
-            return isDisconnected || TabError.isOffline(error) ? OFFLINE : FAILED;
+    static int getState(String searched, String error, boolean isDisconnected, String current) {
+        if (searched == null || !searched.equals(current)) { // other words are being typed
+            return IDLE;
         }
 
-        return searched != null && searched.equals(current) ? NOTHING_FOUND : IDLE; // other words are being typed
+        if (error != null && (isDisconnected || TabError.isOffline(error))) {
+            return OFFLINE;
+        }
+
+        return error == null || error.contains(RxHelper.NULL_RESULT) ? NOTHING_FOUND : FAILED; // YouTube's answer has no list then
     }
 }

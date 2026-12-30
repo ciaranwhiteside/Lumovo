@@ -10,6 +10,7 @@ import androidx.annotation.Nullable;
 
 import androidx.leanback.widget.VerticalGridView;
 import com.liskovsoft.sharedutils.helpers.Helpers;
+import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.ChannelPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.interfaces.VideoGroupPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.ChannelView;
@@ -127,7 +128,8 @@ public class ChannelFragment extends MultipleRowsFragment implements ChannelView
     @Override
     public void update(VideoGroup group) {
         super.update(group);
-        mSubscription.load(group, mChannelPresenter.getChannelId());
+        Video channel = mChannelPresenter.getChannel();
+        mSubscription.load(group, mChannelPresenter.getChannelId(), channel != null ? Helpers.firstNonNull(channel.getAuthor(), channel.getTitle()) : null);
     }
 
     @Override

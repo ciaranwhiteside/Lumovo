@@ -365,6 +365,8 @@ public class VideoStateController extends BasePlayerController {
             List<OptionItem> options = SpeedOptions.shorten(speeds.options);
             options.add(UiOptionItem.from(getContext().getString(R.string.speed_more), option -> showSpeedDialog(false), false, QualityOptions.MORE));
             speeds = OptionCategory.from(speeds.id, speeds.type, speeds.title, options);
+        } else {
+            settingsPresenter.clearBackstack(); // the short list would show the old speed
         }
         settingsPresenter.appendCategory(speeds);
 
