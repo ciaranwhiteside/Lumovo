@@ -17,9 +17,11 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.BrowsePresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.base.BasePresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.menu.providers.ContextMenuManager;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.menu.providers.ContextMenuProvider;
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.HiddenWordsPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.service.SidebarService;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs;
+import com.liskovsoft.smartyoutubetv2.common.prefs.FeedFilter;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.NetworkData;
@@ -180,7 +182,14 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
                 option -> mMediaServiceData.setContentHidden(MediaServiceData.CONTENT_UPCOMING_CHANNEL, option.isSelected()),
                 mMediaServiceData.isContentHidden(MediaServiceData.CONTENT_UPCOMING_CHANNEL)));
 
+        options.add(UiOptionItem.from(getContext().getString(R.string.hide_members_only),
+                option -> FeedFilter.instance(getContext()).setMembersOnlyHidden(option.isSelected()),
+                FeedFilter.instance(getContext()).isMembersOnlyHidden()));
+
         settingsPresenter.appendCheckedCategory(getContext().getString(R.string.hide_unwanted_content), options);
+
+        settingsPresenter.appendSingleButton(UiOptionItem.from(getContext().getString(R.string.hide_by_words),
+                option -> HiddenWordsPresenter.showWords(getContext())));
     }
 
     private void appendContextMenuItemsCategory(AppDialogPresenter settingsPresenter) {

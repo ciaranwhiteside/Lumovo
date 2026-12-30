@@ -9,6 +9,7 @@ import com.liskovsoft.sharedutils.prefs.GlobalPreferences;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.service.VideoStateService;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.service.VideoStateService.State;
 import com.liskovsoft.smartyoutubetv2.common.prefs.BlockedChannelData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.FeedFilter;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -484,7 +485,8 @@ public class VideoGroup {
     }
 
     private boolean tryAdd(int idx, Video video) {
-        if (video == null || video.isEmpty() || isChannelBlocked(video) || isWatchedSuggestion(video)) {
+        if (video == null || video.isEmpty() || isChannelBlocked(video) || isWatchedSuggestion(video)
+                || FeedFilter.instance(GlobalPreferences.context()).isHidden(video, getType())) {
             return false;
         }
 
