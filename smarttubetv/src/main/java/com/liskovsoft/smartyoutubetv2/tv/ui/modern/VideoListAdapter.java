@@ -264,9 +264,10 @@ class VideoListAdapter extends RecyclerView.Adapter<VideoListAdapter.Holder> {
 
         LinearLayout row = new LinearLayout(parent.getContext());
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(dp(parent, 10), 0, dp(parent, 10), 0);
+        row.setPadding(dp(parent, 10), dp(parent, 9), dp(parent, 10), dp(parent, 9));
+        row.setMinimumHeight(dp(parent, 87)); // more for long titles
         row.setFocusable(true);
-        row.setLayoutParams(new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(parent, 87)));
+        row.setLayoutParams(new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         Holder holder = new Holder(row);
         FrameLayout frame = new FrameLayout(parent.getContext());
@@ -280,7 +281,7 @@ class VideoListAdapter extends RecyclerView.Adapter<VideoListAdapter.Holder> {
 
         LinearLayout texts = new LinearLayout(parent.getContext());
         texts.setOrientation(LinearLayout.VERTICAL);
-        holder.title = ModernUi.createText(parent.getContext(), R.font.archivo_medium, 16, 2);
+        holder.title = ModernUi.createText(parent.getContext(), R.font.archivo_medium, 16, 7);
         holder.details = ModernUi.createText(parent.getContext(), R.font.archivo_regular, 16, 1);
         holder.details.setTextDirection(View.TEXT_DIRECTION_LOCALE);
         holder.details.setTextColor(ModernUi.TEXT_SOFT);

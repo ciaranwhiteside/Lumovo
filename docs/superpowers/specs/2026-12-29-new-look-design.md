@@ -31,6 +31,8 @@ instead of sitting next to it, and keeps receiving SmartTube's fixes without man
   the settings brings the scrolling back.
 - **The top of the home screen** always shows the whole title of the selected video. Long titles get smaller
   letters and more lines. The background takes the colours of the video together with its picture.
+- **Browse while this plays** shows whole titles too: the rows grow with them. It keeps the colours of the playing
+  video.
 - **Channels** have a Subscribe button next to their name. It also works without an account, like SmartTube's
   own subscriptions. Their videos come from YouTube's feeds; a channel whose feed fails is read from its page.
 - **Dates and views** use YouTube's short style everywhere ("1y ago", "12M views"), in English only.

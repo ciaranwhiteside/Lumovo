@@ -97,7 +97,7 @@ public class PlayerPanel extends FrameLayout implements BrowseView, VideoListAda
         mPlayer = player;
         mOnClosed = onClosed;
 
-        mPlaying = ModernUi.createText(context, R.font.archivo_medium, 16, 1);
+        mPlaying = ModernUi.createText(context, R.font.archivo_medium, 16, 4);
         mPlaying.setBackground(ModernUi.createShape(context, 0xDB050609, 9));
         mPlaying.setPadding(dp(13), dp(8), dp(13), dp(8));
         mPlaying.setMaxWidth(dp(300));

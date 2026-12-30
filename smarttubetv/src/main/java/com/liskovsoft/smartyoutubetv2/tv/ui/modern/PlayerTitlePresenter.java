@@ -17,7 +17,7 @@ public class PlayerTitlePresenter extends Presenter {
     public ViewHolder onCreateViewHolder(ViewGroup parent) {
         LinearLayout view = new LinearLayout(parent.getContext());
         view.setOrientation(LinearLayout.VERTICAL);
-        TextView title = ModernUi.createText(parent.getContext(), R.font.archivo_title, 26, 2);
+        TextView title = ModernUi.createText(parent.getContext(), R.font.archivo_title, 26, 3);
         title.setMaxWidth(ModernUi.dp(parent.getContext(), 750));
         view.addView(title);
         TextView details = ModernUi.createText(parent.getContext(), R.font.archivo_regular, 16, 1);
