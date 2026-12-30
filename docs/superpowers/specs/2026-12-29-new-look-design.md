@@ -66,6 +66,7 @@ instead of sitting next to it, and keeps receiving SmartTube's fixes without man
 - **What is selected is larger:** cards by 10% (Leanback's own zoom), everything else with `ModernUi.zoom`: tabs, buttons, tiles, rows of lists. Cards show the whole title in up to
   four lines, five for Shorts; a longer one gets smaller text (`ComplexImageCardView`).
 - **Pictures that don't fill 16:9:** square covers, upright videos and pictures with bars of one colour lie on a blurred copy of themselves (`WholePicture`), everywhere except Shorts.
+  The same blur is behind a playing video that is narrower than the screen (`LoadingScreen`), not behind Shorts. Bars inside the video itself stay.
 - **First start:** the light ring of the logo rises over a lake, then a timeline skips a sponsor. Sign in or skip. A video, channel or search link from another app skips this until the
   next normal launch, and leaving it with Back doesn't count as finishing.
 - Every SmartTube setting and player button is kept, except the colour schemes and rounded corners, which

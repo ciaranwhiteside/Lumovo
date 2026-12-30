@@ -37,6 +37,7 @@ import com.liskovsoft.smartyoutubetv2.tv.R;
  */
 public class LoadingScreen extends FrameLayout implements VideoListener, Player.EventListener {
     private static final int FADE_MS = 250;
+    private static final int DIM = 0x26000000;
     /** The sound may be ready before the picture. Without a picture there is no first frame. */
     private static final int SOUND_ONLY_MS = 700;
     private static final int GROW_MS = 420;
@@ -56,10 +57,13 @@ public class LoadingScreen extends FrameLayout implements VideoListener, Player.
     private final Line mLine;
     private float mRadius;
     private final ImageView mPicture;
+    /** Behind the square cover of a song, or an old video */
+    private final ImageView mSides;
     private final LinearLayout mTexts;
     private final TextView mTitle;
     private final TextView mChannel;
-    private String mVideoId;
+    private Video mVideo;
+    private boolean mHasSides;
 
     /** @param spinner of the player. Not needed together with the line. */
     public LoadingScreen(Context context, View spinner) {
@@ -68,7 +72,7 @@ public class LoadingScreen extends FrameLayout implements VideoListener, Player.
         mSpinner = spinner;
         mPicture = new ImageView(context);
         mPicture.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        mPicture.setColorFilter(0x26000000);
+        mPicture.setColorFilter(DIM);
         mPicture.setPivotX(0);
         mPicture.setPivotY(0);
         mPicture.setOutlineProvider(new ViewOutlineProvider() {
@@ -78,6 +82,10 @@ public class LoadingScreen extends FrameLayout implements VideoListener, Player.
             }
         });
         addView(mPicture, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
+
+        mSides = new ImageView(context);
+        mSides.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        mSides.setColorFilter(DIM);
 
         mShade = new View(context);
         mShade.setBackground(ModernUi.createShade(context));
@@ -135,12 +143,13 @@ public class LoadingScreen extends FrameLayout implements VideoListener, Player.
 
     /** Below the subtitles and the controls */
     public void attach(ViewGroup root) {
-        root.addView(this, root.indexOfChild(root.findViewById(R.id.surface_root)) + 1,
-                new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        int surface = root.indexOfChild(root.findViewById(R.id.surface_root));
+        root.addView(this, surface + 1, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        root.addView(mSides, surface, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
     }
 
     public void setPlayer(SimpleExoPlayer player) {
-        mVideoId = null; // the same video starts again, e.g. on return from its channel
+        mVideo = null; // the same video starts again, e.g. on return from its channel
         player.addVideoListener(this);
         player.addListener(this);
     }
@@ -151,8 +160,8 @@ public class LoadingScreen extends FrameLayout implements VideoListener, Player.
             return;
         }
 
-        boolean isNew = !video.videoId.equals(mVideoId);
-        mVideoId = video.videoId;
+        boolean isNew = mVideo == null || !video.videoId.equals(mVideo.videoId);
+        mVideo = video;
 
         if (isNew) {
             removeCallbacks(mHide);
@@ -164,6 +173,7 @@ public class LoadingScreen extends FrameLayout implements VideoListener, Player.
             setBackground(new ToneBackground());
             mPicture.setImageDrawable(null);
             ModernUi.loadPicture(mPicture, video);
+            ModernUi.loadBlur(mSides, null);
             movePicture();
             mTitle.setText(null);
             mLine.start();
@@ -263,7 +273,14 @@ public class LoadingScreen extends FrameLayout implements VideoListener, Player.
     }
 
     @Override
+    public void onVideoSizeChanged(int width, int height, int rotation, float pixelRatio) {
+        float shape = width * pixelRatio / height;
+        mHasSides = shape < 1.7f && shape > 1 / WholePicture.SQUARE; // not Shorts
+    }
+
+    @Override
     public void onRenderedFirstFrame() {
+        ModernUi.loadBlur(mSides, mHasSides ? mVideo : null);
         hide();
     }
 

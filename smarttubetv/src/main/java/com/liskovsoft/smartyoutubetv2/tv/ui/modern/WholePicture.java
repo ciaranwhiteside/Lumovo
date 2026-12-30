@@ -28,12 +28,23 @@ public class WholePicture extends BitmapTransformation {
     private static final String ID = "WholePicture.1";
     private static final int SAMPLES = 24;
     private static final int TOLERANCE = 20;
-    private static final float SQUARE = 1.2f;
+    static final float SQUARE = 1.2f;
     private static final int BLUR_WIDTH = 64;
     private static final int BLUR_RADIUS = 4;
 
+    private final boolean mIsBlurOnly;
+
     interface Pixels {
         int get(int x, int y);
+    }
+
+    public WholePicture() {
+        this(false);
+    }
+
+    /** @param isBlurOnly only what lies behind the picture */
+    WholePicture(boolean isBlurOnly) {
+        mIsBlurOnly = isBlurOnly;
     }
 
     @Override
@@ -50,7 +61,7 @@ public class WholePicture extends BitmapTransformation {
             Rect frame = crop(picture, width / (float) height); // 4:3 thumbnails have black bars above and below
             picture = findPicture(source::getPixel, frame);
 
-            if (picture.equals(frame)) {
+            if (picture.equals(frame) && !mIsBlurOnly) {
                 return TransformationUtils.centerCrop(pool, source, width, height);
             }
         }
@@ -66,6 +77,10 @@ public class WholePicture extends BitmapTransformation {
         canvas.drawBitmap(blurred, null, new Rect(0, 0, width, height), smooth);
         blurred.recycle();
         canvas.drawColor(0x40000000);
+
+        if (mIsBlurOnly) {
+            return result;
+        }
 
         boolean isCover = picture.width() < picture.height() * SQUARE;
         float scale = Math.min(width / (float) picture.width(), height / (float) picture.height()) * (isCover ? .84f : 1);
@@ -190,16 +205,16 @@ public class WholePicture extends BitmapTransformation {
 
     @Override
     public boolean equals(Object other) {
-        return other instanceof WholePicture;
+        return other instanceof WholePicture && ((WholePicture) other).mIsBlurOnly == mIsBlurOnly;
     }
 
     @Override
     public int hashCode() {
-        return ID.hashCode();
+        return ID.hashCode() + (mIsBlurOnly ? 1 : 0);
     }
 
     @Override
     public void updateDiskCacheKey(@NonNull MessageDigest digest) {
-        digest.update(ID.getBytes(CHARSET));
+        digest.update((ID + mIsBlurOnly).getBytes(CHARSET));
     }
 }

@@ -431,6 +431,19 @@ public class ModernUi {
                 .into(view);
     }
 
+    /** The colours around the picture of {@link #loadPicture} */
+    static void loadBlur(ImageView view, @Nullable Video video) {
+        if (!isUsable(view.getContext())) {
+            return;
+        }
+
+        if (video == null) {
+            Glide.with(view).clear(view);
+        } else {
+            Glide.with(view).asBitmap().load(getThumbnail(view.getContext(), video)).override(320, 180).transform(new WholePicture(true)).into(view);
+        }
+    }
+
     public static String getThumbnail(Context context, Video video) {
         return ClickbaitRemover.updateThumbnail(video, MainUIData.instance(context).getThumbQuality());
     }
