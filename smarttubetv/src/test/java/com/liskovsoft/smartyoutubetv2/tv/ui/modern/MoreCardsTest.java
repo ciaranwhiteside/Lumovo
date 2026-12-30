@@ -31,6 +31,14 @@ public class MoreCardsTest {
                 MoreCards.getPlaces(new Rect(0, 0, 100, 50), 0, 250, 50, 10, 0));
     }
 
+    /** The last card is one place before the screen: there are none yet */
+    @Test
+    public void emptyScreensAreFilledFromTheStart() {
+        assertEquals(
+                Arrays.asList(new Rect(20, 0, 120, 50), new Rect(130, 0, 230, 50), new Rect(20, 90, 120, 140), new Rect(130, 90, 230, 140)),
+                MoreCards.getPlaces(new Rect(-90, 0, 10, 50), 20, 250, 150, 10, 90));
+    }
+
     @Test(timeout = 1_000)
     public void cardsThatDoNotFitEnd() {
         assertTrue(MoreCards.getPlaces(new Rect(0, 0, 100, 50), 0, 90, 500, 10, 100).isEmpty());

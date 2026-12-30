@@ -9,6 +9,7 @@ import android.graphics.Rect;
 import android.graphics.drawable.Drawable;
 import android.os.Handler;
 import android.os.Looper;
+import android.util.Pair;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewParent;
@@ -20,7 +21,9 @@ import androidx.leanback.widget.ImageCardView;
 import androidx.leanback.widget.VerticalGridView;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.tv.R;
+import com.liskovsoft.smartyoutubetv2.tv.ui.browse.video.GridFragmentHelper;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.misc.ProgressBarManager;
 
 import java.util.ArrayList;
@@ -28,7 +31,7 @@ import java.util.List;
 
 /**
  * Empty cards after the last video while the next ones load, at the places where they will appear.<br/>
- * The spinner is only for screens without videos.
+ * On a screen without videos they fill the place below the search field.
  */
 public class MoreCards extends Drawable {
     private static final int DELAY_MS = 300;
@@ -60,6 +63,8 @@ public class MoreCards extends Drawable {
 
             if (card != null) {
                 start(getList(root.findFocus(), card));
+            } else if (root != null && findGrid(root) != null) {
+                start(findGrid(root));
             } else {
                 mSpinner.show();
             }
@@ -109,6 +114,25 @@ public class MoreCards extends Drawable {
         return (RecyclerView) parent;
     }
 
+    /** The list of all rows, or of all cards */
+    @Nullable
+    private static VerticalGridView findGrid(View view) {
+        if (view instanceof VerticalGridView) {
+            return view.isShown() && view.getHeight() > 0 ? (VerticalGridView) view : null;
+        }
+
+        if (view instanceof ViewGroup) {
+            for (int i = 0; i < ((ViewGroup) view).getChildCount(); i++) {
+                VerticalGridView grid = findGrid(((ViewGroup) view).getChildAt(i));
+                if (grid != null) {
+                    return grid;
+                }
+            }
+        }
+
+        return null;
+    }
+
     @Nullable
     private static View findCard(View view) {
         if (view instanceof ImageCardView) {
@@ -141,8 +165,11 @@ public class MoreCards extends Drawable {
         int height = 0;
         List<Rect> pictures = new ArrayList<>();
 
+        int bottom = 0;
+
         for (int i = 0; i < list.getChildCount(); i++) {
             View child = list.getChildAt(i);
+            bottom = Math.max(bottom, child.getBottom());
 
             if (!(child instanceof ImageCardView)) {
                 continue;
@@ -163,6 +190,19 @@ public class MoreCards extends Drawable {
             }
         }
 
+        boolean isEmpty = list instanceof VerticalGridView && pictures.isEmpty();
+        boolean hasRows = isEmpty && list.getId() != R.id.browse_grid;
+
+        if (isEmpty) {
+            Pair<Integer, Integer> size = GridFragmentHelper.getCardDimensPx(list.getContext(), R.dimen.card_width, R.dimen.card_height,
+                    MainUIData.instance(list.getContext()).getVideoGridScale());
+            start = list.getResources().getDimensionPixelSize(R.dimen.modern_side);
+            last = new Rect(0, 0, size.first, size.second); // before the first one
+            last.offsetTo(start - size.first - list.getResources().getDimensionPixelSize(R.dimen.modern_card_margin) * 2,
+                    hasRows ? bottom + ModernUi.dp(list.getContext(), 34) : list.getPaddingTop());
+            height = size.second + ModernUi.dp(list.getContext(), hasRows ? 142 : 69);
+        }
+
         if (last == null || last.isEmpty()) {
             return; // not scrolled to the end
         }
@@ -180,7 +220,7 @@ public class MoreCards extends Drawable {
         if (isRtl(list)) {
             canvas.scale(-1, 1, list.getWidth() / 2f, 0);
         }
-        List<Rect> places = getPlaces(last, start, list.getWidth() - (rowHeight > 0 ? list.getPaddingEnd() : 0), list.getHeight(), gap, rowHeight);
+        List<Rect> places = getPlaces(last, start, list.getWidth() + (hasRows ? last.width() : rowHeight > 0 ? -list.getPaddingEnd() : 0), list.getHeight(), gap, rowHeight);
         for (int i = 0; i < places.size(); i++) {
             Rect place = places.get(i);
             mPaint.setColor(TabLoading.getLight((float) mAnimator.getAnimatedValue(), i));

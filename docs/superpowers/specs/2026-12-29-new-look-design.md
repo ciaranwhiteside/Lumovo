@@ -15,15 +15,17 @@ instead of sitting next to it, and keeps receiving SmartTube's fixes without man
   Down opens a side panel with what's up next and the sections of the app, while the video keeps playing.
   Quality lists only resolutions, with SmartTube's full list behind "More options". Subtitles likewise lists
   the languages of the video and leaves the translations and the style to "More". Both close after a choice.
-  Subtitles move above the controls, so that a paused line can be read. Until the first frame,
-  the video's picture and title are shown. Closing an option returns to the button that opened it.
+  Subtitles move above the controls, so that a paused line can be read. Closing an option returns to the button that opened it.
 - **Live streams** show "LIVE" or how far behind the viewer is. Next returns to live, and Previous goes to
   the previous video instead of the start of the stream.
+- **Opening a video:** its picture grows from where it was clicked, so Android's own fade is off. Then its title and a line
+  that only moves forward (faster once YouTube has answered), until the first frame. After 8 s it says that it takes longer.
+  The spinner is for pauses during a video, and when the controls are shown (`LoadingScreen`).
 - **Loading a tab:** each tab has its own moving picture, a line about what is being loaded, and empty cards.
   They are exactly where the videos will be, so nothing jumps (`TabLoading`, `TabScene`). It appears after 0.3 s, so fast
   tabs don't flash. Tabs that SmartTube adds later and pinned channels get a picture with their icon.
   In Shorts the big picture is upright, while loading and afterwards. While more videos load, empty cards continue
-  the list after the last video (`MoreCards`). The spinner is only for screens without videos.
+  the list after the last video (`MoreCards`). Channel pages and the search start with them too.
 - **A tab without videos** says in one sentence what belongs there or what went wrong, next to the picture of the tab,
   with "Sign in" or "Try again". The technical error is behind "Show details" (`TabError`). SmartTube still tries
   again by itself after 30 seconds.

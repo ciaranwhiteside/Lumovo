@@ -190,7 +190,11 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         }
 
         if (mIsModernLook) {
-            mLoading = new LoadingScreen(getContext());
+            View spinner = ((ViewGroup) root).getChildAt(((ViewGroup) root).getChildCount() - 1);
+            spinner.setBackground(ModernUi.createShape(getContext(), 0x8C0C0D10, 99)); // can be seen on any picture
+            int padding = ModernUi.dp(getContext(), 12);
+            spinner.setPadding(padding, padding, padding, padding);
+            mLoading = new LoadingScreen(getContext(), spinner);
             mLoading.attach((ViewGroup) root);
             mPanel = new PlayerPanel(getContext(), mPlaybackPresenter, this::onPanelClosed);
             ((ViewGroup) root).addView(mPanel, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));

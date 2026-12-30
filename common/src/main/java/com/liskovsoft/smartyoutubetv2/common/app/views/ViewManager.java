@@ -199,6 +199,10 @@ public class ViewManager {
         // Fix: Calling startActivity() from outside of an Activity  context requires the FLAG_ACTIVITY_NEW_TASK flag
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
 
+        if (activityClass == mViewMapping.get(PlaybackView.class)) {
+            intent.addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION); // the picture grows instead, see LoadingScreen
+        }
+
         safeStartActivity(mContext, intent);
     }
 
