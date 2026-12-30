@@ -33,6 +33,9 @@ public class PromptView extends FrameLayout {
     private final Runnable mUpdate = this::update;
     @Nullable
     private PlayerPrompt mPrompt;
+    /** Up next, while Undo or Skip is shown */
+    @Nullable
+    private PlayerPrompt mWaitingCard;
     private TextView mCountdown;
     private Tone mTone = Tone.current();
     private long mShownMs;
@@ -54,7 +57,27 @@ public class PromptView extends FrameLayout {
         mTone = tone;
     }
 
+    /** @param prompt null removes everything */
     public void show(@Nullable PlayerPrompt prompt) {
+        if (prompt == null) {
+            mWaitingCard = null;
+        } else if (prompt.video != null && mPrompt != null && mPrompt.video == null) {
+            mWaitingCard = prompt;
+            return;
+        } else if (prompt.video == null && mPrompt != null && mPrompt.video != null) {
+            mWaitingCard = mPrompt;
+        }
+
+        replace(prompt);
+    }
+
+    private void showNext() {
+        PlayerPrompt next = mWaitingCard;
+        mWaitingCard = null;
+        replace(next);
+    }
+
+    private void replace(@Nullable PlayerPrompt prompt) {
         mPrompt = prompt;
         mCountdown = null;
         setVisibility(GONE);
@@ -80,7 +103,7 @@ public class PromptView extends FrameLayout {
         long positionMs = mPlayer.getPositionMs();
 
         if (!mPrompt.isAt(positionMs)) {
-            show(null);
+            showNext();
             return;
         }
 
@@ -132,7 +155,7 @@ public class PromptView extends FrameLayout {
 
     private void answer(boolean isConfirmed) {
         PlayerPrompt prompt = mPrompt;
-        show(null);
+        showNext();
 
         if (isConfirmed) {
             prompt.onConfirm.run();

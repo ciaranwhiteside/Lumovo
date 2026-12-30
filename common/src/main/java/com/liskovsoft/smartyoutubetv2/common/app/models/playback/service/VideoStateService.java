@@ -79,6 +79,16 @@ public class VideoStateService implements ProfileChangeListener {
         persistState();
     }
 
+    /** The position stays */
+    public void hideFromContinueRow(String videoId) {
+        State state = getByVideoId(videoId);
+
+        if (state != null) {
+            state.isPrivate = true;
+            persistState();
+        }
+    }
+
     public boolean isEmpty() {
         return mStates.isEmpty();
     }
@@ -140,8 +150,8 @@ public class VideoStateService implements ProfileChangeListener {
         public final long positionMs;
         public final long durationMs;
         public final float speed;
-        /** Watched without a history */
-        public final boolean isPrivate;
+        /** Not in Continue watching: watched without a history or removed from there */
+        public boolean isPrivate;
         public final long timestamp = System.currentTimeMillis();
 
         public State(Video video, long positionMs) {

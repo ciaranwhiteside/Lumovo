@@ -546,7 +546,7 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
 
         mDialogPresenter.appendSingleButton(
                 UiOptionItem.from(getContext().getString(R.string.remove_from_continue_watching), optionItem -> {
-                    VideoStateService.instance(getContext()).removeByVideoId(mVideo.videoId);
+                    VideoStateService.instance(getContext()).hideFromContinueRow(mVideo.videoId);
                     mDialogPresenter.closeDialog(); // back in Home the row is updated
                 }));
     }

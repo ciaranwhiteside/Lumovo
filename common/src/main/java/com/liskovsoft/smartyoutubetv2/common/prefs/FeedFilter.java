@@ -66,7 +66,8 @@ public class FeedFilter implements AppPrefs.ProfileChangeListener {
     }
 
     public boolean isHidden(Video video, int groupType) {
-        if (mWords.isEmpty() && !mIsMembersOnlyHidden || video.isChapter || !isFeed(groupType)) {
+        if (mWords.isEmpty() && !mIsMembersOnlyHidden || video.isChapter || !isFeed(groupType)
+                || groupType == MediaGroup.TYPE_SUGGESTIONS && video.hasPlaylist()) { // the row of the playlist that is playing
             return false;
         }
 
@@ -93,7 +94,8 @@ public class FeedFilter implements AppPrefs.ProfileChangeListener {
     /** The words to choose from */
     public static List<String> getWords(String title) {
         Set<String> words = new LinkedHashSet<>();
-        for (String word : normalize(title).split("[^\\p{L}\\p{M}\\p{N}'’]+")) {
+        // An apostrophe belongs to the word, quotes around it don't
+        for (String word : normalize(title).split("[^\\p{L}\\p{M}\\p{N}'’]+|(?<![\\p{L}\\p{M}\\p{N}])['’]+|['’]+(?![\\p{L}\\p{M}\\p{N}])")) {
             if (word.length() > 1) {
                 words.add(word);
             }

@@ -55,6 +55,11 @@ public class FeedFilterTest {
             assertFalse(mFilter.isHidden(video("Cats", null), type));
         }
         assertTrue(mFilter.isHidden(video("Cats", null), MediaGroup.TYPE_SUBSCRIPTIONS));
+
+        Video video = video("Cats", null);
+        assertTrue(mFilter.isHidden(video, MediaGroup.TYPE_SUGGESTIONS));
+        video.playlistId = "playlist";
+        assertFalse(mFilter.isHidden(video, MediaGroup.TYPE_SUGGESTIONS));
     }
 
     @Test
@@ -81,6 +86,7 @@ public class FeedFilterTest {
     @Test
     public void offersTheWordsOfATitle() {
         assertEquals(Arrays.asList("don't", "watch", "this", "ai", "video"), FeedFilter.getWords("Don't WATCH this | AI video & a video!"));
+        assertEquals(Arrays.asList("dune", "review", "rock", "roll"), FeedFilter.getWords("'Dune' review: rock 'n' ‘roll’"));
     }
 
     private boolean isHidden(String title) {

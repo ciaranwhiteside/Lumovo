@@ -84,6 +84,28 @@ public class PromptViewTest {
     }
 
     @Test
+    public void upNextWaitsForUndoAndSkip() {
+        int[] cancelled = {0};
+        Video next = chapter(0);
+        next.title = "Next";
+        PlayerPrompt card = new PlayerPrompt(next, "Play now", 0, 30_000, () -> {}, () -> cancelled[0]++);
+
+        show(); // comes first
+        mView.show(card);
+        assertTrue(press(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_CENTER, 1_000));
+        assertEquals(1, mConfirmed);
+        assertEquals(View.VISIBLE, mView.getVisibility());
+
+        show(); // comes later and ends by itself
+        mPositionMs = 20_000;
+        mView.update();
+        assertEquals(View.VISIBLE, mView.getVisibility());
+        assertTrue(press(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_BACK, 1_000));
+        assertEquals(1, cancelled[0]);
+        assertEquals(View.GONE, mView.getVisibility());
+    }
+
+    @Test
     public void countsRealSeconds() {
         assertEquals(10, PromptView.getSeconds(10_000, 1));
         assertEquals(5, PromptView.getSeconds(10_000, 2));

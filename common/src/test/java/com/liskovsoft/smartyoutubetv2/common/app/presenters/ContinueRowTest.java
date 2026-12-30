@@ -80,6 +80,21 @@ public class ContinueRowTest {
     }
 
     @Test
+    public void removedVideosKeepTheirPosition() {
+        mStates.save(new State(video("a"), 5 * MINUTE, 20 * MINUTE));
+        mStates.save(new State(video("b"), 5 * MINUTE, 20 * MINUTE));
+        mStates.hideFromContinueRow("a");
+        VideoGroup row = ContinueRow.create(mContext, mHome);
+        assertEquals(1, row.getSize());
+        assertEquals("b", row.get(0).videoId);
+        assertEquals(5 * MINUTE, mStates.getByVideoId("a").positionMs);
+        assertEquals("b", mStates.getLastState().video.videoId); // the order of the history
+
+        mStates.save(new State(video("a"), 6 * MINUTE, 20 * MINUTE)); // watched again
+        assertEquals(2, ContinueRow.create(mContext, mHome).getSize());
+    }
+
+    @Test
     public void emptyWithoutHistory() {
         mStates.save(new State(video("a"), 5 * MINUTE, 20 * MINUTE));
         GeneralData.instance(mContext).setHistoryState(GeneralData.HISTORY_DISABLED);

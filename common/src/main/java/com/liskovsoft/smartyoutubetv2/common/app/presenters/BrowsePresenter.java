@@ -810,7 +810,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
                                 getView().updateSection(videoGroup);
                                 mBrowseProcessor.process(videoGroup);
 
-                                if (mContinueVideos == null && isHomeSection() && !videoGroup.isEmpty()) {
+                                if (mContinueVideos == null && isHomeSection() && !mIsDetached && !videoGroup.isEmpty()) {
                                     groupIndex.incrementAndGet();
                                     showContinueRow(ContinueRow.create(getContext(), section));
                                 }
