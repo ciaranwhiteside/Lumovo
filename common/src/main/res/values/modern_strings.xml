@@ -40,6 +40,19 @@
     <string name="settings_block_desc">SponsorBlock skips paid messages inside videos. Viewers mark them, and the coloured marks on the timeline show what will be skipped.</string>
     <string name="settings_dearrow_desc">DeArrow swaps shouty titles and thumbnails for calmer ones, chosen by other viewers.</string>
     <string name="settings_backup_desc">Saves your settings and accounts on this device. Press OK to choose.</string>
+    <!-- Inside the pictures of the settings -->
+    <string name="picture_on">On</string>
+    <string name="picture_skipped">Sponsor skipped</string>
+    <string name="picture_title">First light</string>
+    <string name="picture_details">Ring of fire, 4K</string>
+    <string name="picture_player">Across the dunes</string>
+    <string name="picture_search">mountain lake</string>
+    <string name="picture_search_1">mountain lake walk</string>
+    <string name="picture_search_2">mountain lake at night</string>
+    <string name="picture_search_3">mountain lake sunrise</string>
+    <string name="picture_loud_1">YOU WON\'T</string>
+    <string name="picture_loud_2">BELIEVE THIS!!</string>
+    <string name="picture_calm">A quiet morning by the lake</string>
     <string name="backup_private">Contains your sign-in. Don\'t share this file.</string>
     <string name="backup_damaged">This backup is damaged or incomplete, so it wasn\'t restored.</string>
     <string name="backup_failed">The backup couldn\'t be saved. Check that there is enough free space.</string>

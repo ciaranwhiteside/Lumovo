@@ -19,8 +19,10 @@ instead of sitting next to it, and keeps receiving SmartTube's fixes without man
   the video's picture and title are shown. Closing an option returns to the button that opened it.
 - **Live streams** show "LIVE" or how far behind the viewer is. Next returns to live, and Previous goes to
   the previous video instead of the start of the stream.
-- **Settings:** categories on the left, options in the middle, an explanation on the right. During playback
-  the same options float over the video. Settings that need a restart do it by themselves when the user
+- **Settings:** categories on the left, options in the middle, a picture and an explanation on the right.
+  The picture shows what the category does: it moves once, for less than five seconds, and rests on the frame
+  that explains the most (`SceneView`). Categories that SmartTube adds later get a picture with their icon.
+  "Subtitles" previews the real subtitles on the last video. During playback the same options float over the video. Settings that need a restart do it by themselves when the user
   leaves them, unless a video is playing.
 - **Shorts:** Up and Down go to the previous and the next one (a setting of SmartTube, on by default here).
 - **Remote:** Left from Search goes around to the account and the settings. Pausing with the Pause key shows
@@ -34,7 +36,7 @@ instead of sitting next to it, and keeps receiving SmartTube's fixes without man
   uses can be hidden there. They stay signed in, and the start-up question and the settings skip them too.
   The account in use can't be hidden. A page id keeps an account hidden after signing in again.
 - **Account needed:** the player offers to sign in instead of only saying so.
-- **First start:** sign in or skip. A video, channel or search link from another app skips this until the
+- **First start:** the light ring of the logo rises over a lake, then a timeline skips a sponsor. Sign in or skip. A video, channel or search link from another app skips this until the
   next normal launch, and leaving it with Back doesn't count as finishing.
 - Every SmartTube setting and player button is kept, except the colour schemes and rounded corners, which
   don't apply to this look.
@@ -53,6 +55,6 @@ instead of sitting next to it, and keeps receiving SmartTube's fixes without man
 
 ## Constraints
 
-- Android 4.3+ (API 17), Java, the vendored leanback library, no new dependencies.
-- No theme attributes in drawables, which need API 21.
+- Android 7.1+ (API 25), Java, the vendored leanback library, no new dependencies.
 - New texts are in English only.
+- The landscapes were painted by a script for this app, so no picture belongs to anybody else.

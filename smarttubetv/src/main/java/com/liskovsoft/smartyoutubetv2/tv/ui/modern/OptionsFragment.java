@@ -80,7 +80,8 @@ public class OptionsFragment extends AppDialogFragment {
     // Settings
     private List<SettingsItem> mItems = Collections.emptyList();
     private VerticalGridView mRail;
-    private View mPreview;
+    private ImageView mVideoPicture;
+    private SceneView mScene;
     private SubtitleView mSubtitles;
     @SuppressWarnings("FieldCanBeLocal") // listens to the changes
     private SubtitleManager mSubtitleManager;
@@ -390,14 +391,13 @@ public class OptionsFragment extends AppDialogFragment {
 
         FrameLayout preview = new FrameLayout(context);
         ModernUi.clip(preview, 14);
-        ImageView picture = new ImageView(context);
-        preview.addView(picture);
+        mScene = new SceneView(context);
+        preview.addView(mScene);
+        mVideoPicture = new ImageView(context);
+        preview.addView(mVideoPicture);
         Video video = ModernUi.getLastVideo();
-        if (video != null) {
-            ModernUi.loadPicture(picture, video);
-        } else {
-            picture.setScaleType(ImageView.ScaleType.CENTER_CROP);
-            picture.setImageResource(R.drawable.modern_preview_new);
+        if (video != null) { // behind the subtitles
+            ModernUi.loadPicture(mVideoPicture, video);
         }
 
         // Laid out as on the whole screen, then made smaller
@@ -426,7 +426,6 @@ public class OptionsFragment extends AppDialogFragment {
         preview.addView(subtitleBox);
         mSubtitleManager = new SubtitleManager(mSubtitles);
         mSubtitles.setCues(Collections.singletonList(new Cue(getString(R.string.subtitle_sample))));
-        mPreview = preview;
 
         FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(column(PREVIEW_WIDTH), column(PREVIEW_HEIGHT), Gravity.START);
         params.setMarginStart(column(628));
@@ -445,9 +444,12 @@ public class OptionsFragment extends AppDialogFragment {
      * By name, so that settings added by SmartTube later simply have no description
      */
     private String getDescription(SettingsItem item) {
-        String icon = item.imageResId > 0 ? getResources().getResourceEntryName(item.imageResId) : "";
-        int id = getResources().getIdentifier(icon + "_desc", "string", getActivity().getPackageName());
+        int id = getResources().getIdentifier(getIconName(item) + "_desc", "string", getActivity().getPackageName());
         return id != 0 ? getString(id) : "";
+    }
+
+    private String getIconName(SettingsItem item) {
+        return item.imageResId > 0 ? getResources().getResourceEntryName(item.imageResId) : "";
     }
 
     private void openItem(int position, boolean enter) {
@@ -461,7 +463,10 @@ public class OptionsFragment extends AppDialogFragment {
         if (isNew) {
             mCurrent = position;
             mDescription.setText(getDescription(mItems.get(position)));
-            mSubtitles.setVisibility(mItems.get(position).title.equals(getString(R.string.subtitle_category_title)) ? View.VISIBLE : View.GONE);
+            int subtitles = getIconName(mItems.get(position)).equals("settings_subtitles") ? View.VISIBLE : View.GONE;
+            mSubtitles.setVisibility(subtitles);
+            mVideoPicture.setVisibility(subtitles);
+            mScene.show(getIconName(mItems.get(position)), mItems.get(position).imageResId);
             mRail.getAdapter().notifyItemRangeChanged(0, mItems.size(), mItems);
             showTitleOnly(mItems.get(position).title);
         }

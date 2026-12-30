@@ -1,6 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.setup;
 
 import android.os.Bundle;
+import android.view.ViewGroup;
 
 import androidx.annotation.Nullable;
 
@@ -10,7 +11,7 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.common.misc.MotherActivity;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.ModernUi;
-import com.liskovsoft.smartyoutubetv2.tv.ui.modern.ToneBackground;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.SceneView;
 
 /**
  * First boot: sign in or skip.<br/>
@@ -22,11 +23,12 @@ public class SetupActivity extends MotherActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_setup);
 
-        findViewById(R.id.setup_root).setBackground(new ToneBackground());
+        SceneView scene = new SceneView(this);
+        ((ViewGroup) findViewById(R.id.setup_root)).addView(scene, 0);
+        scene.show(SceneView.SETUP, 0);
         ModernUi.setFont(findViewById(R.id.setup_name), R.font.archivo_medium);
         ModernUi.setTitleFont(findViewById(R.id.setup_title));
         ModernUi.setFont(findViewById(R.id.setup_desc), R.font.archivo_regular);
-        ModernUi.clip(findViewById(R.id.setup_picture), 12);
         ModernUi.styleButton(findViewById(R.id.setup_signin));
         ModernUi.styleButton(findViewById(R.id.setup_skip));
 
