@@ -51,7 +51,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.RequestBuilder;
 import com.bumptech.glide.load.DecodeFormat;
-import com.bumptech.glide.load.resource.bitmap.CenterCrop;
+import com.bumptech.glide.load.resource.bitmap.BitmapTransformation;
 import com.bumptech.glide.load.resource.bitmap.FitCenter;
 import com.bumptech.glide.request.target.SimpleTarget;
 import com.bumptech.glide.request.transition.Transition;
@@ -414,9 +414,10 @@ public class ModernUi {
         String small = getThumbnail(view.getContext(), video);
         boolean isOriginal = video.videoId != null && !video.isShorts && video.altCardImageUrl == null
                 && MainUIData.instance(view.getContext()).getThumbQuality() == ClickbaitRemover.THUMB_QUALITY_DEFAULT;
-        RequestBuilder<Bitmap> card = Glide.with(view).asBitmap().load(small);
         boolean isUpright = view.getHeight() > view.getWidth();
         boolean isWhole = video.isShorts && !isUpright;
+        BitmapTransformation frame = isWhole ? new FitCenter() : new WholePicture();
+        RequestBuilder<Bitmap> card = Glide.with(view).asBitmap().load(small).transform(frame);
         view.setScaleType(isWhole ? ImageView.ScaleType.FIT_CENTER : ImageView.ScaleType.CENTER_CROP); // the whole portrait
 
         Glide.with(view)
@@ -424,9 +425,9 @@ public class ModernUi {
                 .load(isOriginal ? "https://i.ytimg.com/vi/" + video.videoId + "/hq720.jpg" : small)
                 .format(DecodeFormat.PREFER_RGB_565)
                 .override(isUpright ? 720 : 1280, isUpright ? 1280 : 720)
-                .transform(isWhole ? new FitCenter() : new CenterCrop())
+                .transform(frame)
                 .thumbnail(card)
-                .error(Glide.with(view).asBitmap().load(video.getCardImageUrl()))
+                .error(Glide.with(view).asBitmap().load(video.getCardImageUrl()).transform(frame))
                 .into(view);
     }
 
@@ -540,7 +541,7 @@ public class ModernUi {
                 .asBitmap()
                 .load(getThumbnail(context, video))
                 .format(DecodeFormat.PREFER_RGB_565)
-                .centerCrop() // cuts the black bars of 4:3 thumbnails
+                .transform(new WholePicture()) // without bars
                 .into(new SimpleTarget<Bitmap>(Tone.COLS * 4, Tone.ROWS * 4) {
                     @Override
                     public void onResourceReady(@NonNull Bitmap bitmap, @Nullable Transition<? super Bitmap> transition) {
