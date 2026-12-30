@@ -63,6 +63,8 @@ instead of sitting next to it, and keeps receiving SmartTube's fixes without man
   uses can be hidden there. They stay signed in, and the start-up question and the settings skip them too.
   The account in use can't be hidden. A page id keeps an account hidden after signing in again.
 - **Account needed:** the player offers to sign in instead of only saying so.
+- **What is selected is larger:** cards by 10% (Leanback's own zoom), everything else with `ModernUi.zoom`: tabs, buttons, tiles, rows of lists. Cards show the whole title in up to
+  four lines, five for Shorts; a longer one gets smaller text (`ComplexImageCardView`).
 - **First start:** the light ring of the logo rises over a lake, then a timeline skips a sponsor. Sign in or skip. A video, channel or search link from another app skips this until the
   next normal launch, and leaving it with Back doesn't count as finishing.
 - Every SmartTube setting and player button is kept, except the colour schemes and rounded corners, which

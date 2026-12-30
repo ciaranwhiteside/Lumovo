@@ -4,7 +4,6 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
 
-import androidx.leanback.widget.FocusHighlight;
 import androidx.leanback.widget.ListRowPresenter;
 import androidx.leanback.widget.Presenter;
 import androidx.leanback.widget.RowHeaderPresenter;
@@ -22,7 +21,7 @@ public class CustomListRowPresenter extends ListRowPresenter {
     }
 
     public CustomListRowPresenter(boolean isModernLook) {
-        super(isModernLook ? FocusHighlight.ZOOM_FACTOR_NONE : ViewUtil.FOCUS_ZOOM_FACTOR, ViewUtil.FOCUS_DIMMER_ENABLED);
+        super(ViewUtil.FOCUS_ZOOM_FACTOR, ViewUtil.FOCUS_DIMMER_ENABLED);
         setSelectEffectEnabled(ViewUtil.ROW_SELECT_EFFECT_ENABLED);
         mIsModernLook = isModernLook;
 

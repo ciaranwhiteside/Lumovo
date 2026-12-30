@@ -260,6 +260,7 @@ class VideoListAdapter extends RecyclerView.Adapter<VideoListAdapter.Holder> {
             text.setGravity(isMore ? Gravity.CENTER_VERTICAL : Gravity.BOTTOM);
             text.setPadding(dp(parent, 12), 0, dp(parent, 12), isMore ? 0 : dp(parent, 6));
             text.setFocusable(isMore);
+            ModernUi.zoom(text, 1.04f);
             text.setLayoutParams(new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(parent, isMore ? 40 : 34)));
             Holder holder = new Holder(text);
             holder.title = text;
@@ -271,6 +272,7 @@ class VideoListAdapter extends RecyclerView.Adapter<VideoListAdapter.Holder> {
         row.setPadding(dp(parent, 10), dp(parent, 9), dp(parent, 10), dp(parent, 9));
         row.setMinimumHeight(dp(parent, 87)); // more for long titles
         row.setFocusable(true);
+        ModernUi.zoom(row, 1.04f);
         row.setLayoutParams(new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         Holder holder = new Holder(row);

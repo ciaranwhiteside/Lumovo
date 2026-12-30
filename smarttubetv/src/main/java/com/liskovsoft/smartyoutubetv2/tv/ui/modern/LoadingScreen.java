@@ -113,6 +113,7 @@ public class LoadingScreen extends FrameLayout implements VideoListener, Player.
     public static void setOrigin(Activity activity) {
         View picture = activity.findViewById(R.id.home_stage);
         int[] place = new int[2];
+        float scale = 1; // the selected card is larger
 
         if (picture != null) {
             picture.getLocationInWindow(place);
@@ -120,13 +121,14 @@ public class LoadingScreen extends FrameLayout implements VideoListener, Player.
 
         if (picture == null || !picture.isShown() || picture.getAlpha() < 1 || place[1] < 0) {
             View focused = activity.getCurrentFocus();
+            scale = focused != null ? focused.getScaleX() : 1;
             picture = focused instanceof ImageCardView ? ((ImageCardView) focused).getMainImageView() : null;
         }
 
         sOrigin = null;
         if (picture != null && picture.getHeight() > 0) {
             picture.getLocationInWindow(place);
-            sOrigin = new Rect(place[0], place[1], place[0] + picture.getWidth(), place[1] + picture.getHeight());
+            sOrigin = new Rect(place[0], place[1], place[0] + Math.round(picture.getWidth() * scale), place[1] + Math.round(picture.getHeight() * scale));
             sOriginMs = SystemClock.uptimeMillis();
         }
     }

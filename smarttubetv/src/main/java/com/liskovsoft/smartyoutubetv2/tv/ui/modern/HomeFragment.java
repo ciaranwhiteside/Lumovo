@@ -247,7 +247,7 @@ public class HomeFragment extends Fragment implements BrowseView, HomeNav.Listen
         }
 
         int stageTop = getResources().getDimensionPixelSize(R.dimen.modern_stage_top);
-        int rowHeight = ModernUi.dp(getContext(), 208);
+        int rowHeight = ModernUi.dp(getContext(), 239);
         mStageHeight = Math.max(ModernUi.dp(getContext(), 90), Math.min(Math.round(width * 460 / 960f * 9 / 16), height - stageTop - rowHeight));
         mRowsOffset = stageTop + mStageHeight + ModernUi.dp(getContext(), 9) - getResources().getDimensionPixelSize(R.dimen.modern_header_height);
         resizeStage();

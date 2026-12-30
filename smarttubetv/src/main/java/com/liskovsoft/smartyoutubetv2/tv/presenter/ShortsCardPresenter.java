@@ -23,6 +23,11 @@ public class ShortsCardPresenter extends VideoCardPresenter {
     }
 
     @Override
+    protected int getTitleLines() {
+        return 5;
+    }
+
+    @Override
     protected Pair<Integer, Integer> getCardDimensPx(Context context) {
         return GridFragmentHelper.getCardDimensPx(context, R.dimen.shorts_card_width, R.dimen.shorts_card_height, MainUIData.instance(context).getVideoGridScale());
     }

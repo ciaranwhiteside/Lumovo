@@ -70,6 +70,7 @@ public class TabError extends Fragment {
         mIsDisconnected = isDisconnected(context);
         LinearLayout texts = new LinearLayout(context);
         texts.setOrientation(LinearLayout.VERTICAL);
+        texts.setClipChildren(false);
         texts.setGravity(Gravity.CENTER_VERTICAL);
         TextView title = ModernUi.createText(context, R.font.archivo_title, 31, 2);
         title.setText(mSection.getTitle());

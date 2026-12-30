@@ -108,9 +108,9 @@
     <com.liskovsoft.smartyoutubetv2.tv.ui.modern.HomeNav
         android:id="@+id/home_nav"
         android:layout_width="match_parent"
-        android:layout_height="32dp"
+        android:layout_height="40dp"
         android:layout_marginStart="36dp"
-        android:layout_marginTop="22dp"
+        android:layout_marginTop="18dp"
         android:layout_marginEnd="@dimen/modern_side"
         android:gravity="center_vertical"
         android:orientation="horizontal" />

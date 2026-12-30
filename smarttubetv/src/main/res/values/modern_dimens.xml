@@ -3,6 +3,8 @@
     <dimen name="modern_side">48dp</dimen>
     <!-- modern_side minus modern_card_margin -->
     <dimen name="modern_grid_side">42dp</dimen>
+    <!-- The selected card of the first row is larger -->
+    <dimen name="modern_grid_top">9dp</dimen>
     <!-- Space for the focus ring. Twice this is the gap between cards. -->
     <dimen name="modern_card_margin">6dp</dimen>
     <dimen name="modern_stage_top">64dp</dimen>

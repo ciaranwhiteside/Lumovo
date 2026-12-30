@@ -502,6 +502,7 @@ public class PlayerPanel extends FrameLayout implements BrowseView, VideoListAda
         GridLayout grid = new GridLayout(getContext());
         grid.setColumnCount(COLUMNS);
         grid.setPaddingRelative(dp(36), dp(27), dp(20), dp(27));
+        grid.setClipToPadding(false);
 
         TextView title = ModernUi.createText(getContext(), R.font.archivo_title, 26, 1);
         title.setText(R.string.controls_all);
@@ -556,6 +557,7 @@ public class PlayerPanel extends FrameLayout implements BrowseView, VideoListAda
         tile.setCompoundDrawablePadding(dp(5));
         tile.setPadding(dp(7), 0, dp(3), 0);
         tile.setBackground(ModernUi.createToggleBackground(getContext(), mTone, 10));
+        ModernUi.zoom(tile, 1.06f);
         tile.setOnClickListener(v -> mControls.click(id));
         tile.setOnLongClickListener(v -> mControls.longClick(id));
         GridLayout.LayoutParams params = new GridLayout.LayoutParams();
@@ -599,6 +601,7 @@ public class PlayerPanel extends FrameLayout implements BrowseView, VideoListAda
             view.setPadding(dp(12), 0, dp(12), 0);
             view.setCompoundDrawablePadding(dp(10));
             view.setFocusable(true);
+            ModernUi.zoom(view, 1.05f);
             view.setLayoutParams(new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(36)));
             view.setOnFocusChangeListener((v, hasFocus) -> {
                 updateCurrent(view);

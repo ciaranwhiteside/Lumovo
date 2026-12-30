@@ -7,6 +7,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import android.app.Activity;
+import android.animation.Animator;
+import android.animation.ObjectAnimator;
+import android.animation.PropertyValuesHolder;
+import android.animation.StateListAnimator;
 import android.content.Context;
 import android.content.res.ColorStateList;
 import android.graphics.Bitmap;
@@ -29,6 +33,7 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewOutlineProvider;
+import android.view.animation.DecelerateInterpolator;
 import android.widget.ImageView;
 import android.widget.TextView;
 
@@ -208,6 +213,7 @@ public class ModernUi {
         button.setMinimumHeight(dp(context, 42));
         button.setPadding(dp(context, 24), 0, dp(context, 24), 0);
         button.setFocusable(true);
+        zoom(button, 1.06f);
     }
 
     public static void styleButton(TextView button, @DrawableRes int iconResId) {
@@ -219,6 +225,21 @@ public class ModernUi {
 
     public static void setButtonIcon(TextView button, @DrawableRes int iconResId) {
         button.setCompoundDrawablesRelative(createIcon(button.getContext(), iconResId, 20, createButtonText()), null, null, null);
+    }
+
+    /** Whatever is selected is larger than the rest. The parents need space for it, or clipChildren="false". */
+    public static void zoom(View view, float scale) {
+        StateListAnimator animator = new StateListAnimator();
+        animator.addState(new int[] {android.R.attr.state_focused}, scaleTo(view, scale));
+        animator.addState(new int[0], scaleTo(view, 1));
+        view.setStateListAnimator(animator);
+    }
+
+    private static Animator scaleTo(View view, float scale) {
+        Animator animator = ObjectAnimator.ofPropertyValuesHolder(view,
+                PropertyValuesHolder.ofFloat(View.SCALE_X, scale), PropertyValuesHolder.ofFloat(View.SCALE_Y, scale)).setDuration(150);
+        animator.setInterpolator(new DecelerateInterpolator());
+        return animator;
     }
 
     public static ColorStateList createButtonText() {

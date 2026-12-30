@@ -224,8 +224,8 @@ public class AccountsActivity extends MotherActivity implements AccountChangeLis
         title.setText(name);
         ModernUi.setFont(title, R.font.archivo_medium);
         ModernUi.setFont(tile.findViewById(R.id.account_detail), R.font.archivo_regular);
+        ModernUi.zoom(tile, 1.1f);
         tile.setOnFocusChangeListener((v, focused) -> {
-            v.animate().scaleX(focused ? 1.08f : 1).scaleY(focused ? 1.08f : 1).setDuration(120);
             if (focused) {
                 showTone(v);
             }

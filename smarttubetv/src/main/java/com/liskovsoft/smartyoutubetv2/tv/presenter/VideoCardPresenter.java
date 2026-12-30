@@ -80,7 +80,7 @@ public class VideoCardPresenter extends LongClickPresenter {
             }
         };
 
-        cardView.setTitleLinesNum(isCardMultilineTitleEnabled ? 2 : 1);
+        cardView.setTitleLinesNum(!isCardMultilineTitleEnabled ? 1 : mIsModernLook ? getTitleLines() : 2);
         cardView.setContentLinesNum(isCardMultilineSubtitleEnabled && !(mIsModernLook && context instanceof ChannelActivity) ? 2 : 1);
         // The New look's home shows the full title and the details of the selected video above the cards
         boolean hasDetails = mIsModernLook && context instanceof BrowseActivity;
@@ -240,6 +240,11 @@ public class VideoCardPresenter extends LongClickPresenter {
 
     protected boolean isContentEnabled() {
         return true;
+    }
+
+    /** Enough for the whole title */
+    protected int getTitleLines() {
+        return 4;
     }
 
     protected boolean isTitleEnabled() {

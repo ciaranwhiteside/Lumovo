@@ -265,13 +265,14 @@ public class TabLoading extends FrameLayout {
 
             int margin = getResources().getDimensionPixelSize(R.dimen.modern_card_margin);
             int start = getResources().getDimensionPixelSize(R.dimen.modern_side);
+            int gridTop = getResources().getDimensionPixelSize(R.dimen.modern_grid_top);
 
             if (type == BrowseSection.TYPE_MULTI_GRID) {
                 if (hasList) {
                     drawChannels(canvas);
                 }
                 int header = getResources().getDimensionPixelSize(R.dimen.modern_header_height);
-                drawCards(canvas, ChannelColumns.getVideosStart(getContext()), header + margin, ChannelColumns.getVideoSize(getContext()), false);
+                drawCards(canvas, ChannelColumns.getVideosStart(getContext()), header + gridTop + margin, ChannelColumns.getVideoSize(getContext()), false);
                 return;
             }
 
@@ -281,7 +282,7 @@ public class TabLoading extends FrameLayout {
                     isShorts ? R.dimen.shorts_card_width : R.dimen.card_width,
                     isShorts ? R.dimen.shorts_card_height : R.dimen.card_height,
                     MainUIData.instance(getContext()).getVideoGridScale());
-            drawCards(canvas, start, top + ModernUi.dp(getContext(), isRow ? 19 : 15), size, isRow);
+            drawCards(canvas, start, top + ModernUi.dp(getContext(), isRow ? 19 : 24), size, isRow);
         }
 
         private void drawCards(Canvas canvas, int start, int y, Pair<Integer, Integer> size, boolean isRow) {
@@ -296,7 +297,7 @@ public class TabLoading extends FrameLayout {
                     canvas.drawRoundRect(x, y, x + size.first, y + size.second, radius, radius, mPaint);
                     x += size.first + gap;
                 }
-                y += size.second + ModernUi.dp(getContext(), isRow ? 103 : 69);
+                y += size.second + ModernUi.dp(getContext(), isRow ? 132 : type == BrowseSection.TYPE_SHORTS_GRID ? 114 : 98);
             }
         }
 
@@ -304,7 +305,7 @@ public class TabLoading extends FrameLayout {
         private void drawChannels(Canvas canvas) {
             int x = getResources().getDimensionPixelSize(R.dimen.modern_grid_side);
             int width = ChannelColumns.getListWidth(getContext());
-            float y = getResources().getDimensionPixelSize(R.dimen.modern_header_height);
+            float y = getResources().getDimensionPixelSize(R.dimen.modern_header_height) + getResources().getDimensionPixelSize(R.dimen.modern_grid_top);
             float step = ModernUi.dp(getContext(), ChannelColumns.ROW_DP);
             float height = step - ModernUi.dp(getContext(), ChannelColumns.GAP_DP);
             float gap = ModernUi.dp(getContext(), 7);

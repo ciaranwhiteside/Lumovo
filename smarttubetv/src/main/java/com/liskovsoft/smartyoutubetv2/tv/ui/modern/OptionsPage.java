@@ -284,6 +284,7 @@ public class OptionsPage extends Fragment {
             row.setPadding(dp(12), dp(7), dp(12), dp(7));
             row.setFocusable(true);
             row.setBackground(ModernUi.createRowBackground(context, Tone.current(), 10));
+            ModernUi.zoom(row, 1.03f);
             row.setLayoutParams(new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
             Holder holder = new Holder(row);

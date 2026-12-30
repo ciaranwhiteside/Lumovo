@@ -38,6 +38,7 @@
     <style name="ModernGridStyle" parent="Widget.Leanback.GridItems.VerticalGridView">
         <item name="android:horizontalSpacing">0dp</item>
         <item name="android:verticalSpacing">4dp</item>
+        <item name="android:paddingTop">@dimen/modern_grid_top</item>
     </style>
     <style name="ModernRowStyle" parent="Widget.Leanback.Row.HorizontalGridView">
         <item name="android:horizontalSpacing">0dp</item>

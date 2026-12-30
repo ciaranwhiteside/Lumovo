@@ -609,6 +609,7 @@ public class OptionsFragment extends AppDialogFragment {
             view.setPadding(dp(12), 0, dp(12), 0);
             view.setFocusable(true);
             view.setBackground(ModernUi.createRowBackground(parent.getContext(), Tone.current(), 10));
+            ModernUi.zoom(view, 1.05f);
             view.setLayoutParams(new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(36)));
             view.setOnFocusChangeListener((v, hasFocus) -> {
                 if (hasFocus) { // wait until the user stops

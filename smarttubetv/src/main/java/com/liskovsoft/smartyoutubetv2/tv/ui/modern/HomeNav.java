@@ -91,12 +91,14 @@ public class HomeNav extends LinearLayout implements OnDataChange, AccountChange
         setIcon(mSearch, R.drawable.modern_ic_search);
         setIcon((ImageView) mSettings, R.drawable.modern_ic_gear);
         mLanguage.setBackground(ModernUi.createButtonBackground(context, Color.TRANSPARENT, 16));
+        ModernUi.zoom(mLanguage, 1.15f);
         mSearch.setOnClickListener(v -> SearchPresenter.instance(context).startSearch(null));
         mSettings.setOnClickListener(v -> mListener.onSettingsClicked());
         mLanguage.setOnClickListener(v -> LanguageSettingsPresenter.instance(context).show());
 
         ModernUi.setFont(mBackgroundVideo, R.font.archivo_medium);
         mBackgroundVideo.setBackground(ModernUi.createButtonBackground(context, 0x29FFFFFF, 16));
+        ModernUi.zoom(mBackgroundVideo, 1.06f);
         mBackgroundVideo.setTextColor(ModernUi.createButtonText());
         mBackgroundVideo.setCompoundDrawablesRelative(
                 ModernUi.createIcon(context, R.drawable.modern_ic_play, 16, ModernUi.createButtonText()), null, null, null);
@@ -107,7 +109,7 @@ public class HomeNav extends LinearLayout implements OnDataChange, AccountChange
         mClock.onTickle(); // replace the initial text
 
         mAccount.setBackground(ModernUi.createButtonBackground(context, Color.TRANSPARENT, 16));
-        mAccount.setOnFocusChangeListener((v, focused) -> mAccount.animate().scaleX(focused ? 1.25f : 1).scaleY(focused ? 1.25f : 1).setDuration(120));
+        ModernUi.zoom(mAccount, 1.25f);
         mAccount.setOnClickListener(v -> AccountSelectionPresenter.instance(context).nextAccountOrDialog());
         mAccount.setOnLongClickListener(v -> {
             AccountSettingsPresenter.instance(context).show();
@@ -123,6 +125,7 @@ public class HomeNav extends LinearLayout implements OnDataChange, AccountChange
     private void setIcon(ImageView view, int iconResId) {
         view.setImageDrawable(ModernUi.createIcon(getContext(), iconResId, 20, ModernUi.createButtonText()));
         view.setBackground(ModernUi.createButtonBackground(getContext(), Color.TRANSPARENT, 16));
+        ModernUi.zoom(view, 1.15f);
     }
 
     public void setListener(Listener listener) {
@@ -177,7 +180,8 @@ public class HomeNav extends LinearLayout implements OnDataChange, AccountChange
         tab.setBackground(ModernUi.createButtonBackground(context, Color.TRANSPARENT, 16));
         setCurrent(tab, false);
         tab.setFocusable(true);
-        tab.setLayoutParams(new LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT));
+        ModernUi.zoom(tab, 1.1f);
+        tab.setLayoutParams(new LayoutParams(LayoutParams.WRAP_CONTENT, ModernUi.dp(context, 32)));
         tab.setOnFocusChangeListener((v, focused) -> {
             if (focused) {
                 mListener.onTabFocused(section);

@@ -32,6 +32,8 @@ public class PlayerButtons extends HorizontalScrollView {
         setFocusable(false);
         mRow = new LinearLayout(context);
         mRow.setGravity(Gravity.CENTER_VERTICAL);
+        mRow.setPadding(dp(5), dp(4), dp(5), dp(4)); // the selected button is larger
+        mRow.setClipToPadding(false);
         addView(mRow, new LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT));
     }
 
@@ -62,6 +64,7 @@ public class PlayerButtons extends HorizontalScrollView {
         view.setFocusable(true);
         view.setPadding(dp(isRound ? 11 : 14), 0, dp(isRound ? 11 : 14), 0);
         view.setBackground(ModernUi.createButtonBackground(getContext(), FILL, HEIGHT / 2f));
+        ModernUi.zoom(view, 1.08f);
         view.setOnFocusChangeListener((v, hasFocus) -> mFocusedId = hasFocus ? id : mFocusedId);
         if (id == R.id.controls_all) {
             view.setOnClickListener(v -> mControls.openAllControls());

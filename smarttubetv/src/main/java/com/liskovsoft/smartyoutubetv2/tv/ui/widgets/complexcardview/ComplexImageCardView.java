@@ -6,7 +6,6 @@ import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Handler;
 import android.os.Looper;
-import android.text.Layout;
 import android.util.AttributeSet;
 import android.view.View;
 import android.widget.ImageView.ScaleType;
@@ -24,6 +23,8 @@ public class ComplexImageCardView extends ImageCardView {
     private boolean mIsCardTextAutoScrollEnabled;
     private boolean mIsBadgeEnabled;
     private GradientDrawable mFocusRing; // the New look only
+    private int mTitleHeight;
+    private int mContentLines;
 
     public ComplexImageCardView(Context context) {
         super(context);
@@ -54,22 +55,6 @@ public class ComplexImageCardView extends ImageCardView {
 
     private void enableContentAnimation(boolean enable) {
         enableTextAnimation(findViewById(R.id.content_text), enable);
-    }
-
-    /**
-     * A long title gets a third line. The card has space for it.
-     */
-    private void showWholeTitle(boolean isWhole) {
-        TextView title = findViewById(R.id.title_text);
-        TextView content = findViewById(R.id.content_text);
-
-        if (title.getMaxLines() < 2 || content.getVisibility() != VISIBLE) {
-            return;
-        }
-
-        Layout text = title.getLayout();
-        isWhole = isWhole && text != null && text.getLineCount() > 1 && text.getEllipsisCount(text.getLineCount() - 1) > 0;
-        title.setMaxLines(isWhole ? 3 : 2);
     }
 
     private void enableTextAnimation(TextView view, boolean enable) {
@@ -118,21 +103,12 @@ public class ComplexImageCardView extends ImageCardView {
         super.setSelected(selected);
 
         if (mFocusRing != null) {
-            ModernUi.setFont(findViewById(R.id.title_text), selected ? R.font.archivo_bold : R.font.archivo_medium);
             ((TextView) findViewById(R.id.title_text)).setTextColor(selected ? ModernUi.TEXT : ModernUi.TEXT_SOFT);
         }
 
         if (mIsCardTextAutoScrollEnabled) {
             enableTitleAnimation(selected);
             enableContentAnimation(selected);
-        } else if (mFocusRing != null && !selected) {
-            showWholeTitle(false);
-        } else if (mFocusRing != null) {
-            post(() -> { // when the bold text has been laid out
-                if (isSelected()) {
-                    showWholeTitle(true);
-                }
-            });
         }
 
         enableVideoPreview(selected);
@@ -191,7 +167,7 @@ public class ComplexImageCardView extends ImageCardView {
     }
 
     /**
-     * The New look: a ring around the picture, plain text below. Call after the text has been set up.
+     * The New look: larger with a ring around the picture when selected, plain text below. Call after the text has been set up.
      */
     public void applyModernLook() {
         TextView titleView = findViewById(R.id.title_text);
@@ -211,19 +187,32 @@ public class ComplexImageCardView extends ImageCardView {
 
         ModernUi.setFont(titleView, R.font.archivo_medium);
         ModernUi.setFont(contentView, R.font.archivo_regular);
-        titleView.setTextSize(16);
+        titleView.setTextSize(15);
         contentView.setTextSize(14);
         titleView.setIncludeFontPadding(false);
         contentView.setIncludeFontPadding(false);
         titleView.setTextColor(ModernUi.TEXT_SOFT);
         contentView.setTextColor(ModernUi.TEXT_SOFT);
 
+        mContentLines = contentView.getMaxLines();
+        contentView.setLines(1); // a long title uses the place of the second one
+
         // Short titles leave the free space below the text instead of between the title and the content
         infoField.measure(0, 0);
-        int extra = contentView.getVisibility() == VISIBLE ? titleView.getLineHeight() : 0; // see showWholeTitle
-        infoField.setMinimumHeight(infoField.getMeasuredHeight() + extra); // all cards keep the same height
+        infoField.setMinimumHeight(infoField.getMeasuredHeight()); // all cards keep the same height
+        mTitleHeight = titleView.getMeasuredHeight();
         titleView.setMinLines(0);
         contentView.setMinLines(0);
+    }
+
+    @Override
+    protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
+        super.onLayout(changed, left, top, right, bottom);
+
+        if (mFocusRing != null) { // grow around the picture: below the text is more space than above
+            setPivotX(getWidth() / 2f);
+            setPivotY(getPaddingTop() + mComplexImageView.getHeight() / 2f);
+        }
     }
 
     @Override
@@ -287,8 +276,15 @@ public class ComplexImageCardView extends ImageCardView {
             View info = findViewById(R.id.info_field);
             int textWidth = width - info.getPaddingLeft() - info.getPaddingRight() - getPaddingLeft() - getPaddingRight(); // see BaseCardView
             boolean isNarrow = textWidth < ModernUi.dp(getContext(), 110); // Shorts
-            ModernUi.fitWords(findViewById(R.id.title_text), isNarrow ? 13 : 16, textWidth);
-            ModernUi.fitWords(findViewById(R.id.content_text), isNarrow ? 12 : 14, textWidth);
+            TextView title = findViewById(R.id.title_text);
+            TextView content = findViewById(R.id.content_text);
+            ModernUi.fitWords(title, isNarrow ? 13 : 15, textWidth);
+            ModernUi.fitWords(content, isNarrow ? 12 : 14, textWidth);
+            if (title.getMaxLines() > 1) { // the whole title
+                float size = title.getTextSize() / getResources().getDisplayMetrics().scaledDensity;
+                ModernUi.fitText(title, textWidth, mTitleHeight, size, size * .93f, size * .87f, size * .8f);
+                content.setMaxLines(title.getMeasuredHeight() + content.getLineHeight() > mTitleHeight ? 1 : mContentLines);
+            }
         }
     }
 }

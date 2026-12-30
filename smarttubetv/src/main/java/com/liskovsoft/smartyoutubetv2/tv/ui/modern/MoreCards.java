@@ -200,7 +200,7 @@ public class MoreCards extends Drawable {
             last = new Rect(0, 0, size.first, size.second); // before the first one
             last.offsetTo(start - size.first - list.getResources().getDimensionPixelSize(R.dimen.modern_card_margin) * 2,
                     hasRows ? bottom + ModernUi.dp(list.getContext(), 34) : list.getPaddingTop());
-            height = size.second + ModernUi.dp(list.getContext(), hasRows ? 142 : 69);
+            height = size.second + ModernUi.dp(list.getContext(), hasRows ? 156 : 122);
         }
 
         if (last == null || last.isEmpty()) {
