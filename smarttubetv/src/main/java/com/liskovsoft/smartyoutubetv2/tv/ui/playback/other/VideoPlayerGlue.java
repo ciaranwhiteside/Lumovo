@@ -712,7 +712,8 @@ public class VideoPlayerGlue extends MaxControlsVideoPlayerGlue<PlayerAdapter> i
             return getContext().getString(R.string.controls_previous);
         }
         if (id == R.id.lb_control_skip_next) {
-            boolean isBehindLive = LiveTime.isLive(getContext()) && LiveTime.isBehind(getDuration() - getCurrentPosition());
+            long liveDurationMs = getVideo() != null && getVideo().isLive ? getVideo().getLiveDurationMs() : -1; // getDuration() is often twice as long
+            boolean isBehindLive = liveDurationMs > 0 && LiveTime.isBehind(liveDurationMs - getPlayerAdapter().getCurrentPosition());
             return getContext().getString(isBehindLive ? R.string.controls_live : R.string.controls_next);
         }
         if (id == R.id.lb_control_high_quality) {

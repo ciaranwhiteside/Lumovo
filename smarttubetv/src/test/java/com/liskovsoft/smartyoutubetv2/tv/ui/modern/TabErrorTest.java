@@ -4,6 +4,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
+import com.liskovsoft.smartyoutubetv2.common.app.models.errors.CategoryEmptyError;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 
 import org.junit.Test;
@@ -16,9 +17,9 @@ public class TabErrorTest {
     /** As CategoryEmptyError writes them */
     @Test
     public void onlyConnectionErrorsBlameTheConnection() {
-        assertTrue(TabError.isOffline("UnknownHostException: Unable to resolve host \"www.youtube.com\"\nat ..."));
-        assertTrue(TabError.isOffline("ConnectException: Failed to connect"));
-        assertFalse(TabError.isOffline("IllegalStateException: Unable to parse"));
+        assertTrue(CategoryEmptyError.isOffline("UnknownHostException: Unable to resolve host \"www.youtube.com\"\nat ..."));
+        assertTrue(CategoryEmptyError.isOffline("ConnectException: Failed to connect"));
+        assertFalse(CategoryEmptyError.isOffline("IllegalStateException: Unable to parse"));
     }
 
     /** Both are found by the name of the icon of the tab */

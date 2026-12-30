@@ -2,6 +2,7 @@ package com.liskovsoft.smartyoutubetv2.tv.ui.modern;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
+import android.content.res.ColorStateList;
 import android.view.FocusFinder;
 import android.view.Gravity;
 import android.view.KeyEvent;
@@ -168,6 +169,7 @@ public class PlayerPanel extends FrameLayout implements BrowseView, VideoListAda
         mTone = tone;
         mSheet.setBackground(ModernUi.createSheet(getContext(), tone));
         mVideos.setTone(tone);
+        mProgress.setIndeterminateTintList(ColorStateList.valueOf(tone.accent));
         mSectionAdapter.notifyDataSetChanged();
         if (mControls != null) {
             createControls();
@@ -600,6 +602,7 @@ public class PlayerPanel extends FrameLayout implements BrowseView, VideoListAda
             view.setOnFocusChangeListener((v, hasFocus) -> {
                 updateCurrent(view);
                 if (hasFocus) { // wait until the user stops
+                    mFocusWhenLoaded = false; // the focus stays here
                     removeCallbacks(mOpenSection);
                     postDelayed(mOpenSection, SECTION_DELAY_MS);
                 }
@@ -725,7 +728,7 @@ public class PlayerPanel extends FrameLayout implements BrowseView, VideoListAda
     public void showError(ErrorFragmentData data) {
         mFocusWhenLoaded = false;
         if (mSection != null && data != null) {
-            mMessage.setText(data.getMessage());
+            mMessage.setText(TabError.getMessage(getContext(), data, mSection));
         }
     }
 

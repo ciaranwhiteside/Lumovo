@@ -71,7 +71,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
     private final AppDataSourceManager mDataSourcePresenter;
     private final BrowseProcessorManager mBrowseProcessor;
     private final List<Disposable> mActions;
-    private final Runnable mRefreshSection = this::refresh;
+    private final Runnable mRefreshSection = () -> refresh(false); // the user may be somewhere else
     private BrowseSection mCurrentSection;
     private Video mCurrentVideo;
     private long mLastUpdateTimeMs = -1;

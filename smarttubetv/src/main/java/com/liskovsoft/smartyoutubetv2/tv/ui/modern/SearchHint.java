@@ -9,6 +9,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import com.liskovsoft.sharedutils.rx.RxHelper;
+import com.liskovsoft.smartyoutubetv2.common.app.models.errors.CategoryEmptyError;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 
 /**
@@ -116,7 +117,7 @@ public class SearchHint {
             return IDLE;
         }
 
-        if (error != null && (isDisconnected || TabError.isOffline(error))) {
+        if (error != null && (isDisconnected || CategoryEmptyError.isOffline(error))) {
             return OFFLINE;
         }
 

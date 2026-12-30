@@ -19,6 +19,7 @@ import androidx.leanback.widget.BrowseFrameLayout;
 
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.BrowseSection;
+import com.liskovsoft.smartyoutubetv2.common.app.models.errors.CategoryEmptyError;
 import com.liskovsoft.smartyoutubetv2.common.app.models.errors.ErrorFragmentData;
 import com.liskovsoft.smartyoutubetv2.common.app.models.errors.SignInError;
 import com.liskovsoft.smartyoutubetv2.tv.R;
@@ -73,7 +74,7 @@ public class TabError extends Fragment {
         texts.addView(title);
         TextView message = ModernUi.createText(context, R.font.archivo_regular, 16, 5);
         message.setLineSpacing(0, 1.15f);
-        message.setText(getMessage(context));
+        message.setText(getMessage(context, mData, mSection));
         message.setPadding(0, ModernUi.dp(context, 12), 0, ModernUi.dp(context, 20));
         texts.addView(message);
 
@@ -84,11 +85,11 @@ public class TabError extends Fragment {
             addButton(buttons, mData.getActionText(), v -> mData.onAction());
         }
 
-        if (!(mData instanceof SignInError) || getEmptyText(context) == 0 || mIsDisconnected) { // otherwise signing in is what helps
+        if (!(mData instanceof SignInError) || getEmptyText(context, mSection) == 0 || mIsDisconnected) { // otherwise signing in is what helps
             addButton(buttons, getString(R.string.error_retry), v -> mRetry.run());
         }
 
-        String error = getTechnicalError(mData);
+        String error = getTechnicalError(context, mData);
         if (error != null) {
             // Below the picture, for people who report the problem
             TextView details = ModernUi.createText(context, R.font.archivo_regular, 13, 10);
@@ -136,49 +137,45 @@ public class TabError extends Fragment {
         parent.addView(button, params);
     }
 
-    private String getMessage(Context context) {
-        String error = getTechnicalError(mData);
+    static String getMessage(Context context, ErrorFragmentData data, BrowseSection section) {
+        String error = getTechnicalError(context, data);
 
-        if (isOffline(error) || mIsDisconnected) {
-            return getString(R.string.error_offline);
+        if (CategoryEmptyError.isOffline(error) || isDisconnected(context)) {
+            return context.getString(R.string.error_offline);
         }
 
         if (error != null) {
-            return getString(R.string.error_failed);
+            return context.getString(R.string.error_failed);
         }
 
-        if (mData.getActionText() != null && !(mData instanceof SignInError)) {
-            return mData.getMessage(); // signed out by YouTube
+        if (data.getActionText() != null && !(data instanceof SignInError)) {
+            return data.getMessage(); // signed out by YouTube
         }
 
-        int empty = getEmptyText(context);
+        int empty = getEmptyText(context, section);
 
-        if (mData instanceof SignInError) {
-            return empty > 0 ? getString(empty) + " " + getString(R.string.empty_signin) : getString(R.string.empty_other_signin);
+        if (data instanceof SignInError) {
+            return empty > 0 ? context.getString(empty) + " " + context.getString(R.string.empty_signin) : context.getString(R.string.empty_other_signin);
         }
 
-        return empty > 0 ? getString(R.string.empty_none) + " " + getString(empty) : getString(R.string.empty_other);
+        return empty > 0 ? context.getString(R.string.empty_none) + " " + context.getString(empty) : context.getString(R.string.empty_other);
     }
 
     /** @return 0 if the tab has no text of its own */
-    private int getEmptyText(Context context) {
-        return getResources().getIdentifier("empty_" + TabLoading.getName(context, mSection), "string", context.getPackageName());
+    private static int getEmptyText(Context context, BrowseSection section) {
+        return context.getResources().getIdentifier("empty_" + TabLoading.getName(context, section), "string", context.getPackageName());
     }
 
     /** SmartTube shows it as the message */
     @Nullable
-    private String getTechnicalError(ErrorFragmentData data) {
+    private static String getTechnicalError(Context context, ErrorFragmentData data) {
         String message = data.getMessage();
-        return data.getActionText() != null || message == null || message.equals(getString(R.string.msg_cant_load_content)) ? null : message;
+        return data.getActionText() != null || message == null || message.equals(context.getString(R.string.msg_cant_load_content)) ? null : message;
     }
 
     /** SmartTube often has no error, only no videos */
     static boolean isDisconnected(Context context) {
         NetworkInfo network = ((ConnectivityManager) context.getSystemService(Context.CONNECTIVITY_SERVICE)).getActiveNetworkInfo();
         return network == null || !network.isConnected();
-    }
-
-    static boolean isOffline(String error) {
-        return error != null && Helpers.containsAny(error, "UnknownHostException", "ConnectException", "SocketTimeoutException", "NoRouteToHostException");
     }
 }

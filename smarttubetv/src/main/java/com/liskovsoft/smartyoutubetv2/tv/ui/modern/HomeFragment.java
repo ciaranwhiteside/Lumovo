@@ -594,10 +594,17 @@ public class HomeFragment extends Fragment implements BrowseView, HomeNav.Listen
 
     @Override
     public void updateSection(VideoGroup group) {
-        if (!group.isEmpty() || !(mShownFragment instanceof TabError)) { // the message stays while SmartTube tries again
+        boolean isSync = group.getAction() == VideoGroup.ACTION_SYNC; // a watched video, maybe of another tab
+        if (!(mShownFragment instanceof TabError) || !group.isEmpty() && !isSync) { // the message stays while SmartTube tries again
             show(mFactory.getCurrentFragment()); // restore after the error fragment
         }
         mFactory.updateCurrentFragment(group);
+
+        if (isSync && mVideo != null && !mIsLoading) { // the progress, a better title
+            Video video = mVideo;
+            mVideo = null;
+            onVideoSelected(video);
+        }
 
         if (isSplit() && group.getPosition() == 1) {
             mHandler.removeCallbacks(mCheckChannel);

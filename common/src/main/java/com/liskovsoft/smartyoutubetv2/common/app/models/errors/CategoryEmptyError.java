@@ -44,6 +44,11 @@ public class CategoryEmptyError implements ErrorFragmentData {
         return isSignInError() ? mContext.getString(R.string.action_signin) : null;
     }
 
+    /** The error as text, with its class name */
+    public static boolean isOffline(String error) {
+        return error != null && Helpers.containsAny(error, "UnknownHostException", "ConnectException", "SocketTimeoutException", "NoRouteToHostException");
+    }
+
     private boolean isSignInError() {
         return mError != null && Helpers.startsWith(mError.getMessage(), "AuthError");
     }

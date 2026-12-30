@@ -12,6 +12,7 @@ import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
+import com.liskovsoft.smartyoutubetv2.common.app.models.errors.CategoryEmptyError;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.BasePlayerController;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.listener.PlayerEventListener;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
@@ -389,9 +390,10 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         Log.e(TAG, fullMsg);
 
         if (!Helpers.containsAny(message, RxHelper.NULL_RESULT)) {
-            MessageHelpers.showLongMessage(getContext(), fullMsg);
+            String shownMsg = CategoryEmptyError.isOffline(fullMsg) ? getContext().getString(R.string.error_offline) : fullMsg;
+            MessageHelpers.showLongMessage(getContext(), shownMsg);
             if (getPlayer() != null) {
-                getPlayer().setTitle(fullMsg);
+                getPlayer().setTitle(shownMsg);
             }
         }
 

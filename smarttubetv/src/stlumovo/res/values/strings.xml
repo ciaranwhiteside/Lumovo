@@ -18,6 +18,7 @@
     <string name="login_from_browser">Sign in with a browser</string>
 
     <string name="title_video_presets">Quality at the start</string>
+    <string name="subtitle_remember">Remember subtitles for each channel</string>
     <string name="subtitle_scale">Subtitle size</string>
     <string name="subtitle_position">Distance from the bottom</string>
     <string name="content_block_action_type">What gets skipped</string>
@@ -52,6 +53,13 @@
     <string name="player_seek_confirmation_pause">Press OK to confirm, video pauses</string>
     <string name="player_seek_confirmation_play">Press OK to confirm, video keeps playing</string>
     <string name="player_seek_preview">Pictures while skipping</string>
+    <string name="player_show_ending_time">Ending time</string>
+    <string name="player_show_remaining_time">Time left</string>
+    <string name="sidebar_notification">Without interrupting</string>
+    <string name="dialog_notification">With a message</string>
+    <string name="card_unlocalized_titles">Titles in the original language</string>
+    <string name="crowdsoursed_titles">Titles from other viewers</string>
+    <string name="crowdsourced_thumbnails">Pictures from other viewers</string>
     <string name="player_seek_preview_none">Off</string>
     <string name="player_seek_preview_single">One picture</string>
     <string name="player_seek_preview_carousel_slow">Row of pictures (exact, slower)</string>

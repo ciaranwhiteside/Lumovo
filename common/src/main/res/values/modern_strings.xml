@@ -177,6 +177,9 @@
     <string name="help_player_ui_hide_behavior">How long the controls stay after you press a button.</string>
     <string name="help_video_speed">The speed for every video, until you change it.</string>
     <string name="help_speech_engine">What listens when you search with your voice.</string>
+    <string name="help_card_unlocalized_titles">YouTube translates some titles. This shows them as they were written.</string>
+    <string name="help_crowdsoursed_titles">Replaces shouty titles with calmer ones, written by viewers.</string>
+    <string name="help_crowdsourced_thumbnails">Replaces misleading pictures with a real moment of the video.</string>
     <string name="help_dearrow_not_submitted_thumbs">The picture for videos that nobody has improved yet.</string>
     <string name="help_dialog_add_device">Shows a code for the YouTube app on your phone.</string>
     <string name="help_dialog_remove_all_devices">Unlinks every phone and tablet from this TV.</string>

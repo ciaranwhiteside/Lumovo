@@ -772,6 +772,9 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
             mPlayerGlue.setOnControlsChanged(mPanel != null ? mPanel::updateControls : null);
             if (mPanel != null) {
                 mPanel.setUpNext(mRowsAdapter);
+                if (mPanel.isOpen() && !mPanel.isBrowsing()) { // the player has been restarted
+                    mPanel.openControls(mPlayerGlue);
+                }
             }
         } else {
             setAdapter(mRowsAdapter);
@@ -942,7 +945,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
                     mPanel.setPlaying(video);
                 }
                 ModernUi.loadTone(getContext(), video, tone -> {
-                    if (mPlayerGlue != null && mPanel != null) {
+                    if (mPlayerGlue != null && mPanel != null && video == getVideo()) {
                         mPlayerGlue.setTone(tone);
                         mPanel.setTone(tone);
                     }
@@ -996,8 +999,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
     private String createModernSubtitle(Video video) {
         // The other counts are on their buttons
-        return ModernUi.join(ModernUi.getChannel(video), video.subscriberCount, ModernUi.getDetails(video, video.getSecondTitleFull()),
-                video.isLive ? getString(R.string.badge_live) : null);
+        return ModernUi.join(ModernUi.getChannel(video), video.subscriberCount, ModernUi.getDetails(video, video.getSecondTitleFull()));
     }
 
     private CharSequence createNextTitle(Video video) {

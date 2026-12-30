@@ -75,6 +75,7 @@ class VideoListAdapter extends RecyclerView.Adapter<VideoListAdapter.Holder> {
         }
     }
 
+    private boolean mIsChanged;
     private final Runnable mUpdate = this::update;
     private final ObjectAdapter.DataObserver mObserver = new ObjectAdapter.DataObserver() {
         @Override
@@ -84,6 +85,7 @@ class VideoListAdapter extends RecyclerView.Adapter<VideoListAdapter.Holder> {
 
         @Override
         public void onItemRangeChanged(int positionStart, int itemCount) {
+            mIsChanged = true; // e.g. a better title
             postUpdate();
         }
 
@@ -177,9 +179,10 @@ class VideoListAdapter extends RecyclerView.Adapter<VideoListAdapter.Holder> {
 
             @Override
             public boolean areContentsTheSame(int oldPosition, int newPosition) {
-                return true;
+                return !mIsChanged;
             }
         }, false).dispatchUpdatesTo(this);
+        mIsChanged = false;
         mListener.onListChanged();
     }
 
