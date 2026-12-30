@@ -1,5 +1,9 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.channeluploads;
 
+import android.text.TextUtils;
+import android.widget.TextView;
+import com.liskovsoft.smartyoutubetv2.tv.R;
+import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
 import android.os.Bundle;
 import android.view.View;
 import android.view.ViewGroup;
@@ -84,6 +88,16 @@ public class ChannelUploadsFragment extends VideoGridFragment implements Channel
         }
 
         mIsFragmentCreated = false;
+    }
+
+    @Override
+    public void update(VideoGroup group) {
+        super.update(group);
+
+        TextView title = getActivity() != null ? getActivity().findViewById(R.id.channel_uploads_title) : null;
+        if (title != null && !TextUtils.isEmpty(group.getTitle())) {
+            title.setText(group.getTitle());
+        }
     }
 
     @Override

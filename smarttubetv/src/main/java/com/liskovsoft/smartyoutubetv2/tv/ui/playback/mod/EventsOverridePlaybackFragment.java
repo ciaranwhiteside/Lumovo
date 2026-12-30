@@ -47,7 +47,7 @@ public class EventsOverridePlaybackFragment extends SurfacePlaybackFragment {
             }
         }
 
-        if (consumeEvent) {
+        if (consumeEvent || event instanceof KeyEvent && onPlayerKey((KeyEvent) event, controlsHidden)) {
             return true;
         }
 
@@ -99,6 +99,13 @@ public class EventsOverridePlaybackFragment extends SurfacePlaybackFragment {
                 }
         }
         return consumeEvent;
+    }
+
+    /**
+     * @return true if the key shouldn't be handled further
+     */
+    protected boolean onPlayerKey(KeyEvent event, boolean controlsHidden) {
+        return false;
     }
 
     private View.OnKeyListener getInputEventHandler() {

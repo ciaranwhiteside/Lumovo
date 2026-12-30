@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<merge xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <ImageView
+        android:id="@+id/nav_search"
+        style="@style/ModernNavIcon"
+        android:contentDescription="@string/title_search" />
+
+    <HorizontalScrollView
+        android:id="@+id/nav_scroll"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_marginStart="4dp"
+        android:layout_marginEnd="12dp"
+        android:layout_weight="1"
+        android:fadingEdgeLength="32dp"
+        android:focusable="false"
+        android:requiresFadingEdge="horizontal"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:id="@+id/nav_tabs"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:orientation="horizontal" />
+    </HorizontalScrollView>
+
+    <TextView
+        android:id="@+id/nav_background_video"
+        style="@style/ModernText"
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent"
+        android:layout_marginEnd="8dp"
+        android:contentDescription="@string/return_to_background_video"
+        android:drawablePadding="8dp"
+        android:focusable="true"
+        android:focusableInTouchMode="false"
+        android:gravity="center_vertical"
+        android:maxWidth="200dp"
+        android:maxLines="1"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:visibility="gone" />
+
+    <com.liskovsoft.smartyoutubetv2.tv.ui.widgets.time.DateTimeView
+        android:id="@+id/nav_clock"
+        style="@style/ModernText"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="8dp"
+        android:maxLines="1" />
+
+    <ImageView
+        android:id="@+id/nav_language"
+        style="@style/ModernNavIcon"
+        android:layout_marginEnd="4dp"
+        android:contentDescription="@string/settings_language_country" />
+
+    <ImageView
+        android:id="@+id/nav_settings"
+        style="@style/ModernNavIcon"
+        android:contentDescription="@string/header_settings" />
+
+    <FrameLayout
+        android:id="@+id/nav_account"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:layout_marginStart="8dp"
+        android:contentDescription="@string/settings_accounts"
+        android:focusable="true"
+        android:padding="3dp">
+
+        <TextView
+            android:id="@+id/nav_account_letter"
+            style="@style/ModernText"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:importantForAccessibility="no"
+            android:textAlignment="gravity"
+            android:textColor="#111111" />
+
+        <ImageView
+            android:id="@+id/nav_account_icon"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no"
+            android:scaleType="centerInside" />
+    </FrameLayout>
+</merge>

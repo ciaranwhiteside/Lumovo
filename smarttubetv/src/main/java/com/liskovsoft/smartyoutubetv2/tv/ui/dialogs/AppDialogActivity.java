@@ -18,6 +18,8 @@ import com.liskovsoft.smartyoutubetv2.common.misc.PlayerKeyTranslator;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.common.misc.MotherActivity;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.ModernUi;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.OptionsFragment;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.PlaybackActivity;
 
 public class AppDialogActivity extends MotherActivity {
@@ -28,7 +30,7 @@ public class AppDialogActivity extends MotherActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.fragment_app_settings);
+        setContentView(ModernUi.isEnabled(this) ? R.layout.modern_dialog : R.layout.fragment_app_settings);
         // Can't use getSupportFragmentManager because AppDialogFragment isn't subclass of androidx fragment
         mFragment = (AppDialogFragment) getFragmentManager().findFragmentById(R.id.app_settings_fragment);
 
@@ -68,6 +70,10 @@ public class AppDialogActivity extends MotherActivity {
     private boolean handleNavigation(KeyEvent event) {
         if (event == null) {
             return false;
+        }
+
+        if (!mFragment.isOverlay() && mFragment instanceof OptionsFragment) {
+            return ((OptionsFragment) mFragment).onKey(event);
         }
 
         // Toggle dialog

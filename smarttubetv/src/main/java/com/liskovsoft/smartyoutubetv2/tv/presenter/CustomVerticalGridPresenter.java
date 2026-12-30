@@ -3,6 +3,7 @@ package com.liskovsoft.smartyoutubetv2.tv.presenter;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import androidx.leanback.widget.FocusHighlight;
 import androidx.leanback.widget.VerticalGridPresenter;
 import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
 
@@ -10,12 +11,14 @@ public class CustomVerticalGridPresenter extends VerticalGridPresenter {
     private final int mLayoutResId;
     private final int mRootResId;
 
-    public CustomVerticalGridPresenter() {
-        this(-1, -1);
+    public CustomVerticalGridPresenter(boolean isModernLook) {
+        this(-1, -1, isModernLook);
     }
 
-    public CustomVerticalGridPresenter(int layoutResId, int rootResId) {
-        super(ViewUtil.FOCUS_ZOOM_FACTOR, ViewUtil.FOCUS_DIMMER_ENABLED);
+    public CustomVerticalGridPresenter(int layoutResId, int rootResId, boolean isModernLook) {
+        super(isModernLook ? FocusHighlight.ZOOM_FACTOR_NONE : ViewUtil.FOCUS_ZOOM_FACTOR, ViewUtil.FOCUS_DIMMER_ENABLED);
+
+        setShadowEnabled(!isModernLook);
 
         mLayoutResId = layoutResId;
         mRootResId = rootResId;

@@ -254,6 +254,10 @@ public class AppDialogPresenter extends BasePresenter<AppDialogView> {
         return optionCategory.type == OptionCategory.TYPE_COMMENTS;
     }
 
+    public boolean isMessages() {
+        return mBackupCategories != null && !mBackupCategories.isEmpty() && mBackupCategories.get(0).isMessages();
+    }
+
     /**
      * Show a category contents instead of title if a single category has been added
      */

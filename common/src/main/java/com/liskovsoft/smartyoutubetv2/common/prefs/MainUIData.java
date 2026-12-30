@@ -82,11 +82,11 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
     private static final Long[] MENU_ITEM_DEFAULT_ORDER = {
             MENU_ITEM_EXIT_FROM_PIP, MENU_ITEM_PLAY_VIDEO, MENU_ITEM_PLAY_VIDEO_INCOGNITO, MENU_ITEM_PLAY_FROM_START, MENU_ITEM_REMOVE_FROM_HISTORY,
             MENU_ITEM_STREAM_REMINDER, MENU_ITEM_RECENT_PLAYLIST, MENU_ITEM_ADD_TO_WATCH_LATER, MENU_ITEM_ADD_TO_PLAYLIST, MENU_ITEM_CREATE_PLAYLIST,
-            MENU_ITEM_RENAME_PLAYLIST, MENU_ITEM_ADD_TO_NEW_PLAYLIST, MENU_ITEM_NOT_INTERESTED, MENU_ITEM_NOT_RECOMMEND_CHANNEL, MENU_ITEM_BLOCK_CHANNEL,
+            MENU_ITEM_RENAME_PLAYLIST, MENU_ITEM_ADD_TO_NEW_PLAYLIST, MENU_ITEM_NOT_INTERESTED, MENU_ITEM_NOT_RECOMMEND_CHANNEL,
             MENU_ITEM_REMOVE_FROM_SUBSCRIPTIONS, MENU_ITEM_MARK_AS_WATCHED, MENU_ITEM_PLAYLIST_ORDER, MENU_ITEM_PLAY_NEXT, MENU_ITEM_ADD_TO_QUEUE,
             MENU_ITEM_SHOW_QUEUE, MENU_ITEM_OPEN_CHANNEL, MENU_ITEM_OPEN_PLAYLIST, MENU_ITEM_SUBSCRIBE, MENU_ITEM_EXCLUDE_FROM_CONTENT_BLOCK,
             MENU_ITEM_PIN_TO_SIDEBAR, MENU_ITEM_SAVE_REMOVE_PLAYLIST, MENU_ITEM_OPEN_DESCRIPTION, MENU_ITEM_OPEN_COMMENTS, MENU_ITEM_SHARE_LINK,
-            MENU_ITEM_SHARE_EMBED_LINK, MENU_ITEM_SHARE_QR_LINK, MENU_ITEM_SELECT_ACCOUNT, MENU_ITEM_TOGGLE_HISTORY, MENU_ITEM_CLEAR_HISTORY,
+            MENU_ITEM_SHARE_EMBED_LINK, MENU_ITEM_SHARE_QR_LINK, MENU_ITEM_BLOCK_CHANNEL, MENU_ITEM_SELECT_ACCOUNT, MENU_ITEM_TOGGLE_HISTORY, MENU_ITEM_CLEAR_HISTORY,
             MENU_ITEM_MOVE_SECTION_UP, MENU_ITEM_MOVE_SECTION_DOWN, MENU_ITEM_RENAME_SECTION, MENU_ITEM_UPDATE_CHECK
     };
     public static final long UI_TWEAK_DEFAULT = UI_TWEAK_ROUNDED_CORNERS;
@@ -102,6 +102,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
     private float mVideoGridScale;
     private final List<ColorScheme> mColorSchemes = new ArrayList<>();
     private int mColorSchemeIndex;
+    private final ColorScheme mModernColorScheme;
     private int mChannelCategorySorting;
     private int mPlaylistsStyle;
     private boolean mIsUploadsOldLookEnabled;
@@ -124,6 +125,12 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
         mPrefs = AppPrefs.instance(context);
         mPrefs.addListener(this);
         initColorSchemes();
+        mModernColorScheme = new ColorScheme(
+                R.string.color_scheme_default,
+                "App.Theme.Modern.Player",
+                "App.Theme.Modern.Browse",
+                "App.Theme.Modern.Preferences",
+                mContext);
         restoreState();
     }
 
@@ -205,8 +212,15 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
         return mColorSchemes;
     }
 
+    /**
+     * This fork has the New look only. SmartTube's own look stays in the code, unused, so that its updates keep merging.
+     */
+    public boolean isModernLook() {
+        return true;
+    }
+
     public ColorScheme getColorScheme() {
-        return mColorSchemes.get(mColorSchemeIndex);
+        return isModernLook() ? mModernColorScheme : mColorSchemes.get(mColorSchemeIndex);
     }
 
     public void setColorScheme(ColorScheme scheme) {
@@ -359,6 +373,10 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
     }
 
     public boolean isUiTweakEnabled(long uiTweaks) {
+        if (isModernLook() && uiTweaks == UI_TWEAK_ROUNDED_CORNERS) {
+            return false; // the New cards round the thumbnail instead of the whole card
+        }
+
         return (mUiTweaks & uiTweaks) == uiTweaks;
     }
 
@@ -436,7 +454,7 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
         mChannelCategorySorting = Helpers.parseInt(split, 5, CHANNEL_SORTING_LAST_VIEWED);
         mPlaylistsStyle = Helpers.parseInt(split, 6, PLAYLISTS_STYLE_GRID);
         mCardTitleLinesNum = Helpers.parseInt(split, 7, 1);
-        mIsCardTextAutoScrollEnabled = Helpers.parseBoolean(split, 8, true);
+        mIsCardTextAutoScrollEnabled = Helpers.parseBoolean(split, 8, !isModernLook()); // the New look shows the whole title
         mIsUploadsOldLookEnabled = Helpers.parseBoolean(split, 9, false);
         mIsUploadsAutoLoadEnabled = Helpers.parseBoolean(split, 10, true);
         mCardTextScrollSpeed = Helpers.parseFloat(split, 11, 2);

@@ -1,0 +1,130 @@
+name: Sync and release
+
+# Every day: merge SmartTube's newest release, test, build and publish it.
+# If it doesn't merge, build or pass the tests, nothing changes and an issue is opened instead.
+on:
+  schedule:
+    - cron: '17 5 * * *'
+  push:
+    branches: [ "master" ]
+  workflow_dispatch:
+
+concurrency:
+  group: fork
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      REPORT: ${{ github.workspace }}/../report.md
+      ISSUE: SmartTube sync needs a look
+      APKS: smarttubetv/build/outputs/apk/stlumovo/release
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          ref: master # also when an old run is repeated
+          fetch-depth: 0
+          # A deploy key. GitHub's own token isn't always allowed to push SmartTube's changes to its workflows.
+          ssh-key: ${{ secrets.SYNC_KEY }}
+
+      - name: Merge SmartTube's newest release
+        id: sync
+        if: github.event_name != 'push'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          bash .github/scripts/sync.sh
+
+      # Also builds if publishing failed the last time
+      - name: Skip if this has been published already
+        id: build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          published=$(gh release view --json targetCommitish --jq .targetCommitish 2> /dev/null || true)
+          if [ "$published" != "$(git rev-parse HEAD)" ]; then
+            git submodule update --init --recursive
+            echo "yes=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up JDK 17
+        if: steps.build.outputs.yes
+        uses: actions/setup-java@be666c2fcd27ec809703dec50e508c2fdc7f6654 # v5.2.0
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: 'gradle'
+
+      - name: Test
+        if: steps.build.outputs.yes
+        timeout-minutes: 40
+        # Separately: the word "Stbeta" turns on SmartTube's crash reporting, which doesn't know this app
+        run: |
+          bash gradlew :common:testStbetaDebugUnitTest
+          bash gradlew :smarttubetv:testStlumovoDebugUnitTest
+
+      - name: Prepare signing
+        if: steps.build.outputs.yes
+        env:
+          KEY: ${{ secrets.SIGNING_KEY }}
+          PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+        run: |
+          if [ -z "$KEY" ]; then
+            echo "The SIGNING_KEY secret is missing" | tee "$REPORT"
+            exit 1
+          fi
+          base64 --decode <<< "$KEY" > "$RUNNER_TEMP/key.jks"
+          printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=lumovo\nkeyPassword=%s\n' "$RUNNER_TEMP/key.jks" "$PASSWORD" "$PASSWORD" > keystore.properties
+
+      - name: Build
+        if: steps.build.outputs.yes
+        timeout-minutes: 40
+        run: bash gradlew :smarttubetv:assembleStlumovoRelease
+
+      - name: Keep the merge
+        if: steps.sync.outputs.merged == 'true'
+        run: git push origin HEAD:master
+
+      - name: Publish
+        if: steps.build.outputs.yes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(python3 -c "import json; print(json.load(open('$APKS/output-metadata.json'))['elements'][0]['versionName'])")
+          last=$(gh release view --json tagName --jq .tagName 2> /dev/null || true)
+          git log --first-parent --format=%s ${last:+"$last"..}HEAD | head -n 10 > "$RUNNER_TEMP/changes.txt"
+          python3 .github/scripts/release.py "$APKS" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/v$version" "$RUNNER_TEMP/changes.txt" > "$RUNNER_TEMP/update.json"
+          sed 's/ \[skip ci\]//; s/^/- /' "$RUNNER_TEMP/changes.txt" > "$RUNNER_TEMP/notes.md"
+          gh release create "v$version" --title "$version" --notes-file "$RUNNER_TEMP/notes.md" --target "$(git rev-parse HEAD)" "$APKS"/*.apk "$RUNNER_TEMP/update.json"
+
+      - name: Close the issue
+        if: github.event_name != 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for number in $(gh issue list --app github-actions --state open --search "in:title \"$ISSUE\"" --json number --jq '.[].number'); do
+            gh issue close "$number" --comment "This works again."
+          done
+
+      - name: Open an issue
+        if: failure() && github.event_name != 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ -s "$REPORT" ] || echo "The update to SmartTube ${{ steps.sync.outputs.tag }} failed. The log below shows at which step." > "$REPORT"
+          {
+            echo
+            echo "The published app hasn't changed. [Log]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)"
+            echo
+            echo "To fix it, run \`bash .github/scripts/sync.sh\` in a copy of this repository, resolve what it reports, commit and push."
+          } >> "$REPORT"
+          if [ -z "$(gh issue list --app github-actions --state open --search "in:title \"$ISSUE\"" --json number --jq '.[].number')" ]; then
+            gh issue create --title "$ISSUE" --body-file "$REPORT"
+          fi

@@ -17,6 +17,10 @@ public class SpeechOrbView extends SearchOrbView {
 
     private int mCurrentLevel = 0;
     private boolean mListening = false;
+    // MOD: replace the default look
+    private android.graphics.drawable.Drawable mMicIcon;
+    private android.graphics.drawable.Drawable mMicBackground;
+    private android.graphics.drawable.Drawable mMicListeningBackground;
 
     public SpeechOrbView(Context context) {
         this(context, null);
@@ -67,11 +71,25 @@ public class SpeechOrbView extends SearchOrbView {
     }
 
     /**
+     * MOD: use other pictures
+     */
+    public void setMicLook(android.graphics.drawable.Drawable icon, android.graphics.drawable.Drawable background,
+                           android.graphics.drawable.Drawable listeningBackground) {
+        mMicIcon = icon;
+        mMicBackground = background;
+        mMicListeningBackground = listeningBackground;
+        showNotListening();
+    }
+
+    /**
      * Sets the view to display listening state.
      */
     public void showListening() {
         setOrbColors(mListeningOrbColors);
-        setOrbIcon(getResources().getDrawable(R.drawable.lb_ic_search_mic));
+        setOrbIcon(mMicIcon != null ? mMicIcon : getResources().getDrawable(R.drawable.lb_ic_search_mic));
+        if (mMicListeningBackground != null) {
+            findViewById(R.id.search_orb).setBackground(mMicListeningBackground);
+        }
         // Assume focused
         animateOnFocus(true);
         enableOrbColorAnimation(false);
@@ -85,7 +103,10 @@ public class SpeechOrbView extends SearchOrbView {
      */
     public void showNotListening() {
         setOrbColors(mNotListeningOrbColors);
-        setOrbIcon(getResources().getDrawable(R.drawable.lb_ic_search_mic_out));
+        setOrbIcon(mMicIcon != null ? mMicIcon : getResources().getDrawable(R.drawable.lb_ic_search_mic_out));
+        if (mMicBackground != null) {
+            findViewById(R.id.search_orb).setBackground(mMicBackground);
+        }
         animateOnFocus(hasFocus());
         scaleOrbViewOnly(1f);
         mListening = false;

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="modern_background">#0E0F12</color>
+    <color name="modern_panel">#17191E</color>
+    <color name="modern_surface">#24272E</color>
+    <color name="modern_text">#F1F3F6</color>
+    <color name="modern_focus">#FFFFFF</color>
+    <color name="modern_link">#9CCBFF</color>
+    <color name="modern_accent">#FF5247</color>
+</resources>

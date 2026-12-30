@@ -115,6 +115,7 @@ public class Utils {
             "org.smarttube.beta",
             "org.smarttube.stable",
             "app.smarttube.fdroid",
+            "app.lumovo",
     };
     public static final String[] BACKUP_PREFS = {
             "yt_service_prefs.xml",
@@ -624,7 +625,7 @@ public class Utils {
 
     public static CharSequence icon(Drawable drawable) {
         if (drawable == null) {
-            return null;
+            return ""; // TextUtils.concat would show "null"
         }
 
         SpannableString spannable = new SpannableString(" ");
@@ -964,6 +965,21 @@ public class Utils {
     public static void restartTheApp(Context context) {
         persistData(context);
         postDelayed(() -> restartTheAppInt(context), 1_000);
+    }
+
+    /**
+     * Apply the settings that need it. Never stops a video.
+     */
+    public static void restartForSettings(Context context) {
+        if (PlaybackPresenter.instance(context).isPlaying()) {
+            MessageHelpers.showLongMessage(context, R.string.msg_restart_app);
+        } else {
+            MessageHelpers.showMessage(context, R.string.settings_restarting);
+            if (context instanceof Activity) { // the old and the new screen would mix while they are changed
+                ((Activity) context).findViewById(android.R.id.content).animate().alpha(0).setStartDelay(500).setDuration(300);
+            }
+            restartTheApp(context);
+        }
     }
 
     private static void restartTheAppInt(Context context) {

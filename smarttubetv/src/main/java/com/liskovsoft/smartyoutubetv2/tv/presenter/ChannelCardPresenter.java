@@ -1,5 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.tv.presenter;
 
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.ModernUi;
+import android.widget.LinearLayout;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.graphics.drawable.Drawable;
@@ -8,6 +10,7 @@ import android.util.Pair;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.TextView;
 import androidx.annotation.Nullable;
@@ -49,7 +52,7 @@ public class ChannelCardPresenter extends LongClickPresenter {
         mSelectedBackgroundColor =
                 ContextCompat.getColor(context, Helpers.getThemeAttr(context, R.attr.cardSelectedBackground));
         mSelectedTextColor =
-                ContextCompat.getColor(context, R.color.card_selected_text_grey);
+                ContextCompat.getColor(context, MainUIData.instance(context).isModernLook() ? R.color.modern_text : R.color.card_selected_text_grey);
 
         updateDimensions(context);
 
@@ -59,6 +62,15 @@ public class ChannelCardPresenter extends LongClickPresenter {
         //if (VERSION.SDK_INT >= 23 && MainUIData.instance(context).isUiTweakEnabled(MainUIData.UI_TWEAK_ROUNDED_CORNERS)) {
         //    container.setForeground(ContextCompat.getDrawable(context, R.drawable.lb_card_outline));
         //}
+
+        if (MainUIData.instance(context).isModernLook()) {
+            ((FrameLayout) container).setForeground(ContextCompat.getDrawable(context, R.drawable.modern_focus_outline));
+            int size = ModernUi.dp(context, 28);
+            int gap = ModernUi.dp(context, 7);
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(size, size);
+            params.setMargins(gap, gap, gap, gap);
+            container.findViewById(R.id.channel_image).setLayoutParams(params);
+        }
 
         TextView textView = container.findViewById(R.id.channel_title);
         textView.setBackgroundColor(mDefaultBackgroundColor);
@@ -114,6 +126,7 @@ public class ChannelCardPresenter extends LongClickPresenter {
         Glide.with(context)
                 .load(video.cardImageUrl)
                 .apply(ViewUtil.glideOptions())
+                .circleCrop()
                 .listener(mErrorListener)
                 //.error(R.drawable.card_placeholder) // R.color.lb_grey
                 .into(imageView);

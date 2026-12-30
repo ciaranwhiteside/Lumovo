@@ -14,6 +14,10 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.LiveStateProvider;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.SeekBarSegment;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.controller.PlayerView;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.ModernUi;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.PlayerControls;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.PlayerTitlePresenter;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.Tone;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.framedrops.PlaybackBaseControlGlue;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.framedrops.PlaybackTransportControlGlue;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tweaks.PlaybackTransportRowPresenter.TopEdgeFocusListener;
@@ -97,6 +101,9 @@ public abstract class MaxControlsVideoPlayerGlue<T extends PlayerAdapter>
                 viewHolder.setTopEdgeFocusListener(MaxControlsVideoPlayerGlue.this);
                 viewHolder.setQualityInfo(mQualityInfo);
                 viewHolder.setDateVisibility(isControlsVisible());
+                if (viewHolder.mButtons != null) {
+                    viewHolder.mButtons.setControls(getControls());
+                }
                 // Don't uncomment
                 // Reset to defaults
                 //viewHolder.setSeekPreviewTitle(null);
@@ -109,7 +116,7 @@ public abstract class MaxControlsVideoPlayerGlue<T extends PlayerAdapter>
                 vh.setOnKeyListener(null);
             }
         };
-        rowPresenter.setDescriptionPresenter(detailsPresenter);
+        rowPresenter.setDescriptionPresenter(ModernUi.isEnabled(getContext()) ? new PlayerTitlePresenter() : detailsPresenter);
         return rowPresenter;
     }
 
@@ -128,6 +135,7 @@ public abstract class MaxControlsVideoPlayerGlue<T extends PlayerAdapter>
 
         if (getTransportViewHolder() != null) {
             getTransportViewHolder().setQualityInfo(info);
+            updateButtons();
         }
     }
 
@@ -244,4 +252,36 @@ public abstract class MaxControlsVideoPlayerGlue<T extends PlayerAdapter>
     }
 
     public abstract void onTopEdgeFocused();
+
+    // New look
+
+    protected abstract PlayerControls getControls();
+
+    protected String getQualityInfo() {
+        return mQualityInfo;
+    }
+
+    public void updateButtons() {
+        if (getTransportViewHolder() != null && getTransportViewHolder().mButtons != null) {
+            getTransportViewHolder().mButtons.update();
+        }
+    }
+
+    public void focusOnButton(int id) {
+        if (getTransportViewHolder() != null && getTransportViewHolder().mButtons != null) {
+            getTransportViewHolder().setControlsMode(ViewHolder.CONTROLS_MODE_FULL);
+            getTransportViewHolder().mButtons.focusButton(id);
+        }
+    }
+
+    public boolean isButtonsFocused() {
+        return getTransportViewHolder() != null && getTransportViewHolder().mButtons != null && getTransportViewHolder().mButtons.hasFocus();
+    }
+
+    public void setTone(Tone tone) {
+        if (getTransportViewHolder() != null) {
+            getTransportViewHolder().mProgressBar.setRingColor(tone.accent);
+            updateButtons();
+        }
+    }
 }

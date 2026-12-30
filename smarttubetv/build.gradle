@@ -130,7 +130,7 @@ android {
             def arch = output.getFilter(com.android.build.OutputFile.ABI)
             arch = arch != null ? arch : "universal"
 
-            def newApkName = sprintf("%s_%s_%s_%s.apk", [project, flavor, version, arch])
+            def newApkName = sprintf("%s_%s_%s_%s.apk", [project, flavor, version, arch]).replace("SmartTube_lumovo", "Lumovo")
 
             // gradle 4.6 migration
             output.outputFileName = new File(newApkName)
@@ -159,6 +159,24 @@ android {
 
     // NOTE: The main goal of prefixing a flavor is to group flavors' folders together
     productFlavors {
+        // The fork. The libraries don't have this flavor and use the one of SmartTube's beta.
+        stlumovo {
+            applicationId "app.lumovo"
+            targetSdkVersion project.properties.compileSdkVersion
+            matchingFallbacks = ['stbeta']
+
+            // Set on GitHub only. Local builds have no update address.
+            def build = (System.getenv("GITHUB_RUN_NUMBER") ?: "0") as int
+            def repo = System.getenv("GITHUB_REPOSITORY")
+            versionCode defaultConfig.versionCode * 10000 + build
+            versionNameSuffix "." + build
+            resValue "string", "update_url", repo ? "https://github.com/$repo/releases/latest/download/update.json" : ""
+            resValue "string", "feedback_url", "GitHub|https://github.com/${repo ?: "yuliskov/SmartTube"}/issues"
+            if (repo) {
+                resValue "string", "releases_url", "https://github.com/$repo/releases"
+                resValue "string", "sources_url", "https://github.com/$repo"
+            }
+        }
         stbeta {
             applicationId "org.smarttube.beta"
             targetSdkVersion project.properties.compileSdkVersion

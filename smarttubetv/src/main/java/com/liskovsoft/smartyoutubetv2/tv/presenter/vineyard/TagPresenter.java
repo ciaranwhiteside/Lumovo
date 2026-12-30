@@ -10,6 +10,7 @@ import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.search.vineyard.Tag;
 import com.liskovsoft.smartyoutubetv2.common.app.models.search.vineyard.User;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.base.LongClickPresenter;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.ModernUi;
 import com.liskovsoft.smartyoutubetv2.tv.ui.widgets.vineyard.TagCardView;
 
 public class TagPresenter extends LongClickPresenter {
@@ -28,6 +29,14 @@ public class TagPresenter extends LongClickPresenter {
                 ContextCompat.getColor(parent.getContext(), R.color.card_selected_background_white);
         sSelectedTextColor =
                 ContextCompat.getColor(parent.getContext(), R.color.card_selected_text_grey);
+
+        if (ModernUi.isEnabled(parent.getContext())) {
+            TagCardView cardView = new TagCardView(parent.getContext());
+            cardView.setFocusable(true);
+            cardView.setFocusableInTouchMode(true);
+            cardView.setModernLook();
+            return new ViewHolder(cardView);
+        }
 
         TagCardView cardView = new TagCardView(parent.getContext()) {
             @Override

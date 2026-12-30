@@ -1,5 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.search.tags;
 
+import android.widget.EditText;
 import android.os.Bundle;
 import android.speech.SpeechRecognizer;
 import android.text.TextUtils;
@@ -246,6 +247,7 @@ public class SearchTagsFragment extends SearchTagsFragmentBase {
     @Override
     protected void onItemViewSelected(Object item) {
         if (item instanceof Video) {
+            ((LeanbackActivity) getActivity()).getBackgroundManager().setBackgroundFrom((Video) item);
             mSearchPresenter.onVideoItemSelected((Video) item);
             checkScrollEnd((Video) item);
         }
@@ -378,7 +380,9 @@ public class SearchTagsFragment extends SearchTagsFragmentBase {
             return false;
         }
 
-        boolean isVoice = mNewQuery == null && newQuery.length() > 1;
+        // A phone or a real keyboard also sends several letters at once
+        boolean isTyped = getActivity() != null && getActivity().getCurrentFocus() instanceof EditText;
+        boolean isVoice = mNewQuery == null && newQuery.length() > 1 && !isTyped;
 
         mNewQuery = newQuery;
 

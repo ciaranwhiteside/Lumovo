@@ -1,11 +1,14 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.browse.dialog;
 
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
 import android.os.Handler;
 import android.view.View;
 import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.TextView;
+import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.leanback.app.BrowseSupportFragment;
@@ -14,8 +17,10 @@ import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.smartyoutubetv2.common.app.models.errors.CategoryEmptyError;
 import com.liskovsoft.smartyoutubetv2.common.app.models.errors.ErrorFragmentData;
 import com.liskovsoft.smartyoutubetv2.common.app.models.errors.SignInError;
+import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.fragments.ErrorSupportFragment;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.ModernUi;
 
 public class ErrorDialogFragment extends ErrorSupportFragment implements BrowseSupportFragment.MainFragmentAdapterProvider {
     private static final boolean TRANSLUCENT = true;
@@ -49,6 +54,14 @@ public class ErrorDialogFragment extends ErrorSupportFragment implements BrowseS
     }
 
     @Override
+    public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+
+        // The highlight belongs to the button
+        view.setFocusable(mDialogData == null || mDialogData.getActionText() == null);
+    }
+
+    @Override
     public void onStart() {
         super.onStart();
 
@@ -62,6 +75,12 @@ public class ErrorDialogFragment extends ErrorSupportFragment implements BrowseS
 
         if (mDialogData instanceof CategoryEmptyError || mDialogData instanceof SignInError) {
             setImageDrawable(ContextCompat.getDrawable(getActivity(), R.drawable.lb_ic_sad_cloud));
+        }
+
+        if (MainUIData.instance(getActivity()).isModernLook()) {
+            setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT)); // same background as other sections
+            setImageDrawable(null);
+            setModernLook();
         }
 
         setMessage(mDialogData.getMessage());
@@ -81,6 +100,20 @@ public class ErrorDialogFragment extends ErrorSupportFragment implements BrowseS
             if (mButton != null) {
                 mButton.setVisibility(View.GONE);
             }
+        }
+    }
+
+    private void setModernLook() {
+        TextView text = (TextView) Helpers.getField(this, "mTextView");
+        Button button = (Button) Helpers.getField(this, "mButton");
+
+        if (text != null && button != null) {
+            ModernUi.setTitleFont(text);
+            text.setTextSize(26);
+            text.setTextAlignment(View.TEXT_ALIGNMENT_CENTER);
+            text.setTextColor(ModernUi.TEXT);
+            ModernUi.styleButton(button);
+            button.setAllCaps(false);
         }
     }
 

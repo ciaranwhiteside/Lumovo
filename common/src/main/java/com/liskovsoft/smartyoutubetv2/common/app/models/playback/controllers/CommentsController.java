@@ -65,7 +65,8 @@ public class CommentsController extends BasePlayerController {
             getPlayer().showControls(false);
         }
 
-        String title = getPlayer() != null && getPlayer().getVideo() != null ? getPlayer().getVideo().getTitleFull() : mTitle;
+        String title = getPlayer() != null && getPlayer().getVideo() != null && getPlayer().getVideo().getTitleFull() != null ?
+                getPlayer().getVideo().getTitleFull() : mTitle;
 
         CommentsReceiver commentsReceiver = new AbstractCommentsReceiver(getContext()) {
             @Override

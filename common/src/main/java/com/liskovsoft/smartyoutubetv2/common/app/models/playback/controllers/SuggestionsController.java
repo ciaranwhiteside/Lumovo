@@ -377,7 +377,12 @@ public class SuggestionsController extends BasePlayerController {
             return;
         }
 
-        if (!video.isRemote && getPlayer().isSuggestionsShown()) {
+        mChapters = mediaItemMetadata.getChapters();
+        addChapterMarkersIfNeeded();
+        updateSeekPreviewTitle(getPlayer().getPositionMs());
+
+        // Empty after a return from the channel page: the panel is open, but there is nothing to stay for
+        if (!video.isRemote && getPlayer().isSuggestionsShown() && getPlayer().getSuggestionsByIndex(0) != null) {
             Log.d(TAG, "Suggestions is opened. Seems that user want to stay here.");
             return;
         }
@@ -608,6 +613,8 @@ public class SuggestionsController extends BasePlayerController {
         if (getPlayer() == null || !getPlayer().isControlsShown()) {
             return;
         }
+
+        updateSeekPreviewTitle(getPlayer().getPositionMs()); // also while the suggestions aren't loaded
 
         VideoGroup group = getPlayer().getSuggestionsByIndex(0);
 

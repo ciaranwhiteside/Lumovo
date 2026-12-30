@@ -60,6 +60,10 @@ public class OptionCategory {
         this.options = options;
     }
 
+    public boolean isMessages() {
+        return type == TYPE_CHAT || type == TYPE_COMMENTS;
+    }
+
     public static final int TYPE_RADIO_LIST = 0;
     public static final int TYPE_CHECKBOX_LIST = 1;
     public static final int TYPE_SINGLE_SWITCH = 2;

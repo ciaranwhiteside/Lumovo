@@ -1,0 +1,58 @@
+# Lumovo: a fork of SmartTube with one new look
+
+Agreed in conversation on 2026-12-29 and 2026-12-30. *(call)* marks what the builder decided.
+
+## Intent
+
+A bold, modern interface for December 2026 on top of SmartTube's engine. It replaces SmartTube's look
+instead of sitting next to it, and keeps receiving SmartTube's fixes without manual work.
+
+## What it looks like
+
+- **Home:** tabs at the top, a large preview of the selected video, rows of cards below. The whole screen
+  takes its colour from that video. Without an account it shows what's popular.
+- **Player:** one row of the buttons people use most. "All controls" opens every other button in groups.
+  Down opens a side panel with what's up next and the sections of the app, while the video keeps playing.
+  Quality lists only resolutions, with SmartTube's full list behind "More options". Subtitles likewise lists
+  the languages of the video and leaves the translations and the style to "More". Both close after a choice.
+  Subtitles move above the controls, so that a paused line can be read. Until the first frame,
+  the video's picture and title are shown. Closing an option returns to the button that opened it.
+- **Live streams** show "LIVE" or how far behind the viewer is. Next returns to live, and Previous goes to
+  the previous video instead of the start of the stream.
+- **Settings:** categories on the left, options in the middle, an explanation on the right. During playback
+  the same options float over the video. Settings that need a restart do it by themselves when the user
+  leaves them, unless a video is playing.
+- **Shorts:** Up and Down go to the previous and the next one (a setting of SmartTube, on by default here).
+- **Remote:** Left from Search goes around to the account and the settings. Pausing with the Pause key shows
+  the controls.
+- **Cards** show the whole title of the selected video instead of a scrolling line. "Auto-scrolled title" in
+  the settings brings the scrolling back.
+- **Channels** have a Subscribe button next to their name. It also works without an account, like SmartTube's
+  own subscriptions. Their videos come from YouTube's feeds; a channel whose feed fails is read from its page.
+- **Dates and views** use YouTube's short style everywhere ("1y ago", "12M views"), in English only.
+- **Accounts:** the account button opens "Who's watching?", with a picture for each account. Accounts nobody
+  uses can be hidden there. They stay signed in, and the start-up question and the settings skip them too.
+  The account in use can't be hidden. A page id keeps an account hidden after signing in again.
+- **Account needed:** the player offers to sign in instead of only saying so.
+- **First start:** sign in or skip. A video, channel or search link from another app skips this until the
+  next normal launch, and leaving it with Back doesn't count as finishing.
+- Every SmartTube setting and player button is kept, except the colour schemes and rounded corners, which
+  don't apply to this look.
+
+## How it stays in step with SmartTube
+
+- SmartTube's own screens stay in the code, unused. Deleting them would clash with every change SmartTube
+  makes to them. `MainUIData.isModernLook()` is always true.
+- New code goes in files of its own: `ui/modern/`, `ui/setup/`, `modern_*` resources and the `stlumovo`
+  flavor. Existing files only get small hooks.
+- Whatever SmartTube adds has to appear by itself: unknown player buttons end up under "Tools", and
+  settings are matched to their explanation by icon instead of position.
+- `.github/scripts/sync.sh` merges SmartTube's newest numbered release *(call: not its unfinished work)*.
+  `.github/workflows/fork.yml` runs it daily, tests, builds and publishes. If anything fails, the published
+  app stays as it is and an issue is opened.
+
+## Constraints
+
+- Android 4.3+ (API 17), Java, the vendored leanback library, no new dependencies.
+- No theme attributes in drawables, which need API 21.
+- New texts are in English only.

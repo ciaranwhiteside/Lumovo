@@ -15,6 +15,7 @@
  */
 package com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tweaks;
 
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.LiveTime;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.Color;
@@ -41,6 +42,10 @@ import androidx.leanback.widget.RowPresenter;
 
 import com.liskovsoft.sharedutils.helpers.DateHelper;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.SeekBarSegment;
+import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.ModernUi;
+import com.liskovsoft.smartyoutubetv2.tv.ui.widgets.time.DateTimeView;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.PlayerButtons;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.misc.SeekBar;
@@ -81,7 +86,7 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
     public class ViewHolder extends PlaybackRowPresenter.ViewHolder implements PlaybackSeekUi {
         private static final long SPEED_INCREASE_PERIOD_MS = 1000;
         private static final double SPEED_INCREASE_FACTOR = 1.5;
-        private static final int CONTROLS_MODE_FULL = 0;
+        static final int CONTROLS_MODE_FULL = 0;
         private static final int CONTROLS_MODE_COMPACT = 1;
         final Presenter.ViewHolder mDescriptionViewHolder;
         final ImageView mImageView;
@@ -100,6 +105,9 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
         final ThumbsBar mThumbsBar;
         final TextView mThumbsBarTitle;
         final ViewGroup mThumbsBarWrapper;
+        // New look
+        final TextView mChapter;
+        final PlayerButtons mButtons;
         final String mRemainingTimeFormat;
         final String mEndingTimeFormat;
         long mTotalTimeInMs = Long.MIN_VALUE;
@@ -416,6 +424,7 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
             }
 
             mThumbsBar.setThumbsRotation(mPlayerData.getRotationAngle());
+            movePreview();
 
             return true;
         }
@@ -564,6 +573,41 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
             mThumbsBar = (ThumbsBar) rootView.findViewById(R.id.thumbs_row);
             mThumbsBarTitle = (TextView) rootView.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.thumbs_row_title);
             mThumbsBarWrapper = (ViewGroup) rootView.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.thumbs_row_wrapper);
+            mChapter = rootView.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.player_chapter);
+            mButtons = rootView.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.player_buttons);
+            if (mButtons != null) {
+                initModernLook(rootView);
+            }
+        }
+
+        private void initModernLook(View rootView) {
+            Context context = rootView.getContext();
+            ((DateTimeView) mDateTime).showDate(false);
+            ((DateTimeView) mDateTime).onTickle();
+            mProgressBar.setModernLook(ModernUi.dp(context, 8), ModernUi.dp(context, 12), ModernUi.dp(context, 13), ModernUi.dp(context, 3), ModernUi.dp(context, 3));
+            for (TextView view : new TextView[] {mCurrentTime, mTotalTime, mThumbsBarTitle, mChapter, mQualityInfo, mDateTime, mEndingTime,
+                    rootView.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.player_hint)}) {
+                ModernUi.setFont(view, com.liskovsoft.smartyoutubetv2.tv.R.font.archivo_medium);
+            }
+            ((TextView) rootView.findViewById(com.liskovsoft.smartyoutubetv2.tv.R.id.player_hint)).setCompoundDrawablesRelative(
+                    ModernUi.createIcon(context, com.liskovsoft.smartyoutubetv2.tv.R.drawable.modern_ic_down, 18, ModernUi.createButtonText()), null, null, null);
+        }
+
+        /**
+         * New look: a single preview follows the position
+         */
+        private void movePreview() {
+            if (mButtons == null) {
+                return;
+            }
+
+            boolean isSingle = mThumbsBar.getChildCount() == 1;
+            int width = mThumbsBarWrapper.getWidth();
+            int half = ModernUi.dp(mThumbsBarWrapper.getContext(), 87);
+            int left = ((View) mProgressBar.getParent()).getLeft() + mProgressBar.getLeft();
+            int center = Math.max(left + half, Math.min(left + mProgressBar.getKnobX(), width - left - half));
+            mThumbsBarWrapper.setTranslationX(isSingle ? center - width / 2f : 0);
+            mThumbsBarTitle.setText(mCurrentTime.getText());
         }
 
         /**
@@ -770,6 +814,12 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
         }
 
         protected void onSetEndingTimeLabel(long remainingTimeMs) {
+            if (mEndingTime != null && LiveTime.isLive(mEndingTime.getContext())) {
+                mEndingTime.setText(LiveTime.getText(mEndingTime.getContext(), remainingTimeMs));
+                mEndingTime.setVisibility(View.VISIBLE);
+                return;
+            }
+
             remainingTimeMs = applySpeedCorrection(remainingTimeMs);
 
             if (mEndingTime != null) {
@@ -807,6 +857,11 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
         }
 
         void setSeekPreviewTitle(String title) {
+            if (mChapter != null) {
+                mChapter.setText(title);
+                return;
+            }
+
             if (title != null) {
                 mThumbsBarTitle.setText(title);
                 mThumbsBarTitle.setVisibility(View.VISIBLE);
@@ -1015,6 +1070,10 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
             // player controls hidden
             vh.setControlsMode(ViewHolder.CONTROLS_MODE_FULL);
             vh.mProgressBar.requestFocus();
+
+            if (vh.mButtons != null) {
+                vh.mButtons.resetFocus();
+            }
         }
 
         // MOD: reset player focus
@@ -1044,7 +1103,9 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
     @Override
     protected RowPresenter.ViewHolder createRowViewHolder(ViewGroup parent) {
         View v = LayoutInflater.from(parent.getContext()).inflate(
-                com.liskovsoft.smartyoutubetv2.tv.R.layout.lb_playback_transport_controls_row, parent, false);
+                MainUIData.instance(parent.getContext()).isModernLook() ?
+                        com.liskovsoft.smartyoutubetv2.tv.R.layout.modern_playback_controls_row :
+                        com.liskovsoft.smartyoutubetv2.tv.R.layout.lb_playback_transport_controls_row, parent, false);
         ViewHolder vh = new ViewHolder(v, mDescriptionPresenter);
         initRow(vh);
         return vh;

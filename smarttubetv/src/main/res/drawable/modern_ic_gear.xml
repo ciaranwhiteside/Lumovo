@@ -1,0 +1,4 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:pathData="M10.31 5.21L10.50 2.52L13.50 2.52L13.69 5.21L15.61 6.00L17.64 4.23L19.77 6.36L18.00 8.39L18.79 10.31L21.48 10.50L21.48 13.50L18.79 13.69L18.00 15.61L19.77 17.64L17.64 19.77L15.61 18.00L13.69 18.79L13.50 21.48L10.50 21.48L10.31 18.79L8.39 18.00L6.36 19.77L4.23 17.64L6.00 15.61L5.21 13.69L2.52 13.50L2.52 10.50L5.21 10.31L6.00 8.39L4.23 6.36L6.36 4.23L8.39 6.00z" android:strokeColor="#FFF" android:strokeWidth="2" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M9,12a3,3 0 1,0 6,0a3,3 0 1,0 -6,0z" android:strokeColor="#FFF" android:strokeWidth="2" android:strokeLineCap="round" android:strokeLineJoin="round" />
+</vector>

@@ -77,6 +77,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
     private long mLastUpdateTimeMs = -1;
     private int mBootSectionIndex;
     private int mBootstrapSectionId = -1;
+    private boolean mIsDetached;
 
     private BrowsePresenter(Context context) {
         super(context);
@@ -106,6 +107,16 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         sInstance.setContext(context);
 
         return sInstance;
+    }
+
+    /**
+     * Sections for a view that lives next to the main one (the player). Doesn't touch the remembered positions.<br/>
+     * Call {@link #onViewDestroyed()} when done.
+     */
+    public static BrowsePresenter createDetached(Context context) {
+        BrowsePresenter presenter = new BrowsePresenter(context);
+        presenter.mIsDetached = true;
+        return presenter;
     }
 
     public static void unhold() {
@@ -151,6 +162,10 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
     }
 
     private void saveSelectedItems() {
+        if (mIsDetached) {
+            return;
+        }
+
         // Fix position reset when jumping between sections
         if (mCurrentVideo != null && mCurrentVideo.getPositionInsideGroup() == 0 && (System.currentTimeMillis() - mCurrentVideo.timestamp) < 10_000) {
             return;
@@ -163,7 +178,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
     }
 
     private void restoreSelectedItems() {
-        if (getView() == null) {
+        if (getView() == null || mIsDetached) {
             return;
         }
 
@@ -213,7 +228,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
     }
 
     private void initRowAndGridMapping() {
-        mRowMapping.put(MediaGroup.TYPE_HOME, getContentService().getHomeObserve());
+        mRowMapping.put(MediaGroup.TYPE_HOME, PopularRows.orElse(getContentService()));
         mRowMapping.put(MediaGroup.TYPE_TRENDING, getContentService().getTrendingObserve());
         mRowMapping.put(MediaGroup.TYPE_KIDS_HOME, getContentService().getKidsHomeObserve());
         mRowMapping.put(MediaGroup.TYPE_SPORTS, getContentService().getSportsObserve());
@@ -224,7 +239,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         mRowMapping.put(MediaGroup.TYPE_USER_PLAYLISTS, getContentService().getPlaylistRowsObserve());
 
         mGridMapping.put(MediaGroup.TYPE_SHORTS, getContentService().getShortsObserve());
-        mGridMapping.put(MediaGroup.TYPE_SUBSCRIPTIONS, getContentService().getSubscriptionsObserve());
+        mGridMapping.put(MediaGroup.TYPE_SUBSCRIPTIONS, LocalSubscriptions.complete(getContentService(), () -> getSignInService().isSigned()));
         mGridMapping.put(MediaGroup.TYPE_HISTORY, getContentService().getHistoryObserve());
         mGridMapping.put(MediaGroup.TYPE_CHANNEL_UPLOADS, getContentService().getSubscribedChannelsByNewContentObserve());
         mGridMapping.put(MediaGroup.TYPE_NOTIFICATIONS, getNotificationsService().getNotificationItemsObserve());
@@ -304,11 +319,6 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         getView().removeAllSections();
 
         int bootSectionId = getSidebarService().getBootSectionId();
-
-        // Empty Home on first run fix. Switch to something non-empty.
-        if (!getSignInService().isSigned() && VideoStateService.instance(getContext()).isEmpty()) {
-            bootSectionId = MediaGroup.TYPE_MUSIC;
-        }
 
         int index = 0;
 
@@ -410,6 +420,10 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         super.onViewDestroyed();
         disposeActions();
         saveSelectedItems();
+
+        if (mIsDetached) {
+            MediaServiceManager.instance().removeAccountListener(this);
+        }
     }
 
     @Override
@@ -713,7 +727,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
 
         if (getView() == null) {
             Log.e(TAG, "Browse view has been unloaded from the memory. Low RAM?");
-            getViewManager().startView(BrowseView.class);
+            restoreView();
             return;
         }
         
@@ -746,7 +760,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
 
                                 VideoGroup videoGroup = VideoGroup.from(mediaGroup, section, groupIndex.incrementAndGet());
 
-                                if (TextUtils.isEmpty(videoGroup.getTitle())) {
+                                if (TextUtils.isEmpty(mediaGroup.getTitle())) { // otherwise a row called "Home" in Home
                                     videoGroup.setTitle(getContext().getString(R.string.suggestions));
                                 }
 
@@ -758,7 +772,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
                         },
                         error -> {
                             Log.e(TAG, "updateRowsHeader error: %s", error.getMessage());
-                            handleLoadError(error);
+                            handleLoadError(groupIndex.get() < 0 ? error : null); // keep the rows that have been loaded
                         }, () -> handleLoadError(null));
 
         mActions.add(updateAction);
@@ -769,7 +783,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
 
         if (getView() == null) {
             Log.e(TAG, "Browse view has been unloaded from the memory. Low RAM?");
-            getViewManager().startView(BrowseView.class);
+            restoreView();
             return;
         }
 
@@ -795,7 +809,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
 
                             if (getView() == null) {
                                 Log.e(TAG, "Browse view has been unloaded from the memory. Low RAM?");
-                                getViewManager().startView(BrowseView.class);
+                                restoreView();
                                 return;
                             }
 
@@ -1105,6 +1119,12 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
 
     private boolean isSection(int sectionId) {
         return mCurrentSection != null && mCurrentSection.getId() == sectionId;
+    }
+
+    private void restoreView() {
+        if (!mIsDetached) {
+            getViewManager().startView(BrowseView.class);
+        }
     }
 
     public void selectSection(int sectionId) {

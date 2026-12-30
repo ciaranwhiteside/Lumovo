@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string translatable="false" name="app_name">Lumovo</string>
+    <string translatable="false" name="browse_title">Lumovo</string>
+    <string translatable="false" name="search_label">Lumovo</string>
+    <string translatable="false" name="settings_description">Lumovo videos</string>
+    <!-- The same as applicationId. Also in searchable.xml. -->
+    <string translatable="false" name="search_authority">app.lumovo</string>
+
+    <!-- Goes to the author of SmartTube -->
+    <string name="donation">Support the maker of SmartTube</string>
+
+    <!-- Clearer than the original -->
+    <string name="scale_ui">Text and button size</string>
+    <string name="action_signin">Sign in</string>
+    <string name="library_signin_to_show_more">Sign in to see your subscriptions and playlists</string>
+    <string name="signin_view_description">Enter this code at %s on your phone or computer.\nUse Chrome or Firefox.</string>
+    <string name="login_from_browser">Sign in with a browser</string>
+
+    <!-- The sections are at the top, not in a sidebar -->
+    <string name="pin_unpin_from_sidebar">Add/Remove from the top menu</string>
+    <string name="pin_unpin_playlist">Add/Remove playlist from the top menu</string>
+    <string name="pin_unpin_channel">Add/Remove channel from the top menu</string>
+    <string name="pin_playlist">Add playlist to the top menu</string>
+    <string name="pin_channel">Add channel to the top menu</string>
+    <string name="pinned_to_sidebar">Added to the top menu</string>
+    <string name="unpin_from_sidebar">Remove from the top menu</string>
+    <string name="unpinned_from_sidebar">Removed from the top menu</string>
+    <string name="move_section_up">Move section left</string>
+    <string name="move_section_down">Move section right</string>
+    <!-- Short enough for a button -->
+    <string name="repeat_mode_all">Play continuously</string>
+    <string name="repeat_mode_one">Repeat this video</string>
+    <string name="repeat_mode_pause">Pause after each video</string>
+    <string name="repeat_mode_pause_alt">Play only the playlist</string>
+    <string name="repeat_mode_none">Stop after each video</string>
+    <string name="repeat_mode_shuffle">Shuffle the playlist</string>
+    <string name="repeat_mode_reverse_list">Play in reverse order</string>
+
+    <!-- See build.gradle -->
+    <string-array name="update_urls">
+        <item>@string/update_url</item>
+    </string-array>
+    <string-array name="feedback">
+        <item>@string/feedback_url</item>
+    </string-array>
+</resources>

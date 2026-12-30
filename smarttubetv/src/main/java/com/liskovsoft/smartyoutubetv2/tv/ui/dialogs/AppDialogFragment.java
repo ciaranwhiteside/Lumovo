@@ -39,14 +39,14 @@ import java.util.List;
 @SuppressWarnings("deprecation")
 public class AppDialogFragment extends LeanbackSettingsFragment implements AppDialogView {
     private static final String TAG = AppDialogFragment.class.getSimpleName();
-    private AppDialogPresenter mPresenter;
-    private AppPreferenceManager mManager;
+    protected AppDialogPresenter mPresenter;
+    protected AppPreferenceManager mManager;
     private boolean mIsTransparent;
     private boolean mIsOverlay;
     private boolean mIsPaused;
     private int mId;
 
-    private static final String PREFERENCE_FRAGMENT_TAG =
+    protected static final String PREFERENCE_FRAGMENT_TAG =
             "androidx.leanback.preference.LeanbackSettingsFragment.PREFERENCE_FRAGMENT";
 
     @Override

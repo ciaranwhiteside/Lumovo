@@ -23,6 +23,7 @@ public class GridFragmentHelper {
     private static final Map<Integer, Float> sMaxColsNum = new HashMap<>();
     private static final Runnable sInvalidate = GridFragmentHelper::invalidate;
     private static final int MIN_ADAPTER_SIZE = 6;
+    private static final float MODERN_SCALE = .81f; // 5 cards in a row instead of 4
 
     private static void invalidate() {
         sCardDimensPx.clear();
@@ -81,6 +82,11 @@ public class GridFragmentHelper {
         float cardWidthPx = res.getDimensionPixelSize(cardWidthResId) * cardScale;
         float cardSpacingPx = res.getDimensionPixelSize(R.dimen.grid_item_horizontal_spacing);
 
+        if (MainUIData.instance(context).isModernLook()) {
+            float cardMarginsPx = 2 * res.getDimensionPixelSize(R.dimen.modern_card_margin);
+            return (displayWidthPx - 2 * res.getDimensionPixelSize(R.dimen.modern_grid_side)) / (cardWidthPx * MODERN_SCALE + cardMarginsPx);
+        }
+
         // Get into consideration space from grid sides
         return (displayWidthPx - displayWidthPx * 0.1f * uiScale) / (cardWidthPx + cardSpacingPx);
     }
@@ -111,6 +117,11 @@ public class GridFragmentHelper {
 
         float cardWidthPx = res.getDimensionPixelSize(cardWidthResId) * cardScale;
         float cardHeightPx = res.getDimensionPixelSize(cardHeightResId) * cardScale;
+
+        if (MainUIData.instance(context).isModernLook()) {
+            cardWidthPx *= MODERN_SCALE;
+            cardHeightPx *= MODERN_SCALE;
+        }
 
         // Get into consideration the space from the grid sides
         float colsNum = getMaxColsNumFloat(context, cardWidthResId, cardScale);

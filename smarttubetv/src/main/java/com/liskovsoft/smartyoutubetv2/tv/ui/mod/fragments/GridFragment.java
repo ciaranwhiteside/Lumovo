@@ -2,9 +2,11 @@ package com.liskovsoft.smartyoutubetv2.tv.ui.mod.fragments;
 
 import android.os.Bundle;
 import android.util.Log;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.FrameLayout;
 import androidx.fragment.app.Fragment;
 import androidx.leanback.app.BrowseSupportFragment;
 import androidx.leanback.transition.TransitionHelper;
@@ -17,6 +19,7 @@ import androidx.leanback.widget.Row;
 import androidx.leanback.widget.RowPresenter;
 import androidx.leanback.widget.VerticalGridPresenter;
 import androidx.leanback.widget.VerticalGridView;
+import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 
 /**
@@ -173,6 +176,10 @@ public class GridFragment extends Fragment implements BrowseSupportFragment.Main
         ViewGroup gridDock = (ViewGroup) view.findViewById(R.id.browse_grid_dock);
         mGridViewHolder = mGridPresenter.onCreateViewHolder(gridDock);
         gridDock.addView(mGridViewHolder.view);
+        if (MainUIData.instance(getContext()).isModernLook()) {
+            // Follow the menu side in RTL. Legacy grids are always at the left.
+            ((FrameLayout.LayoutParams) mGridViewHolder.view.getLayoutParams()).gravity = Gravity.TOP | Gravity.START;
+        }
         mGridViewHolder.getGridView().setOnChildLaidOutListener(mChildLaidOutListener);
 
         mSceneAfterEntranceTransition = TransitionHelper.createScene(gridDock, new Runnable() {

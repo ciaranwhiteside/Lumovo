@@ -85,8 +85,8 @@ public class VideoStateController extends BasePlayerController {
 
     @Override
     public boolean onPreviousClicked() {
-        // Seek to the start on prev
-        if (getPlayer() != null && getPlayer().getPositionMs() > BEGIN_THRESHOLD_MS) {
+        // Seek to the start on prev. The start of a live stream may be a day ago.
+        if (getPlayer() != null && getVideo() != null && !getVideo().isLive && getPlayer().getPositionMs() > BEGIN_THRESHOLD_MS) {
             saveState(); // in case the user wants to go to previous video
             getPlayer().setPositionMs(100);
             mRestoreLiveEdge = false;

@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <style name="App.Theme.Modern.Browse" parent="App.Theme.DarkGrey.Browse">
+        <item name="android:windowBackground">@color/modern_background</item>
+        <item name="brandColor">@color/modern_panel</item>
+        <item name="brandAccentColor">@color/modern_surface</item>
+        <item name="shelfBackground">@color/modern_background</item>
+        <item name="browsePaddingStart">@dimen/modern_grid_side</item>
+        <item name="browsePaddingEnd">@dimen/modern_grid_side</item>
+        <item name="browseRowsMarginTop">0dp</item>
+        <item name="itemsVerticalGridStyle">@style/ModernGridStyle</item>
+        <item name="rowHorizontalGridStyle">@style/ModernRowStyle</item>
+        <item name="rowHeaderDockStyle">@style/ModernRowDockStyle</item>
+        <item name="rowHeaderStyle">@style/ModernRowHeaderStyle</item>
+        <!-- Cards have no background, the thumbnail is outlined instead -->
+        <item name="cardDefaultBackground">@android:color/transparent</item>
+        <item name="cardSelectedBackground">@android:color/transparent</item>
+        <item name="android:colorAccent" tools:targetApi="21">@color/modern_accent</item>
+        <item name="imageCardViewInfoAreaStyle">@style/ModernCardInfoStyle</item>
+    </style>
+    <style name="App.Theme.Modern.Player" parent="App.Theme.DarkGrey.Player">
+        <item name="cardDefaultBackground">@android:color/transparent</item>
+        <item name="cardSelectedBackground">@android:color/transparent</item>
+        <item name="imageCardViewInfoAreaStyle">@style/ModernCardInfoStyle</item>
+    </style>
+    <style name="App.Theme.Modern.Preferences" parent="App.Theme.Leanback.Preferences">
+        <item name="messageColor">#14FFFFFF</item>
+        <item name="messageSelectedColor">#3DFFFFFF</item>
+    </style>
+    <style name="ModernCardInfoStyle" parent="Widget.Leanback.ImageCardView.InfoAreaStyle">
+        <item name="android:background">@android:color/transparent</item>
+        <item name="android:paddingStart">1dp</item>
+        <item name="android:paddingEnd">0dp</item> <!-- BaseCardView already leaves twice the margin of the card -->
+        <item name="android:paddingTop">8dp</item>
+        <item name="android:paddingBottom">0dp</item>
+    </style>
+    <!-- Cards have their own margins, see ComplexImageCardView -->
+    <style name="ModernGridStyle" parent="Widget.Leanback.GridItems.VerticalGridView">
+        <item name="android:horizontalSpacing">0dp</item>
+        <item name="android:verticalSpacing">4dp</item>
+    </style>
+    <style name="ModernRowStyle" parent="Widget.Leanback.Row.HorizontalGridView">
+        <item name="android:horizontalSpacing">0dp</item>
+    </style>
+    <style name="ModernRowDockStyle">
+        <item name="android:paddingStart">@dimen/modern_side</item>
+    </style>
+    <style name="ModernRowHeaderStyle" parent="Widget.Leanback.Row.Header">
+        <item name="android:textSize">16sp</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+    </style>
+    <style name="ModernText">
+        <item name="android:textSize">16sp</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:textAlignment">viewStart</item>
+    </style>
+    <style name="ModernText.Soft">
+        <item name="android:textColor">#E0FFFFFF</item>
+    </style>
+    <style name="ModernNavIcon">
+        <item name="android:layout_width">32dp</item>
+        <item name="android:layout_height">32dp</item>
+        <item name="android:padding">6dp</item>
+        <item name="android:focusable">true</item>
+    </style>
+</resources>

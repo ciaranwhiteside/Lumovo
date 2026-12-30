@@ -1,5 +1,8 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.widgets.vineyard;
 
+import android.graphics.Color;
+import android.graphics.Rect;
+import android.graphics.drawable.InsetDrawable;
 import android.content.Context;
 import android.content.res.TypedArray;
 import android.util.AttributeSet;
@@ -10,11 +13,13 @@ import android.widget.ImageView;
 import android.widget.TextView;
 import androidx.core.content.ContextCompat;
 import androidx.leanback.widget.BaseCardView;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.ModernUi;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 
 public class TagCardView extends BaseCardView {
     TextView mTagNameText;
     ImageView mResultImage;
+    private boolean mIsModernLook;
 
     public TagCardView(Context context, int styleResId) {
         super(new ContextThemeWrapper(context, styleResId), null, 0);
@@ -42,6 +47,34 @@ public class TagCardView extends BaseCardView {
                 getContext().obtainStyledAttributes(
                         styleResId, R.styleable.lbImageCardView);
         cardAttrs.recycle();
+    }
+
+    public void setModernLook() {
+        ModernUi.setFont(mTagNameText, R.font.archivo_medium);
+        mTagNameText.setTextSize(16);
+        mTagNameText.setPadding(ModernUi.dp(getContext(), 14), ModernUi.dp(getContext(), 8), ModernUi.dp(getContext(), 14), ModernUi.dp(getContext(), 8));
+        mIsModernLook = true;
+        setForeground(null); // a square flash when pressed
+        updateModernLook(false);
+    }
+
+    /**
+     * No drawable states: BaseCardView doesn't report the focused one
+     */
+    private void updateModernLook(boolean focused) {
+        // The insets are the space between the cards
+        int inset = ModernUi.dp(getContext(), 4);
+        setBackground(new InsetDrawable(ModernUi.createShape(getContext(), focused ? Color.WHITE : 0x24FFFFFF, 18), inset, 0, inset, 0));
+        mTagNameText.setTextColor(focused ? ModernUi.TEXT_ON_FOCUS : ModernUi.TEXT);
+    }
+
+    @Override
+    protected void onFocusChanged(boolean gainFocus, int direction, Rect previouslyFocusedRect) {
+        super.onFocusChanged(gainFocus, direction, previouslyFocusedRect);
+
+        if (mIsModernLook) {
+            updateModernLook(gainFocus);
+        }
     }
 
     public void setCardText(String string) {

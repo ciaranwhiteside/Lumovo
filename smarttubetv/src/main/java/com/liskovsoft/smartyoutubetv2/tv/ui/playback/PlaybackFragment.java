@@ -1,8 +1,11 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.playback;
 
+import androidx.core.view.ViewCompat;
 import android.media.session.PlaybackState;
 import android.os.Build.VERSION;
+import android.graphics.drawable.BitmapDrawable;
 import android.os.Bundle;
+import android.os.SystemClock;
 import android.support.v4.media.MediaMetadataCompat;
 import android.support.v4.media.session.MediaSessionCompat;
 import android.support.v4.media.session.PlaybackStateCompat;
@@ -77,6 +80,9 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.common.LeanbackActivity;
 import com.liskovsoft.smartyoutubetv2.tv.ui.common.UriBackgroundManager;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.misc.ProgressBarManager;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tweaks.PlaybackTransportRowPresenter;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.LoadingScreen;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.ModernUi;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.PlayerPanel;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.mod.SeekModePlaybackFragment;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.mod.surface.SurfacePlaybackFragmentGlueHost;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.other.BackboneQueueNavigator;
@@ -125,6 +131,13 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     private Boolean mIsControlsShownPreviously;
     private Video mPendingFocus;
     private String mSelectedVideoId;
+    // New look
+    private boolean mIsModernLook;
+    private PlayerPanel mPanel;
+    private LoadingScreen mLoading;
+    private int mClickedButton;
+    private long mClickedMs;
+    private boolean mIsPanelClicked;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -136,6 +149,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
         mSelectedVideoId = savedInstanceState != null ? savedInstanceState.getString(SELECTED_VIDEO_ID, null) : null;
         mVideoGroupAdapters = new HashMap<>();
+        mIsModernLook = ModernUi.isEnabled(getContext());
         mBackgroundManager = getLeanbackActivity().getBackgroundManager();
         mBackgroundManager.setBackgroundColor(ContextCompat.getColor(getContext(), R.color.player_background));
         mPlayerInitializer = new ExoPlayerInitializer(getContext());
@@ -171,6 +185,16 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         // We should use internal progress manager because it's used in many places like Exo engine etc.
         // ProgressBar.setRootView already called at this moment.
         ProgressBarManager.setup(getProgressBarManager(), (ViewGroup) root);
+        if (MainUIData.instance(getContext()).isModernLook()) { // above a title of two lines
+            ((ViewGroup) root).getChildAt(((ViewGroup) root).getChildCount() - 1).setTranslationY(-ModernUi.dp(getContext(), 64));
+        }
+
+        if (mIsModernLook) {
+            mLoading = new LoadingScreen(getContext());
+            mLoading.attach((ViewGroup) root);
+            mPanel = new PlayerPanel(getContext(), mPlaybackPresenter, this::onPanelClosed);
+            ((ViewGroup) root).addView(mPanel, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        }
 
         return root;
     }
@@ -187,7 +211,13 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
      * Update background depending what's shown: controls or suggestions
      */
     private void updatePlayerBackground() {
-        if (isOverlayShown()) {
+        if (mIsModernLook) {
+            View background = getView() != null ? getView().findViewById(R.id.playback_fragment_background) : null;
+
+            if (background != null && !(background.getBackground() instanceof BitmapDrawable)) {
+                background.setBackground(ModernUi.createShade(getContext()));
+            }
+        } else if (isOverlayShown()) {
             setBackgroundResource(isSuggestionsShown() ? R.drawable.player_background_suggestions : R.drawable.player_background_controls);
         }
     }
@@ -217,6 +247,8 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     public void onStop() {
         super.onStop();
 
+        closePanel();
+
         if (Util.SDK_INT > 23) {
             maybeReleasePlayer();
         }
@@ -236,11 +268,32 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         showHideWidgets(true); // PIP mode fix
         blockEngine(false); // reset bg mode
         //ExoPlayerInitializer.enableAudioFocus(mPlayer, true); // Restore focus after PIP
+
+        if (mPanel != null) {
+            mPanel.setAlpha(1);
+        }
+        if (mClickedButton != 0 && mPlayerGlue != null && !isPanelShown()) { // back from its options
+            if (mIsPanelClicked) {
+                mPanel.openControls(mPlayerGlue);
+                mPanel.focusOnControl(mClickedButton);
+                makeRoomForPanel(PlayerPanel.CONTROLS_WIDTH);
+            } else {
+                showOverlay(true);
+                mPlayerGlue.focusOnButton(mClickedButton);
+            }
+        }
+        mClickedButton = 0;
     }
 
     @Override
     public void onPause() {
         super.onPause();
+
+        if (SystemClock.uptimeMillis() - mClickedMs > 5_000) { // not opened by a button. The comments need to load first.
+            mClickedButton = 0;
+        } else if (isPanelShown()) { // don't show the options over all controls
+            mPanel.setAlpha(0);
+        }
 
         // NOTE: don't move this into another place! Multiple components rely on it.
         mPlaybackPresenter.onViewPaused();
@@ -254,7 +307,9 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     }
 
     public void onDispatchKeyEvent(KeyEvent event) {
-        // NOP
+        if (event.getAction() == KeyEvent.ACTION_DOWN) {
+            mClickedButton = 0; // the user went on
+        }
     }
 
     public void onDispatchTouchEvent(MotionEvent event) {
@@ -293,6 +348,10 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     }
 
     public void onPIPChanged(boolean isInPIP) {
+        if (isInPIP) {
+            closePanel();
+        }
+
         if (!isInPIP) {
             // Fix partially disappeared buttons after exit from PIP???
             notifyPlaybackRowChanged();
@@ -486,6 +545,10 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         mPlayer = mPlayerInitializer.createPlayer(getContext(), renderersFactory, trackSelector);
 
         mExoPlayerController.setPlayer(mPlayer);
+
+        if (mLoading != null) {
+            mLoading.setPlayer(mPlayer);
+        }
     }
 
     private void createPlayerGlue() {
@@ -702,7 +765,17 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         // player controls row
         mRowsAdapter.add(mPlayerGlue.getControlsRow());
 
-        setAdapter(mRowsAdapter);
+        if (mIsModernLook) { // the suggestions are shown in the panel
+            ArrayObjectAdapter controls = new ArrayObjectAdapter(presenterSelector);
+            controls.add(mPlayerGlue.getControlsRow());
+            setAdapter(controls);
+            mPlayerGlue.setOnControlsChanged(mPanel != null ? mPanel::updateControls : null);
+            if (mPanel != null) {
+                mPanel.setUpNext(mRowsAdapter);
+            }
+        } else {
+            setAdapter(mRowsAdapter);
+        }
     }
 
     private void initPresenters() {
@@ -814,6 +887,9 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
         @Override
         public void onAction(int actionId, int actionIndex) {
+            mClickedButton = actionId;
+            mClickedMs = SystemClock.uptimeMillis();
+            mIsPanelClicked = isPanelShown();
             mPlaybackPresenter.onButtonClicked(actionId, actionIndex);
         }
 
@@ -831,6 +907,13 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         public boolean onKeyDown(int keyCode) {
             return mPlaybackPresenter.onKeyDown(keyCode);
         }
+
+        @Override
+        public void onAllControls() {
+            hideControlsOverlay(true);
+            mPanel.openControls(mPlayerGlue);
+            makeRoomForPanel(PlayerPanel.CONTROLS_WIDTH);
+        }
     }
 
     // Begin Ui events
@@ -839,17 +922,42 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     public void setVideo(Video video) {
         mExoPlayerController.setVideo(video);
 
+        if (mLoading != null && video != null) {
+            mLoading.setVideo(video);
+        }
+
         if (mPlayerGlue != null && video != null) {
             // Preserve player formatting
             mPlayerGlue.setTitle(video.getTitleFull() != null ? video.getTitleFull() : "...");
-            mPlayerGlue.setSubtitle(video.getSecondTitleFull() != null ? createSubtitle(video) : "...");
+            mPlayerGlue.setSubtitle(mIsModernLook ? createModernSubtitle(video) :
+                    video.getSecondTitleFull() != null ? createSubtitle(video) : "...");
             mPlayerGlue.setVideo(video);
+
+            if (mMediaSessionConnector != null) { // a video opened by another app has no title at first
+                mMediaSessionConnector.invalidateMediaSessionMetadata();
+            }
+
+            if (mIsModernLook) {
+                if (mPanel != null) {
+                    mPanel.setPlaying(video);
+                }
+                ModernUi.loadTone(getContext(), video, tone -> {
+                    if (mPlayerGlue != null && mPanel != null) {
+                        mPlayerGlue.setTone(tone);
+                        mPanel.setTone(tone);
+                    }
+                });
+            }
         }
     }
 
     @Override
     public void showBackground(String url) {
         mBackgroundManager.showBackground(url);
+
+        if (mLoading != null && url != null) { // can't be played
+            mLoading.hide();
+        }
     }
 
     @Override
@@ -884,6 +992,16 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         }
 
         return result;
+    }
+
+    private String createModernSubtitle(Video video) {
+        String space = String.valueOf(Helpers.NON_BREAKING_SPACE);
+        return ModernUi.join(ModernUi.getChannel(video), ModernUi.getDetails(video, video.getSecondTitleFull()),
+                video.isLive ? getString(R.string.badge_live) : null,
+                video.likeCount != null ? video.likeCount + space + Helpers.THUMB_UP : null,
+                video.dislikeCount != null ? video.dislikeCount + space + Helpers.THUMB_DOWN : null,
+                video.commentCount != null ? video.commentCount + space + Helpers.SPEECH_BALLOON : null,
+                video.subscriberCount);
     }
 
     private CharSequence createNextTitle(Video video) {
@@ -1195,6 +1313,11 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         // E.g. after closing dialogs.
         releasePlayer();
 
+        if (mPanel != null) {
+            mPanel.release();
+            mPanel = null;
+        }
+
         if (mPlaybackPresenter.getView() == this) {
             mPlaybackPresenter.onViewDestroyed();
         }
@@ -1232,17 +1355,17 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
     @Override
     public boolean isOverlayShown() {
-        return isControlsOverlayVisible();
+        return isControlsOverlayVisible() || isPanelShown();
     }
 
     @Override
     public boolean isSuggestionsShown() {
-        return isControlsOverlayVisible() && getPlayerRowIndex() != 0;
+        return isControlsOverlayVisible() && getPlayerRowIndex() != 0 || isPanelShown();
     }
 
     @Override
     public boolean isControlsShown() {
-        return isControlsOverlayVisible() && getPlayerRowIndex() == 0;
+        return isControlsOverlayVisible() && getPlayerRowIndex() == 0 && !isPanelShown();
     }
 
     @Override
@@ -1259,6 +1382,10 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         if (mPlayerGlue != null) {
             mPlayerGlue.setControlsVisibility(true);
         }
+        if (mLoading != null) {
+            mLoading.showTitle(false);
+        }
+        raiseSubtitles(true);
 
         if (mPlaybackPresenter != null) {
             mPlaybackPresenter.onControlsShown(true);
@@ -1279,12 +1406,41 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         if (mPlayerGlue != null) {
             mPlayerGlue.setControlsVisibility(false);
         }
+        if (mLoading != null) {
+            mLoading.showTitle(!isPanelShown());
+        }
+        raiseSubtitles(false);
 
         if (mPlaybackPresenter != null) {
             mPlaybackPresenter.onControlsShown(false);
         }
 
         mIsControlsShownPreviously = false;
+    }
+
+    /** The title and the subtitles must not end up behind it */
+    private void makeRoomForPanel(int widthDp) {
+        mLoading.showTitle(widthDp == 0);
+        View subtitles = getView() != null ? getView().findViewById(R.id.leanback_subtitles) : null;
+
+        if (subtitles != null) {
+            int side = ModernUi.dp(getContext(), widthDp == 0 ? 150 : 24);
+            int bottom = widthDp == PlayerPanel.LIST_WIDTH ? ModernUi.dp(getContext(), 40) : 0; // "Now playing"
+            subtitles.setPaddingRelative(ModernUi.dp(getContext(), widthDp) + side, 0, side, bottom);
+        }
+    }
+
+    /**
+     * Above the title of the controls, so that a paused line can be read
+     */
+    private void raiseSubtitles(boolean isRaised) {
+        View subtitles = getView() != null ? getView().findViewById(R.id.leanback_subtitles) : null;
+
+        if (subtitles != null) {
+            float offset = ModernUi.dp(getContext(), 262) - subtitles.getHeight() * getPlayerData().getSubtitlePosition();
+            subtitles.animate().translationY(isRaised ? -Math.max(0, offset) : 0).setDuration(150);
+            ViewCompat.setTranslationZ(subtitles, isRaised ? 1 : 0); // not behind the shade
+        }
     }
 
     /**
@@ -1296,16 +1452,97 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
             return;
         }
 
+        if (show && isPanelShown()) {
+            return; // don't take the focus from the user
+        }
+
         if (show) {
+            boolean isShown = isControlsOverlayVisible();
             showControlsOverlay(true);
+            if (mIsModernLook && !isShown && mPlayerGlue != null) {
+                mPlayerGlue.focusOnButton(R.id.lb_control_play_pause);
+            }
         } else {
             hideControlsOverlay(true);
+            closePanel();
         }
+    }
+
+    // New look
+
+    private boolean isPanelShown() {
+        return mPanel != null && mPanel.isOpen();
+    }
+
+    private void closePanel() {
+        if (mPanel != null) {
+            mPanel.close();
+        }
+    }
+
+    private void openBrowsePanel() {
+        if (mPanel != null && mRowsAdapter != null) {
+            hideControlsOverlay(true);
+            mPanel.openUpNext(mRowsAdapter, getVideo());
+            makeRoomForPanel(PlayerPanel.LIST_WIDTH);
+        }
+    }
+
+    private void onPanelClosed(boolean backToControls) {
+        if (mRowsSupportFragment != null && mRowsSupportFragment.getVerticalGridView() != null) {
+            mRowsSupportFragment.getVerticalGridView().requestFocus();
+        }
+        if (mPlayerGlue != null) {
+            mPlayerGlue.resetKeyState();
+        }
+        makeRoomForPanel(0);
+        if (backToControls) {
+            showOverlay(true);
+            mPlayerGlue.focusOnButton(R.id.controls_all);
+        }
+    }
+
+    /**
+     * Up, Down, OK: show the controls. Left, Right: seek at once.<br/>
+     * Down again: browse.
+     */
+    @Override
+    protected boolean onPlayerKey(KeyEvent event, boolean controlsHidden) {
+        int keyCode = event.getKeyCode();
+
+        if (!mIsModernLook || mPlayerGlue == null || event.getAction() != KeyEvent.ACTION_DOWN
+                || (keyCode != KeyEvent.KEYCODE_DPAD_UP && keyCode != KeyEvent.KEYCODE_DPAD_DOWN)) {
+            return false;
+        }
+
+        if (controlsHidden) {
+            showControlsOverlay(true);
+            mPlayerGlue.focusOnButton(R.id.lb_control_play_pause);
+            return true;
+        }
+
+        if (keyCode == KeyEvent.KEYCODE_DPAD_DOWN && mPlayerGlue.isButtonsFocused()) {
+            openBrowsePanel();
+            return true;
+        }
+
+        return false;
     }
 
     @Override
     public void showSuggestions(boolean show) {
         if (forbidShowOverlay(show)) {
+            return;
+        }
+
+        if (mIsModernLook) {
+            if (show) {
+                if (!isPanelShown()) {
+                    openBrowsePanel();
+                }
+            } else {
+                showOverlay(false);
+            }
             return;
         }
 
@@ -1522,6 +1759,12 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
     @Override
     public void focusSuggestedItem(int index) {
+        if (mPanel != null) {
+            VideoGroup group = getSuggestionsByIndex(0);
+            mPanel.setUpNextFocus(group != null && index >= 0 && index < group.getVideos().size() ? group.getVideos().get(index) : null);
+            return;
+        }
+
         if (mRowsSupportFragment != null) {
             ViewHolder vh = mRowsSupportFragment.getRowViewHolder(SUGGESTIONS_START_INDEX);
             // Skip PlaybackRowPresenter.ViewHolder
@@ -1533,6 +1776,11 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
     @Override
     public void focusSuggestedItem(Video video) {
+        if (mPanel != null) {
+            mPanel.setUpNextFocus(video);
+            return;
+        }
+
         if (mPendingFocus != null || video == null || video.getGroup() == null) {
             return;
         }
@@ -1584,6 +1832,10 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
         mVideoGroupAdapters.clear();
         mPendingFocus = null;
+
+        if (mPanel != null) {
+            mPanel.setUpNextFocus(null);
+        }
     }
 
     @Override

@@ -13,6 +13,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.ChatReceiver
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.preference.LeanbackPreferenceDialogFragment;
 import com.liskovsoft.smartyoutubetv2.tv.ui.widgets.chat.ChatItemMessage;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.ModernUi;
 import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
 import com.stfalcon.chatkit.messages.MessagesList;
 import com.stfalcon.chatkit.messages.MessagesListAdapter;
@@ -50,6 +51,7 @@ public class ChatPreferenceDialogFragment extends LeanbackPreferenceDialogFragme
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         final View view = inflater.inflate(R.layout.chat_preference_fragment, container,
                 false);
+        ModernUi.styleMessages(view);
 
         final CharSequence title = mDialogTitle;
         if (!TextUtils.isEmpty(title)) {

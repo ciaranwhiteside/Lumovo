@@ -15,12 +15,21 @@ import org.robolectric.annotation.Config;
 
 import java.lang.reflect.Proxy;
 
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 28)
 public class PlayerUIControllerTest {
+    @Test
+    public void testThatSpokenSubtitlesAreNotTranslations() {
+        assertTrue(PlayerUIController.isSpoken("English (auto-generated)"));
+        assertTrue(PlayerUIController.isSpoken("Deutsch (automatisch erzeugt)"));
+        assertFalse(PlayerUIController.isSpoken("English"));
+        assertFalse(PlayerUIController.isSpoken("Chinese (Simplified)"));
+    }
+
     @Test
     public void numberKeySeekConsumesEvent() {
         Context context = RuntimeEnvironment.getApplication();
@@ -53,6 +62,12 @@ public class PlayerUIControllerTest {
         } finally {
             playerData.setNumberKeySeekEnabled(wasNumberKeySeekEnabled);
         }
+    }
+
+    @Test
+    public void languageNamesStartWithACapital() {
+        assertEquals("Spanish (Latin America)", PlayerUIController.capitalize("spanish (latin america)"));
+        assertEquals("", PlayerUIController.capitalize(""));
     }
 
     private static class TestController extends PlayerUIController {

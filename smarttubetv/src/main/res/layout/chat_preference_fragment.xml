@@ -63,10 +63,11 @@
         app:incomingBubblePaddingBottom="0sp"
         app:incomingAvatarWidth="30dp"
         app:incomingAvatarHeight="30dp"
-        app:incomingDefaultBubbleColor="@color/comments_bg"
-        app:incomingDefaultBubbleSelectedColor="@color/comments_bg_pressed"
-        app:incomingDefaultBubblePressedColor="@color/comments_bg_pressed"
+        app:incomingDefaultBubbleColor="?attr/messageColor"
+        app:incomingDefaultBubbleSelectedColor="?attr/messageSelectedColor"
+        app:incomingDefaultBubblePressedColor="?attr/messageSelectedColor"
         app:incomingTextColor="@color/white"
+        app:incomingTextLinkColor="@color/modern_link"
         />
 
 </LinearLayout>

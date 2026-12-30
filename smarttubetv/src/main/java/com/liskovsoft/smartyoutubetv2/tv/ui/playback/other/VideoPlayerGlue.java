@@ -1,5 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.playback.other;
 
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.LiveTime;
 import android.content.Context;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
@@ -20,13 +21,16 @@ import androidx.leanback.widget.PlaybackRowPresenter;
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.request.target.SimpleTarget;
 import com.bumptech.glide.request.transition.Transition;
+import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tweaks.MaxControlsVideoPlayerGlue;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tweaks.PlaybackTransportRowPresenter;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.widget.OnActionLongClickedListener;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.PlayerControls;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.actions.AFRAction;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.actions.ActionHelpers;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.actions.ChannelAction;
@@ -55,8 +59,11 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.playback.actions.VideoStatsAction;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.actions.VideoZoomAction;
 import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
 
+import java.util.Arrays;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -76,7 +83,7 @@ import java.util.concurrent.TimeUnit;
  * Note that the superclass, {@link PlaybackTransportControlGlue}, manages the playback controls
  * row.
  */
-public class VideoPlayerGlue extends MaxControlsVideoPlayerGlue<PlayerAdapter> implements OnActionLongClickedListener {
+public class VideoPlayerGlue extends MaxControlsVideoPlayerGlue<PlayerAdapter> implements OnActionLongClickedListener, PlayerControls {
     private static final long TEN_SECONDS = TimeUnit.SECONDS.toMillis(10);
     private static final String TAG = VideoPlayerGlue.class.getSimpleName();
     private final PlaybackControlsRow.SkipPreviousAction mSkipPreviousAction;
@@ -88,6 +95,8 @@ public class VideoPlayerGlue extends MaxControlsVideoPlayerGlue<PlayerAdapter> i
     private final PlayerTweaksData mPlayerTweaksData;
     private final GeneralData mGeneralData;
     private int mPreviousAction = KeyEvent.ACTION_UP;
+    private final Set<Action> mDisabledActions = new HashSet<>();
+    private Runnable mOnControlsChanged;
 
     public VideoPlayerGlue(
             Context context,
@@ -370,6 +379,13 @@ public class VideoPlayerGlue extends MaxControlsVideoPlayerGlue<PlayerAdapter> i
     }
 
     /**
+     * The key that opened the panel has been released there
+     */
+    public void resetKeyState() {
+        mPreviousAction = KeyEvent.ACTION_UP;
+    }
+
+    /**
      * Fixing sticky key press? <br/>
      * Notify key down only when there are paired action available.
      */
@@ -444,6 +460,7 @@ public class VideoPlayerGlue extends MaxControlsVideoPlayerGlue<PlayerAdapter> i
      */
     private void invalidateUi(Action action) {
         if (action != null) {
+            onControlsChanged();
             // Notify adapter of action changes to handle primary actions, such as, play/pause.
             notifyActionChanged(
                     action,
@@ -531,6 +548,12 @@ public class VideoPlayerGlue extends MaxControlsVideoPlayerGlue<PlayerAdapter> i
     }
 
     private void setActionIndex(Action action, int actionIndex) {
+        if (actionIndex == -1) {
+            mDisabledActions.add(action);
+        } else {
+            mDisabledActions.remove(action);
+        }
+
         if (actionIndex == -1) { // button disabled
             disableAction(action);
         } else if (action instanceof MultiAction) {
@@ -577,6 +600,161 @@ public class VideoPlayerGlue extends MaxControlsVideoPlayerGlue<PlayerAdapter> i
         mActionListener.onTopEdgeFocused();
     }
 
+    // New look
+
+    private void onControlsChanged() {
+        updateButtons();
+
+        if (mOnControlsChanged != null) {
+            mOnControlsChanged.run();
+        }
+    }
+
+    public void setOnControlsChanged(Runnable listener) {
+        mOnControlsChanged = listener;
+    }
+
+    @Override
+    protected void onPlayStateChanged() {
+        super.onPlayStateChanged();
+        onControlsChanged();
+    }
+
+    @Override
+    protected PlayerControls getControls() {
+        return this;
+    }
+
+    @Override
+    public int[][] getGroups() {
+        int[][] groups = PlayerControls.getGroups(mActions.keySet());
+
+        if (mGeneralData.isChildModeEnabled()) { // only what the child mode has left enabled
+            for (int i = 0; i < groups.length; i++) {
+                int[] allowed = new int[groups[i].length];
+                int count = 0;
+                for (int id : groups[i]) {
+                    if (PlayerControls.getFlag(id) != 0 && isInRow(id)) {
+                        allowed[count++] = id;
+                    }
+                }
+                groups[i] = Arrays.copyOf(allowed, count);
+            }
+        }
+
+        return groups;
+    }
+
+    @Override
+    public boolean isInRow(int id) {
+        return mPlayerTweaksData.isPlayerButtonEnabled(PlayerControls.getFlag(id));
+    }
+
+    @Override
+    public boolean isOn(int id) {
+        Action action = mActions.get(id);
+        return action instanceof TwoStateAction && getActionIndex(action) == TwoStateAction.INDEX_ON;
+    }
+
+    @Override
+    public boolean isDisabled(int id) {
+        return mDisabledActions.contains(mActions.get(id));
+    }
+
+    @Override
+    public int getIcon(int id) {
+        if (id == R.id.lb_control_play_pause) {
+            return isPlaying() ? R.drawable.modern_ic_pause : R.drawable.modern_ic_play;
+        }
+        return id == R.id.lb_control_skip_previous ? R.drawable.modern_ic_prev :
+                id == R.id.lb_control_skip_next ? R.drawable.modern_ic_next :
+                id == R.id.action_repeat ? R.drawable.modern_ic_rep :
+                id == R.id.action_video_speed ? R.drawable.modern_ic_speed :
+                id == R.id.action_seek_interval ? R.drawable.modern_ic_seek :
+                id == R.id.action_playback_queue ? R.drawable.modern_ic_list :
+                id == R.id.lb_control_high_quality ? R.drawable.modern_ic_hd :
+                id == R.id.lb_control_closed_captioning ? R.drawable.modern_ic_cc :
+                id == R.id.action_sound_off ? R.drawable.modern_ic_mute :
+                id == R.id.action_afr ? R.drawable.modern_ic_afr :
+                id == R.id.action_video_zoom ? R.drawable.modern_ic_zoom :
+                id == R.id.action_rotate ? R.drawable.modern_ic_rot :
+                id == R.id.action_flip ? R.drawable.modern_ic_flip :
+                id == R.id.action_screen_dimming ? R.drawable.modern_ic_dim :
+                id == R.id.action_thumbs_up ? R.drawable.modern_ic_like :
+                id == R.id.action_thumbs_down ? R.drawable.modern_ic_dis :
+                id == R.id.action_subscribe ? R.drawable.modern_ic_bell :
+                id == R.id.action_channel ? R.drawable.modern_ic_chan :
+                id == R.id.action_playlist_add ? R.drawable.modern_ic_add :
+                id == R.id.action_info ? R.drawable.modern_ic_info :
+                id == R.id.action_chat ? R.drawable.modern_ic_chat :
+                id == R.id.action_share ? R.drawable.modern_ic_share :
+                id == R.id.action_content_block ? R.drawable.modern_ic_skip :
+                id == R.id.action_pip ? R.drawable.modern_ic_pip :
+                id == R.id.action_search ? R.drawable.modern_ic_search :
+                id == R.id.action_video_stats ? R.drawable.modern_ic_bug :
+                R.drawable.modern_ic_more;
+    }
+
+    @Override
+    public CharSequence getLabel(int id) {
+        if (id == R.id.lb_control_play_pause) {
+            return getContext().getString(isPlaying() ? R.string.lb_playback_controls_pause : R.string.lb_playback_controls_play);
+        }
+        if (id == R.id.lb_control_skip_previous) {
+            return getContext().getString(R.string.controls_previous);
+        }
+        if (id == R.id.lb_control_skip_next) {
+            boolean isBehindLive = LiveTime.isLive(getContext()) && LiveTime.isBehind(getDuration() - getCurrentPosition());
+            return getContext().getString(isBehindLive ? R.string.controls_live : R.string.controls_next);
+        }
+        if (id == R.id.lb_control_high_quality) {
+            return getContext().getString(R.string.controls_quality);
+        }
+        if (id == R.id.lb_control_closed_captioning) {
+            return getContext().getString(R.string.action_subtitles);
+        }
+        if (id == R.id.action_subscribe) {
+            return getContext().getString(isOn(id) ? R.string.subscribed_to_channel : R.string.action_subscribe);
+        }
+        Action action = mActions.get(id);
+        return action != null ? action.getLabel1() : "";
+    }
+
+    @Override
+    public String getValue(int id) {
+        if (id == R.id.action_video_speed) {
+            return Helpers.formatFloat(PlayerData.instance(getContext()).getSpeed()) + "\u00D7";
+        }
+        if (id == R.id.lb_control_high_quality && getQualityInfo() != null && !getQualityInfo().isEmpty()) {
+            return getQualityInfo().split("/")[0];
+        }
+        return null;
+    }
+
+    @Override
+    public void click(int id) {
+        if (id == R.id.lb_control_play_pause) {
+            togglePlayback();
+        } else if (id == R.id.lb_control_skip_previous) {
+            previous();
+        } else if (id == R.id.lb_control_skip_next) {
+            next();
+        } else {
+            onActionClicked(mActions.get(id));
+        }
+        onControlsChanged();
+    }
+
+    @Override
+    public boolean longClick(int id) {
+        return onActionLongClicked(mActions.get(id));
+    }
+
+    @Override
+    public void openAllControls() {
+        mActionListener.onAllControls();
+    }
+
     /** Listens for when skip to next and previous actions have been dispatched. */
     public interface OnActionClickedListener {
         /** Skip to the previous item in the queue. */
@@ -596,5 +774,7 @@ public class VideoPlayerGlue extends MaxControlsVideoPlayerGlue<PlayerAdapter> i
         void onTopEdgeFocused();
 
         boolean onKeyDown(int keyCode);
+
+        void onAllControls();
     }
 }

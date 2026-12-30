@@ -8,14 +8,17 @@ import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.ImageView.ScaleType;
+import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.RelativeLayout;
 import android.widget.TextView;
 
 import com.bumptech.glide.Glide;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
+import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.tv.R;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.ModernUi;
 import com.liskovsoft.smartyoutubetv2.tv.ui.widgets.embedplayer.EmbedPlayerView;
 import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
 
@@ -36,6 +39,7 @@ public class ComplexImageView extends RelativeLayout {
     private WeakReference<Video> mVideo;
     private boolean mIsPreviewUrlEnabled;
     private boolean mMute;
+    private boolean mIsModernLook;
 
     public ComplexImageView(Context context) {
         super(context);
@@ -59,6 +63,21 @@ public class ComplexImageView extends RelativeLayout {
         mProgressBar = findViewById(R.id.clip_progress);
         mProgressContainer = findViewById(R.id.clip_info);
         mPreviewContainer = findViewById(R.id.preview_container);
+
+        if (MainUIData.instance(getContext()).isModernLook()) {
+            mIsModernLook = true;
+            setBackgroundColor(0x1FFFFFFF); // while the picture is being loaded
+            ModernUi.clip(this, 10);
+            ModernUi.setFont(mBadgeText, R.font.archivo_badge);
+            mBadgeText.setTextSize(14);
+            mBadgeText.setTextColor(Color.WHITE);
+            int padding = ModernUi.dp(getContext(), 5);
+            mBadgeText.setPadding(padding, padding / 2, padding, padding / 2);
+            LinearLayout.LayoutParams badgeParams = (LinearLayout.LayoutParams) mBadgeText.getLayoutParams();
+            badgeParams.setMargins(padding, 0, padding, padding);
+            mProgressBar.setProgressDrawable(ModernUi.createProgress(getContext(), Color.WHITE, 0xCC000000, 0));
+            mProgressBar.getLayoutParams().height = ModernUi.dp(getContext(), 6);
+        }
     }
 
     /**
@@ -109,6 +128,11 @@ public class ComplexImageView extends RelativeLayout {
             return;
         }
 
+        if (mIsModernLook) {
+            mBadgeText.setBackground(ModernUi.createShape(getContext(), color == Color.BLACK ? 0xDB000000 : color, 4.5f));
+            return;
+        }
+
         mBadgeText.setBackgroundColor(color);
     }
 
@@ -117,6 +141,11 @@ public class ComplexImageView extends RelativeLayout {
      */
     public void setProgress(int percent) {
         if (mProgressBar == null) {
+            return;
+        }
+        if (mIsModernLook) { // no empty space below the badge
+            mProgressBar.setProgress(percent);
+            mProgressBar.setVisibility(percent > 0 ? View.VISIBLE : View.GONE);
             return;
         }
         if (percent > 0) {

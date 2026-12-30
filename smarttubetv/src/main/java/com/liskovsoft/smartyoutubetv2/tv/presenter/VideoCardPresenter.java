@@ -1,5 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.tv.presenter;
 
+import com.liskovsoft.smartyoutubetv2.tv.ui.channel.ChannelActivity;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.ModernUi;
 import android.app.Activity;
 import android.content.Context;
 import android.graphics.Bitmap;
@@ -25,6 +27,7 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.common.utils.ClickbaitRemover;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.base.LongClickPresenter;
+import com.liskovsoft.smartyoutubetv2.tv.ui.browse.BrowseActivity;
 import com.liskovsoft.smartyoutubetv2.tv.ui.browse.video.GridFragmentHelper;
 import com.liskovsoft.smartyoutubetv2.tv.ui.widgets.complexcardview.ComplexImageCardView;
 import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
@@ -39,6 +42,7 @@ public class VideoCardPresenter extends LongClickPresenter {
     private int mDefaultTextColor = -1;
     private int mSelectedBackgroundColor = -1;
     private int mSelectedTextColor = -1;
+    private boolean mIsModernLook;
     private int mCardPreviewType;
     private int mThumbQuality;
     private int mWidth;
@@ -48,6 +52,7 @@ public class VideoCardPresenter extends LongClickPresenter {
     public ViewHolder onCreateViewHolder(ViewGroup parent) {
         Context context = parent.getContext();
 
+        mIsModernLook = MainUIData.instance(context).isModernLook();
         mDefaultBackgroundColor =
             ContextCompat.getColor(context, Helpers.getThemeAttr(context, R.attr.cardDefaultBackground));
         mDefaultTextColor =
@@ -76,14 +81,20 @@ public class VideoCardPresenter extends LongClickPresenter {
         };
 
         cardView.setTitleLinesNum(isCardMultilineTitleEnabled ? 2 : 1);
-        cardView.setContentLinesNum(isCardMultilineSubtitleEnabled ? 2 : 1);
-        cardView.enableTextAutoScroll(isCardTextAutoScrollEnabled);
+        cardView.setContentLinesNum(isCardMultilineSubtitleEnabled && !(mIsModernLook && context instanceof ChannelActivity) ? 2 : 1);
+        // The New look's home shows the full title and the details of the selected video above the cards
+        boolean hasDetails = mIsModernLook && context instanceof BrowseActivity;
+        cardView.enableTextAutoScroll(isCardTextAutoScrollEnabled && !hasDetails);
         cardView.setTextScrollSpeed(cardTextScrollSpeed);
         cardView.setFocusable(true);
         cardView.setFocusableInTouchMode(true);
         cardView.enableBadge(isBadgeEnabled());
         cardView.enableTitle(isTitleEnabled());
-        cardView.enableContent(isContentEnabled());
+        cardView.enableContent(isContentEnabled() && !hasDetails);
+        if (mIsModernLook) {
+            cardView.applyModernLook();
+            return new ViewHolder(cardView);
+        }
         cardView.setBackgroundColor(mDefaultBackgroundColor); // background is temporarily visible during animations
         //if (VERSION.SDK_INT >= 23 && MainUIData.instance(context).isUiTweakEnabled(MainUIData.UI_TWEAK_ROUNDED_CORNERS)) {
         //    cardView.setForeground(ContextCompat.getDrawable(context, R.drawable.lb_card_outline));
@@ -93,6 +104,10 @@ public class VideoCardPresenter extends LongClickPresenter {
     }
 
     private void updateCardBackgroundColor(ComplexImageCardView view, boolean selected) {
+        if (mIsModernLook) {
+            return;
+        }
+
         int backgroundColor = selected ? mSelectedBackgroundColor : mDefaultBackgroundColor;
         int textColor = selected ? mSelectedTextColor : mDefaultTextColor;
 
@@ -126,7 +141,8 @@ public class VideoCardPresenter extends LongClickPresenter {
         Context context = cardView.getContext();
 
         cardView.setTitleText(video.getTitle());
-        cardView.setContentText(video.getSecondTitle());
+        cardView.setContentText(MainUIData.instance(context).isModernLook() ?
+                ModernUi.join(context instanceof ChannelActivity ? "" : ModernUi.getChannel(video), ModernUi.getDetails(video)) : video.getSecondTitle());
         // Count progress that very close to zero. E.g. when user closed video immediately.
         cardView.setProgress(video.percentWatched > 0 && video.percentWatched < 1 ? 1 : Math.round(video.percentWatched));
         cardView.setBadgeText(

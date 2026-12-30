@@ -10,6 +10,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
 import com.liskovsoft.smartyoutubetv2.common.utils.AppDialogUtil;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -39,7 +40,47 @@ public class HQDialogController extends BasePlayerController {
     @Override
     public void onButtonClicked(int buttonId, int buttonState) {
         if (buttonId == R.id.lb_control_high_quality) {
+            onQualityClicked();
+        }
+    }
+
+    /**
+     * Resolutions first. The rest is under the last option.
+     */
+    private void onQualityClicked() {
+        Map<String, FormatItem> formats = getPlayer() != null ?
+                QualityOptions.create(getPlayer().getVideoFormats(), getPlayer().getVideoFormat()) : new LinkedHashMap<>();
+
+        if (formats.isEmpty()) {
             onHighQualityClicked();
+            return;
+        }
+
+        fitVideoIntoDialog();
+
+        FormatItem best = getPlayerData().getDefaultVideoFormat();
+        boolean isBest = best.equals(getPlayerData().getFormat(FormatItem.TYPE_VIDEO));
+        List<OptionItem> options = new ArrayList<>();
+        options.add(UiOptionItem.from(getContext().getString(R.string.quality_best), option -> setQuality(best), isBest));
+        for (Map.Entry<String, FormatItem> format : formats.entrySet()) {
+            options.add(UiOptionItem.from(format.getKey(), option -> setQuality(format.getValue()), !isBest && format.getValue().isSelected()));
+        }
+        options.add(UiOptionItem.from(getContext().getString(R.string.quality_more), option -> onHighQualityClicked(), false, QualityOptions.MORE));
+
+        mAppDialogPresenter.appendRadioCategory(getContext().getString(R.string.controls_quality), options);
+        mAppDialogPresenter.showDialog(getContext().getString(R.string.controls_quality));
+    }
+
+    private void setQuality(FormatItem format) {
+        if (getPlayer() == null) {
+            return;
+        }
+
+        getPlayerData().setFormat(format); // also for the next videos
+        getPlayer().setFormat(format);
+
+        if (!getPlayer().containsMedia()) {
+            getPlayer().reloadPlayback();
         }
     }
 

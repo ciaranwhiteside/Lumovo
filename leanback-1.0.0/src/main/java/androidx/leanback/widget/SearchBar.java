@@ -130,10 +130,11 @@ public class SearchBar extends RelativeLayout {
     boolean mAutoStartRecognition = false;
     private Drawable mBarBackground;
 
-    private final int mTextColor;
-    private final int mTextColorSpeechMode;
-    private final int mTextHintColor;
-    private final int mTextHintColorSpeechMode;
+    // MOD: not final, see setTextColors
+    private int mTextColor;
+    private int mTextColorSpeechMode;
+    private int mTextHintColor;
+    private int mTextHintColorSpeechMode;
     private int mBackgroundAlpha;
     private int mBackgroundSpeechAlpha;
     private int mBarHeight;
@@ -760,6 +761,17 @@ public class SearchBar extends RelativeLayout {
             // Not allowed to bind to service Intent { act=android.speech.RecognitionService cmp=com.touchtype.swiftkey/com.swiftkey.microsoftspeechservice.MicrosoftSpeechRecognitionService }
             e.printStackTrace();
         }
+    }
+
+    /**
+     * MOD: the same colors in all states
+     */
+    public void setTextColors(int color, int hintColor) {
+        mTextColor = color;
+        mTextColorSpeechMode = color;
+        mTextHintColor = hintColor;
+        mTextHintColorSpeechMode = hintColor;
+        updateUi(hasFocus());
     }
 
     void updateUi(boolean hasFocus) {

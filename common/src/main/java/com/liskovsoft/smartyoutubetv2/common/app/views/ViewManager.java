@@ -139,7 +139,10 @@ public class ViewManager {
                 parentActivity = getDefaultParent(activity);
             }
 
-            if (parentActivity == null || isPlayerOnlyModeEnabled()) {
+            // Opened by another app: go back to it, unless the video is still below (e.g. from its channel)
+            boolean isExit = isPlayerOnlyModeEnabled() && (parentActivity == null || parentActivity != getActivity(PlaybackView.class));
+
+            if (parentActivity == null || isExit) {
                 Log.d(TAG, "Parent activity name doesn't stored in registry. Exiting to Home...");
 
                 mIsMoveToBackEnabled = true;

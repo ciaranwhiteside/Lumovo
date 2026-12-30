@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="modern_side">48dp</dimen>
+    <!-- modern_side minus modern_card_margin -->
+    <dimen name="modern_grid_side">42dp</dimen>
+    <!-- Space for the focus ring. Twice this is the gap between cards. -->
+    <dimen name="modern_card_margin">6dp</dimen>
+    <dimen name="modern_stage_top">64dp</dimen>
+    <!-- Top of the rows while they use the whole screen -->
+    <dimen name="modern_header_height">92dp</dimen>
+    <dimen name="modern_corner_radius">12dp</dimen>
+    <dimen name="modern_focus_width">3dp</dimen>
+</resources>

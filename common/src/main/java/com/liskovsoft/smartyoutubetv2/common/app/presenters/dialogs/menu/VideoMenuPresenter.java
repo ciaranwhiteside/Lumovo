@@ -802,7 +802,7 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
 
                             closeDialog();
                             MessageHelpers.showMessage(getContext(), String.format("%s: %s",
-                                    mVideo.getAuthor(),
+                                    mVideo.getTitle(),
                                     getContext().getString(R.string.added_to_playback_queue))
                             );
                         }));
@@ -835,7 +835,7 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
 
                             closeDialog();
                             MessageHelpers.showMessage(getContext(), String.format("%s: %s",
-                                    mVideo.getAuthor(),
+                                    mVideo.getTitle(),
                                     getContext().getString(R.string.removed_from_playback_queue))
                             );
                         }));
@@ -868,7 +868,7 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
 
                             closeDialog();
                             MessageHelpers.showMessage(getContext(), String.format("%s: %s",
-                                    mVideo.getAuthor(),
+                                    mVideo.getTitle(),
                                     getContext().getString(R.string.play_next))
                             );
                         }));

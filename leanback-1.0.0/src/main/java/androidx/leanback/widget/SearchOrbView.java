@@ -314,7 +314,12 @@ public class SearchOrbView extends FrameLayout implements View.OnClickListener {
      */
     public void setOrbColors(Colors colors) {
         mColors = colors;
-        mIcon.setColorFilter(mColors.iconColor);
+        // MOD: a transparent filter changes nothing, but it would hide the icon's own tint
+        if (mColors.iconColor == Color.TRANSPARENT) {
+            mIcon.clearColorFilter();
+        } else {
+            mIcon.setColorFilter(mColors.iconColor);
+        }
 
         if (mColorAnimator == null) {
             setOrbViewColor(mColors.color);

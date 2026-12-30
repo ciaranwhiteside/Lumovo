@@ -4,6 +4,7 @@ import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.res.TypedArray;
 import android.graphics.Canvas;
+import android.graphics.Typeface;
 import android.os.Build;
 import android.text.Layout;
 import android.text.TextUtils.TruncateAt;
@@ -286,6 +287,14 @@ public class MarqueeTextViewCompat extends TextView {
         super.setTextColor(color);
         if (mTextView != null) {
             mTextView.setTextColor(color);
+        }
+    }
+
+    @Override
+    public void setTypeface(Typeface tf) {
+        super.setTypeface(tf);
+        if (mTextView != null) {
+            mTextView.setTypeface(tf);
         }
     }
 

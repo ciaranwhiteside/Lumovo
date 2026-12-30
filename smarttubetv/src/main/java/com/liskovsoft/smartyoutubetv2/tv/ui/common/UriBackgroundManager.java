@@ -18,11 +18,15 @@ import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.tv.R;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.ModernUi;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.ToneBackground;
+import com.liskovsoft.smartyoutubetv2.tv.ui.playback.PlaybackActivity;
 import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
 
 public class UriBackgroundManager {
     private static final String TAG = UriBackgroundManager.class.getSimpleName();
     private static final int BACKGROUND_UPDATE_DELAY_MS = 300;
+    private static final int TONE_UPDATE_DELAY_MS = 500;
     private Uri mBackgroundURI;
     private Drawable mDefaultBackground;
     private DisplayMetrics mMetrics;
@@ -31,6 +35,15 @@ public class UriBackgroundManager {
     private final Activity mActivity;
     private final Handler mHandler;
     private int mBackgroundColor = -1;
+    private ToneBackground mToneBackground; // the New look only
+    private OnVideoSelected mOnVideoSelected;
+    private ModernUi.OnTone mOnTone;
+    private Video mSelectedVideo;
+    private final Runnable mUpdateTone = this::updateTone;
+
+    public interface OnVideoSelected {
+        void onVideoSelected(Video video);
+    }
 
     public UriBackgroundManager(Activity activity) {
         mActivity = activity;
@@ -41,7 +54,12 @@ public class UriBackgroundManager {
 
     private void prepareBackgroundManager() {
         mBackgroundManager = BackgroundManager.getInstance(mActivity);
-        mBackgroundManager.attach(mActivity.getWindow());
+        if (ModernUi.isEnabled(mActivity) && !(mActivity instanceof PlaybackActivity)) {
+            mToneBackground = new ToneBackground();
+            mActivity.getWindow().setBackgroundDrawable(mToneBackground);
+        } else {
+            mBackgroundManager.attach(mActivity.getWindow());
+        }
         mDefaultBackground = ContextCompat.getDrawable(mActivity, Helpers.getThemeAttr(mActivity, R.attr.shelfBackground));
         mBackgroundTask = new UpdateBackgroundTask();
         mMetrics = new DisplayMetrics();
@@ -62,6 +80,38 @@ public class UriBackgroundManager {
 
     public void setBackgroundFrom(Video item) {
         // Selectively change background picture
+        if (mToneBackground == null || item == null) {
+            return;
+        }
+
+        if (mOnVideoSelected != null) {
+            mOnVideoSelected.onVideoSelected(item);
+        }
+
+        // Don't flash through the colours of every video while scrolling
+        mSelectedVideo = item;
+        mHandler.removeCallbacks(mUpdateTone);
+        mHandler.postDelayed(mUpdateTone, TONE_UPDATE_DELAY_MS);
+    }
+
+    public void setOnVideoSelected(OnVideoSelected listener) {
+        mOnVideoSelected = listener;
+    }
+
+    public void setOnTone(ModernUi.OnTone listener) {
+        mOnTone = listener;
+    }
+
+    private void updateTone() {
+        Video video = mSelectedVideo;
+        ModernUi.loadTone(mActivity, video, tone -> {
+            if (video == mSelectedVideo) {
+                mToneBackground.setTone(tone);
+                if (mOnTone != null) {
+                    mOnTone.onTone(tone);
+                }
+            }
+        });
     }
 
     public void onStart() {
@@ -80,6 +130,7 @@ public class UriBackgroundManager {
 
     public void onDestroy() {
         mHandler.removeCallbacks(mBackgroundTask);
+        mHandler.removeCallbacks(mUpdateTone);
         mBackgroundManager = null;
     }
 

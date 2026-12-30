@@ -1,16 +1,21 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.channel;
 
+import android.view.View;
+import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.ChannelSubscription;
 import android.os.Bundle;
 import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import androidx.leanback.widget.VerticalGridView;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.ChannelPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.interfaces.VideoGroupPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.ChannelView;
 import com.liskovsoft.smartyoutubetv2.common.misc.CrashRestorer;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.ModernUi;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.ChannelHeaderPresenter.ChannelHeaderCallback;
 import com.liskovsoft.smartyoutubetv2.tv.ui.browse.video.MultipleRowsFragment;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.misc.ProgressBarManager;
@@ -22,6 +27,7 @@ public class ChannelFragment extends MultipleRowsFragment implements ChannelView
     private ProgressBarManager mProgressBarManager;
     private boolean mIsFragmentCreated;
     private CrashRestorer mCrashRestorer;
+    private final ChannelSubscription mSubscription = new ChannelSubscription();
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -61,6 +67,11 @@ public class ChannelFragment extends MultipleRowsFragment implements ChannelView
 
                     return Helpers.toString(YouTubeHelper.createInfo(Helpers.firstNonNull(author, title), subs));
                 }
+
+                @Override
+                public void onBind(View header) {
+                    mSubscription.bind(header);
+                }
             });
         }
     }
@@ -79,6 +90,11 @@ public class ChannelFragment extends MultipleRowsFragment implements ChannelView
 
         if (getActivity() == null) {
             return;
+        }
+
+        if (ModernUi.isEnabled(getActivity()) && MainUIData.instance(getActivity()).isChannelSearchBarEnabled()) {
+            setAlignment(ModernUi.dp(getActivity(), 186)); // keeps the name of the channel on the screen, also when the UI is scaled
+            getVerticalGridView().setWindowAlignment(VerticalGridView.WINDOW_ALIGN_LOW_EDGE);
         }
 
         // Don't move to onCreateView
@@ -101,7 +117,20 @@ public class ChannelFragment extends MultipleRowsFragment implements ChannelView
     @Override
     public void onDestroy() {
         super.onDestroy();
+        mSubscription.reset();
         mChannelPresenter.onViewDestroyed();
+    }
+
+    @Override
+    public void update(VideoGroup group) {
+        super.update(group);
+        mSubscription.load(group, mChannelPresenter.getChannelId());
+    }
+
+    @Override
+    public void clear() {
+        super.clear();
+        mSubscription.reset();
     }
 
     public void onFinish() {

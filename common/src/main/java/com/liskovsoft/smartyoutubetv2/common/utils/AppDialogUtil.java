@@ -1,5 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.common.utils;
 
+import com.liskovsoft.youtubeapi.service.YouTubeSignInService;
 import android.annotation.SuppressLint;
 import android.annotation.TargetApi;
 import android.app.Activity;
@@ -1076,7 +1077,11 @@ public class AppDialogUtil {
                         error -> {
                             // Fallback to something on error
                             Log.e(TAG, "Get playlists error: %s", error.getMessage());
-                            MessageHelpers.showMessage(context, R.string.section_is_empty);
+                            if (YouTubeSignInService.instance().isSigned()) {
+                                MessageHelpers.showMessage(context, R.string.section_is_empty);
+                            } else {
+                                SignInPrompt.show(context);
+                            }
                         }
                 );
     }

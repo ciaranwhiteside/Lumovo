@@ -34,6 +34,7 @@ import androidx.leanback.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.SeekBarSegment;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 import static androidx.annotation.RestrictTo.Scope.LIBRARY_GROUP;
@@ -85,6 +86,13 @@ public final class SeekBar extends View {
     private int mActiveRadius;
     private int mBarHeight;
     private int mActiveBarHeight;
+    // New look: chapters are gaps, other segments are drawn above the progress
+    private boolean mIsModernLook;
+    private int mGap;
+    private int mRing;
+    private final Paint mRingPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final List<SeekBarSegment> mChapters = new ArrayList<>();
+    private final List<SeekBarSegment> mSegments = new ArrayList<>();
     private final List<SeekBarRectangle> mSeekBarRectangles = new ArrayList<>();
 
     private AccessibilitySeekListener mAccessibilitySeekListener;
@@ -145,6 +153,10 @@ public final class SeekBar extends View {
     @Override
     protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
+        if (mIsModernLook) {
+            drawModernLook(canvas);
+            return;
+        }
         final int radius = isFocused() ? mActiveRadius : mBarHeight / 2;
         canvas.drawRoundRect(mBackgroundRect, radius, radius, mBackgroundPaint);
         if (mSecondProgressRect.right > mSecondProgressRect.left) {
@@ -157,6 +169,87 @@ public final class SeekBar extends View {
         }
 
         canvas.drawCircle(mKnobx, getHeight() / 2, radius, mKnobPaint);
+    }
+
+    public void setModernLook(int barHeight, int activeBarHeight, int activeRadius, int gap, int ring) {
+        mIsModernLook = true;
+        mBarHeight = barHeight;
+        mActiveBarHeight = activeBarHeight;
+        mActiveRadius = activeRadius;
+        mGap = gap;
+        mRing = ring;
+        mBackgroundPaint.setColor(0x5CFFFFFF);
+        mSecondProgressPaint.setColor(0x47FFFFFF);
+        mProgressPaint.setColor(Color.WHITE);
+        calculate();
+    }
+
+    public void setRingColor(int color) {
+        mRingPaint.setColor(color);
+        invalidate();
+    }
+
+    public int getKnobX() {
+        return mKnobx;
+    }
+
+    private void drawModernLook(Canvas canvas) {
+        int height = isFocused() ? mActiveBarHeight : mBarHeight;
+        int top = (getHeight() - height) / 2;
+        float played = mMax > 0 ? mProgress / (float) mMax * getWidth() : 0;
+        float loaded = mMax > 0 ? mSecondProgress / (float) mMax * getWidth() : 0;
+        float start = 0;
+
+        for (int i = 0; i <= mChapters.size(); i++) {
+            float end = i < mChapters.size() ? mChapters.get(i).startProgress * getWidth() : getWidth();
+            if (i < mChapters.size() && end - start < mGap * 3) { // too short to be seen
+                continue;
+            }
+            mBackgroundRect.set(start, top, i < mChapters.size() ? end - mGap : end, top + height);
+            drawPart(canvas, 0, getWidth(), mBackgroundPaint);
+            drawPart(canvas, played, loaded, mSecondProgressPaint);
+            drawPart(canvas, 0, played, mProgressPaint);
+            start = end;
+        }
+
+        for (SeekBarSegment segment : mSegments) {
+            mBackgroundPaint.setColor(segment.color);
+            canvas.drawRect(segment.startProgress * getWidth(), top,
+                    Math.max(segment.endProgress * getWidth(), segment.startProgress * getWidth() + mBarHeight / 2f), top + height, mBackgroundPaint);
+        }
+        mBackgroundPaint.setColor(0x5CFFFFFF);
+
+        if (isFocused()) {
+            canvas.drawCircle(played, getHeight() / 2f, mActiveRadius + mRing, mRingPaint);
+        }
+        canvas.drawCircle(played, getHeight() / 2f, isFocused() ? mActiveRadius : mBarHeight, mKnobPaint);
+    }
+
+    private void drawPart(Canvas canvas, float from, float to, Paint paint) {
+        if (to <= from || to <= mBackgroundRect.left || from >= mBackgroundRect.right) {
+            return;
+        }
+
+        canvas.save();
+        canvas.clipRect(from, 0, to, getHeight());
+        canvas.drawRoundRect(mBackgroundRect, mBarHeight / 4f, mBarHeight / 4f, paint);
+        canvas.restore();
+    }
+
+    private void setModernSegments(List<SeekBarSegment> segments) {
+        if (segments == null) {
+            mChapters.clear();
+            mSegments.clear();
+        } else {
+            for (SeekBarSegment segment : segments) {
+                if (segment.startProgress >= 0 && segment.endProgress >= 0 && segment.startProgress < 1) {
+                    segment.endProgress = Math.min(segment.endProgress, 1);
+                    (segment.color == Color.BLACK ? mChapters : mSegments).add(segment);
+                }
+            }
+            Collections.sort(mChapters, (left, right) -> Float.compare(left.startProgress, right.startProgress));
+        }
+        invalidate();
     }
 
     /**
@@ -218,6 +311,9 @@ public final class SeekBar extends View {
      * Set color for progress.
      */
     public void setProgressColor(int color) {
+        if (mIsModernLook) {
+            return;
+        }
         mProgressPaint.setColor(color);
     }
 
@@ -225,6 +321,9 @@ public final class SeekBar extends View {
      * Set color for second progress which is usually for buffering indication.
      */
     public void setSecondaryProgressColor(int color) {
+        if (mIsModernLook) {
+            return;
+        }
         mSecondProgressPaint.setColor(color);
     }
 
@@ -255,7 +354,7 @@ public final class SeekBar extends View {
         mSecondProgressRect.set(mProgressRect.right, verticalPadding,
                 mBarHeight / 2 + secondProgressPixels, height - verticalPadding);
 
-        mKnobx = radius + (int) progressPixels;
+        mKnobx = mIsModernLook ? (int) (mProgress / (float) mMax * width) : radius + (int) progressPixels;
 
         for (SeekBarRectangle seekBarRectangle : mSeekBarRectangles) {
             seekBarRectangle.rect.set(seekBarRectangle.rect.left, verticalPadding, seekBarRectangle.rect.right, height - verticalPadding);
@@ -287,6 +386,10 @@ public final class SeekBar extends View {
     }
 
     public void setSegments(List<SeekBarSegment> segments) {
+        if (mIsModernLook) {
+            setModernSegments(segments);
+            return;
+        }
         calculateSegments(segments);
     }
 

@@ -37,6 +37,8 @@ import androidx.leanback.widget.SearchOrbView;
 import androidx.leanback.widget.SpeechOrbView;
 import androidx.leanback.widget.SpeechRecognitionCallback;
 import androidx.leanback.widget.VerticalGridView;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.ModernUi;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.SearchStyle;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.helpers.KeyHelpers;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
@@ -415,6 +417,10 @@ public class SearchSupportFragment extends Fragment {
             }
         });
 
+        if (ModernUi.isEnabled(getContext())) {
+            SearchStyle.apply(mSearchBar);
+        }
+
         // End MOD
 
         readArguments(getArguments());
@@ -473,7 +479,7 @@ public class SearchSupportFragment extends Fragment {
                 getResources().getDimensionPixelSize(R.dimen.lb_search_browse_rows_align_top);
         list.setItemAlignmentOffset(0);
         list.setItemAlignmentOffsetPercent(VerticalGridView.ITEM_ALIGN_OFFSET_PERCENT_DISABLED);
-        list.setWindowAlignmentOffset(mContainerListAlignTop);
+        list.setWindowAlignmentOffset(mContainerListAlignTop + (ModernUi.isEnabled(getContext()) ? ModernUi.dp(getContext(), 10) : 0));
         list.setWindowAlignmentOffsetPercent(VerticalGridView.WINDOW_ALIGN_OFFSET_PERCENT_DISABLED);
         list.setWindowAlignment(VerticalGridView.WINDOW_ALIGN_NO_EDGE);
         // VerticalGridView should not be focusable (see b/26894680 for details).
@@ -871,7 +877,9 @@ public class SearchSupportFragment extends Fragment {
     void updateSearchBarVisibility() {
         int position = mRowsSupportFragment != null ? mRowsSupportFragment.getSelectedPosition() : -1;
         try {
-            mSearchBar.setVisibility(position <=0 || mResultAdapter == null
+            // MOD: the suggestions have no title. There's a space for the bar above them.
+            boolean isBelowTags = position == 1 && ModernUi.isEnabled(getContext()) && ((Row) mResultAdapter.get(0)).getHeaderItem() == null;
+            mSearchBar.setVisibility(position <=0 || isBelowTags || mResultAdapter == null
                     || mResultAdapter.size() == 0 ? View.VISIBLE : View.GONE);
         } catch (NullPointerException e) {
             // Fatal Exception: java.lang.NullPointerException
@@ -890,6 +898,9 @@ public class SearchSupportFragment extends Fragment {
                         ? 0 : mRowsSupportFragment.getVerticalGridView().getId();
         
         mSearchBar.setNextFocusDownId(viewId);
+        if (mRowsSupportFragment != null && mRowsSupportFragment.getVerticalGridView() != null) { // MOD: don't lose the focus in an empty list
+            mRowsSupportFragment.getVerticalGridView().setFocusable(viewId != 0);
+        }
     }
 
     void updateFocus() {

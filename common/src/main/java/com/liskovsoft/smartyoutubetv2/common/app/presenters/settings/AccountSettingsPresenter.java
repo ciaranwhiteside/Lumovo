@@ -19,6 +19,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.AccountSelec
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AccountsData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs;
+import com.liskovsoft.smartyoutubetv2.common.prefs.HiddenAccounts;
 import com.liskovsoft.smartyoutubetv2.common.utils.AppDialogUtil;
 import com.liskovsoft.smartyoutubetv2.common.utils.GlideIconFetcher;
 import com.liskovsoft.smartyoutubetv2.common.utils.SimpleEditDialog;
@@ -99,6 +100,9 @@ public class AccountSettingsPresenter extends BasePresenter<Void> {
 
         for (Account account : accounts) {
             index++;
+            if (HiddenAccounts.isHidden(getContext(), account)) {
+                continue;
+            }
             CharSequence icon = Utils.icon(icons.get(index));
             optionItems.add(UiOptionItem.from(
                     TextUtils.concat(icon, " ", getFullName(account)), option -> {
@@ -114,6 +118,8 @@ public class AccountSettingsPresenter extends BasePresenter<Void> {
 
         String categoryTitle = getContext().getString(R.string.dialog_account_list);
         settingsPresenter.appendRadioCategory(categoryTitle, optionItems);
+        settingsPresenter.appendSingleButton(UiOptionItem.from(
+                getContext().getString(R.string.accounts_choose), option -> AccountSelectionPresenter.instance(getContext()).show(true)));
     }
 
     private void appendSignOutSection(List<Account> accounts, List<Drawable> icons, AppDialogPresenter settingsPresenter) {

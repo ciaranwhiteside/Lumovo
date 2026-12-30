@@ -25,6 +25,7 @@ public class AppPrefs extends SharedPreferencesBase implements AccountChangeList
     private static final String WEB_PROXY_URI = "web_proxy_uri";
     private static final String WEB_PROXY_ENABLED = "web_proxy_enabled";
     private static final String LAST_PROFILE_NAME = "last_profile_name";
+    private static final String SETUP_PENDING = "setup_pending";
     private String mBootResolution;
     private final WeakHashSet<ProfileChangeListener> mListeners = new WeakHashSet<>();
 
@@ -69,6 +70,14 @@ public class AppPrefs extends SharedPreferencesBase implements AccountChangeList
         putBoolean(MULTI_PROFILES, enabled);
         onProfileChanged();
         //selectAccount(enabled ? MediaServiceManager.instance().getSelectedAccount() : null);
+    }
+
+    public boolean isSetupPending() {
+        return getBoolean(SETUP_PENDING, true);
+    }
+
+    public void finishSetup() {
+        putBoolean(SETUP_PENDING, false);
     }
 
     public String getBootResolution() {

@@ -42,6 +42,10 @@ public abstract class BasePlayerController implements PlayerEventListener {
     private Context mContext;
     private final Runnable mFitVideoStart = () -> {
         AppDialogPresenter settingsPresenter = getAppDialogPresenter();
+        if (getPlayer() != null && getMainUIData().isModernLook() && !settingsPresenter.isMessages()) {
+            getPlayer().showControls(false);
+            return; // the options float over the video
+        }
         if (getPlayer() == null || settingsPresenter.isOverlay() || getPlayerTweaksData().isDontResizeVideoToFitDialogEnabled()) {
             return;
         }

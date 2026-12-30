@@ -7,7 +7,7 @@ import android.util.Pair;
 
 import com.liskovsoft.leanbackassistant.channels.UpdateChannelsWorker;
 import com.liskovsoft.sharedutils.helpers.Helpers;
-import com.liskovsoft.sharedutils.helpers.MessageHelpers;
+import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.sharedutils.prefs.GlobalPreferences;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionCategory;
@@ -18,6 +18,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.base.BasePresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.service.SidebarService;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.TrackSelectorUtil;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.SearchData;
@@ -38,7 +39,7 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
     private final Runnable mOnFinish = () -> {
         if (mRestartApp) {
             mRestartApp = false;
-            MessageHelpers.showLongMessage(getContext(), R.string.msg_restart_app);
+            Utils.restartForSettings(getContext());
         }
     };
 
@@ -232,6 +233,10 @@ public class PlayerSettingsPresenter extends BasePresenter<Void> {
                 {R.string.action_previous, PlayerTweaksData.PLAYER_BUTTON_PREVIOUS},
                 {R.string.playback_settings, PlayerTweaksData.PLAYER_BUTTON_HIGH_QUALITY}
         }) {
+            if (MainUIData.instance(getContext()).isModernLook() && (pair[1] & PlayerTweaksData.PLAYER_BUTTON_MODERN_ROW) == 0) {
+                continue; // always in All controls
+            }
+
             options.add(UiOptionItem.from(getContext().getString(pair[0]), optionItem -> {
                 if (optionItem.isSelected()) {
                     mPlayerTweaksData.setPlayerButtonEnabled(pair[1]);

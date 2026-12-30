@@ -5,6 +5,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ActivityInfo;
 import android.content.res.Configuration;
+import android.content.res.Resources;
 import android.os.Build.VERSION;
 import android.os.Bundle;
 import android.util.DisplayMetrics;
@@ -255,6 +256,19 @@ public class MotherActivity extends FragmentActivity {
         if (rootThemeResId > 0) {
             setTheme(rootThemeResId);
         }
+    }
+
+    /**
+     * Android resets the UI scale at any moment, and the rest of the screen would have another size
+     */
+    @Override
+    public Resources getResources() {
+        Resources resources = super.getResources();
+        DisplayMetrics metrics = sCachedDisplayMetrics;
+        if (metrics != null && resources.getDisplayMetrics().density != metrics.density) {
+            resources.getDisplayMetrics().setTo(metrics);
+        }
+        return resources;
     }
 
     private void initDpi() {

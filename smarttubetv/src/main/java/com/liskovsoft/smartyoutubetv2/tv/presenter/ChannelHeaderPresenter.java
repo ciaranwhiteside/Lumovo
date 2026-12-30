@@ -1,5 +1,9 @@
 package com.liskovsoft.smartyoutubetv2.tv.presenter;
 
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.ChannelSubscription;
+import android.view.ViewGroup.MarginLayoutParams;
+import android.widget.FrameLayout;
+import android.widget.TextView;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Context;
@@ -23,6 +27,8 @@ import androidx.leanback.widget.SearchOrbView;
 import androidx.leanback.widget.SpeechOrbView;
 import androidx.leanback.widget.SpeechRecognitionCallback;
 
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.ModernUi;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.SearchStyle;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.helpers.KeyHelpers;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
@@ -59,6 +65,7 @@ public class ChannelHeaderPresenter extends RowPresenter {
         boolean onSearchSubmit(String query);
         void onSearchSettingsClicked();
         String getChannelTitle();
+        void onBind(View header);
     }
 
     public static class ChannelHeaderCallback extends Row implements ChannelHeaderProvider {
@@ -81,6 +88,11 @@ public class ChannelHeaderPresenter extends RowPresenter {
         public String getChannelTitle() {
             return null;
         }
+
+        @Override
+        public void onBind(View header) {
+
+        }
     }
 
     @Override
@@ -89,9 +101,34 @@ public class ChannelHeaderPresenter extends RowPresenter {
         View channelHeader = inflater.inflate(R.layout.channel_header, parent, false);
         init(channelHeader);
 
+        if (ModernUi.isEnabled(parent.getContext())) {
+            setModernLook((ViewGroup) channelHeader);
+        }
+
         setSelectEffectEnabled(ViewUtil.ROW_SELECT_EFFECT_ENABLED);
 
         return new ViewHolder(channelHeader);
+    }
+
+    /**
+     * The name of the channel above the search bar
+     */
+    private void setModernLook(ViewGroup header) {
+        Context context = header.getContext();
+        SearchBar searchBar = header.findViewById(R.id.lb_search_bar);
+        SearchStyle.apply(searchBar);
+        MarginLayoutParams barParams = (MarginLayoutParams) searchBar.getLayoutParams();
+        barParams.topMargin = ModernUi.dp(context, 84);
+        barParams.bottomMargin = ModernUi.dp(context, 16);
+
+        TextView title = ModernUi.createText(context, R.font.archivo_title, 30, 1);
+        title.setId(android.R.id.title);
+        FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        params.topMargin = ModernUi.dp(context, 32);
+        params.setMarginStart(ModernUi.dp(context, 48));
+        params.setMarginEnd(ModernUi.dp(context, 210)); // the button
+        header.addView(title, params);
+        ChannelSubscription.addButton(header);
     }
 
     private void init(View header) {
@@ -160,7 +197,14 @@ public class ChannelHeaderPresenter extends RowPresenter {
         SearchEditText searchTextEditor = searchBar.findViewById(R.id.lb_search_text_editor);
         SearchOrbView searchSettingsOrbView = searchBar.findViewById(R.id.search_settings_orb);
         String channelName = provider.getChannelTitle();
-        searchBar.setTitle(channelName != null ? channelName : context.getString(R.string.content_type_channel));
+        String name = channelName != null ? channelName : context.getString(R.string.content_type_channel);
+        TextView title = vh.view.findViewById(android.R.id.title);
+        if (title != null) {
+            title.setText(name);
+            provider.onBind(vh.view);
+        } else {
+            searchBar.setTitle(name);
+        }
         switch (SearchData.instance(context).getSpeechRecognizerType()) {
             case SearchData.SPEECH_RECOGNIZER_SYSTEM:
                 // NOP

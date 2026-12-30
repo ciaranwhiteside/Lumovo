@@ -4,6 +4,7 @@ import android.content.Context;
 import android.os.Build;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
+import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem;
@@ -29,7 +30,7 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
     private final Runnable mOnFinish = () -> {
         if (mRestartApp) {
             mRestartApp = false;
-            MessageHelpers.showLongMessage(getContext(), R.string.msg_restart_app);
+            Utils.restartForSettings(getContext());
         }
     };
 
@@ -48,8 +49,11 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
     public void show() {
         AppDialogPresenter settingsPresenter = AppDialogPresenter.instance(getContext());
 
+        appendScaleUI(settingsPresenter);
         appendTopButtonsCategory(settingsPresenter);
-        appendColorScheme(settingsPresenter);
+        if (!mMainUIData.isModernLook()) {
+            appendColorScheme(settingsPresenter);
+        }
         if (Build.VERSION.SDK_INT > 19) {
             appendCardTextScrollSpeed(settingsPresenter);
         }
@@ -59,7 +63,6 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
         //appendCardTitleLines(settingsPresenter);
         appendChannelSortingCategory(settingsPresenter);
         //appendPlaylistsCategoryStyle(settingsPresenter);
-        appendScaleUI(settingsPresenter);
         if (Build.VERSION.SDK_INT > 19) {
             appendVideoGridScale(settingsPresenter);
         }
@@ -157,7 +160,9 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
             options.add(autoScrolledTitle);
         }
         options.add(unlocalizedTitle);
-        options.add(roundedCardCorners);
+        if (!mMainUIData.isModernLook()) {
+            options.add(roundedCardCorners);
+        }
 
         settingsPresenter.appendCheckedCategory(getContext().getString(R.string.cards_style), options);
     }
@@ -230,6 +235,7 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
                     optionItem -> {
                         mMainUIData.setUIScale(scale);
                         mRestartApp = true;
+                        MessageHelpers.showMessage(getContext(), R.string.text_size_later);
                     },
                     Helpers.floatEquals(scale, mMainUIData.getUIScale())));
         }
