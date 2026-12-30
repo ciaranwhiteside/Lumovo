@@ -18,6 +18,9 @@
     <string name="login_from_browser">Sign in with a browser</string>
 
     <string name="title_video_presets">Quality at the start</string>
+    <string name="remote_control_permission">Let your phone open Lumovo?</string>
+    <string name="add_device_view_description">On your phone, open the YouTube app, then Settings, Watch on TV, and enter this code.\nIt only works with the Gboard keyboard.</string>
+    <string name="settings_language_country">Language</string>
     <string name="subtitle_remember">Remember subtitles for each channel</string>
     <string name="subtitle_scale">Subtitle size</string>
     <string name="subtitle_position">Distance from the bottom</string>

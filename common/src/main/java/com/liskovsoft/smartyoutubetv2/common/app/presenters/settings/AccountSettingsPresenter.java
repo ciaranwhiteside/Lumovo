@@ -32,6 +32,7 @@ public class AccountSettingsPresenter extends BasePresenter<Void> {
     private static final String TAG = AccountSettingsPresenter.class.getSimpleName();
     @SuppressLint("StaticFieldLeak")
     private static AccountSettingsPresenter sInstance;
+    private static int sRequest;
     private final MediaServiceManager mMediaServiceManager;
 
     public AccountSettingsPresenter(Context context) {
@@ -54,13 +55,23 @@ public class AccountSettingsPresenter extends BasePresenter<Void> {
     }
 
     public void show() {
-        mMediaServiceManager.loadAccounts(this::fetchImagesAndShowDialog);
+        int request = ++sRequest;
+        mMediaServiceManager.loadAccounts(accounts -> fetchImagesAndShowDialog(accounts, request));
     }
 
-    private void fetchImagesAndShowDialog(List<Account> accounts) {
+    /** The user went somewhere else while the accounts were loading */
+    public static void cancel() {
+        sRequest++;
+    }
+
+    private void fetchImagesAndShowDialog(List<Account> accounts, int request) {
         GlideIconFetcher.fetchDrawables(getContext(),
                 Helpers.map(accounts, Account::getAvatarImageUrl),
-                icons -> createAndShowDialog(accounts, icons));
+                icons -> {
+                    if (request == sRequest) {
+                        createAndShowDialog(accounts, icons);
+                    }
+                });
     }
 
     private void createAndShowDialog(List<Account> accounts, List<Drawable> icons) {

@@ -13,6 +13,7 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
 import com.bumptech.glide.Glide;
+import com.liskovsoft.smartyoutubetv2.common.app.models.errors.CategoryEmptyError;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AddDevicePresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.SignInPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.AddDeviceView;
@@ -110,9 +111,26 @@ public class CodeFragment extends Fragment implements SignInView, AddDeviceView 
 
     @Override
     public void showCode(String userCode) {
-        if (getView() != null && !TextUtils.isEmpty(userCode)) {
-            ((TextView) getView().findViewById(R.id.code_text)).setText(userCode);
+        if (getView() == null || TextUtils.isEmpty(userCode)) {
+            return;
         }
+
+        boolean isCode = isCode(userCode);
+        TextView code = getView().findViewById(R.id.code_text);
+        code.setText(userCode);
+        code.setVisibility(isCode ? View.VISIBLE : View.GONE);
+
+        if (!isCode) {
+            boolean isOffline = CategoryEmptyError.isOffline(userCode) || TabError.isDisconnected(getContext());
+            ((TextView) getView().findViewById(R.id.code_description)).setText(isOffline ? R.string.error_offline : R.string.error_failed);
+            getView().findViewById(R.id.code_picture).setVisibility(View.GONE);
+            getView().findViewById(R.id.code_browser).setVisibility(View.GONE);
+        }
+    }
+
+    /** The presenters send the text of an error in the same way */
+    static boolean isCode(String text) {
+        return text.matches("[A-Z0-9 -]{4,20}");
     }
 
     @Override
@@ -127,6 +145,11 @@ public class CodeFragment extends Fragment implements SignInView, AddDeviceView 
         }
 
         showCode(userCode);
+
+        if (!isCode(userCode)) {
+            return;
+        }
+
         mFullSignInUrl = fullSignInUrl != null ? fullSignInUrl : signInUrl;
 
         String address = signInUrl.replaceFirst("^https?://", "").replace("/", "\u2060/\u2060"); // never on two lines

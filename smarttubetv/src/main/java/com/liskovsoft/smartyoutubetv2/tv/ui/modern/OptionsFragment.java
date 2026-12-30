@@ -35,6 +35,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionCatego
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.BrowsePresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.menu.VideoMenuPresenter;
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.AccountSettingsPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.AppDialogView;
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
 import com.liskovsoft.smartyoutubetv2.common.app.views.ViewManager;
@@ -508,6 +509,7 @@ public class OptionsFragment extends AppDialogFragment {
 
         if (isNew || enter && getRootPage() != null && getRootPage().isEmpty() && mAwaited != position) {
             mAwaited = position;
+            AccountSettingsPresenter.cancel(); // it may still be loading
             mIsRunning = true;
             mItems.get(position).onClick.run();
             mIsRunning = false;
@@ -525,6 +527,15 @@ public class OptionsFragment extends AppDialogFragment {
     private OptionsPage getRootPage() {
         Fragment page = getChildFragmentManager().findFragmentByTag(PREFERENCE_FRAGMENT_TAG);
         return page instanceof OptionsPage ? (OptionsPage) page : null;
+    }
+
+    @Override
+    public void onDestroy() {
+        super.onDestroy();
+
+        if (mIsSettings) {
+            AccountSettingsPresenter.cancel();
+        }
     }
 
     /**

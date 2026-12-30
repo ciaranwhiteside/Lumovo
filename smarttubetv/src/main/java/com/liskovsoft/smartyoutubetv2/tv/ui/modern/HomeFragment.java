@@ -600,7 +600,7 @@ public class HomeFragment extends Fragment implements BrowseView, HomeNav.Listen
         }
         mFactory.updateCurrentFragment(group);
 
-        if (isSync && mVideo != null && !mIsLoading) { // the progress, a better title
+        if (isSync && mVideo != null && !mIsLoading && group.getVideos() != null && group.getVideos().contains(mVideo)) { // the progress, a better title
             Video video = mVideo;
             mVideo = null;
             onVideoSelected(video);

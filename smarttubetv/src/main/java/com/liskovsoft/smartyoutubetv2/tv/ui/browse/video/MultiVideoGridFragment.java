@@ -244,14 +244,14 @@ public class MultiVideoGridFragment extends MultiGridFragment implements VideoSe
 
         if (browseGrid != null) {
             // Don't remove padding at all. This could cause weird card zooming.
-            browseGrid.setPadding(browseGrid.getPaddingLeft(), browseGrid.getPaddingTop(), browseGrid.getPaddingRight() / 3, browseGrid.getPaddingBottom());
+            browseGrid.setPaddingRelative(browseGrid.getPaddingStart(), browseGrid.getPaddingTop(), browseGrid.getPaddingEnd() / 3, browseGrid.getPaddingBottom());
         }
 
         browseGrid = getBrowseGrid2();
 
         if (browseGrid != null) {
             // Don't remove padding at all. This could cause weird card zooming.
-            browseGrid.setPadding(browseGrid.getPaddingLeft() / 3, browseGrid.getPaddingTop(), browseGrid.getPaddingRight(), browseGrid.getPaddingBottom());
+            browseGrid.setPaddingRelative(browseGrid.getPaddingStart() / 3, browseGrid.getPaddingTop(), browseGrid.getPaddingEnd(), browseGrid.getPaddingBottom());
         }
     }
 
