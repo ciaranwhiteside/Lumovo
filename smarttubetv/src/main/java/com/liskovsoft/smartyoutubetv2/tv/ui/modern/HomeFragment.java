@@ -77,6 +77,8 @@ public class HomeFragment extends Fragment implements BrowseView, HomeNav.Listen
     private boolean mIsFragmentCreated;
     private boolean mFocusOnContent;
     private boolean mIsContentFocused;
+    /** The videos use the whole screen */
+    private boolean mIsBrowsing;
     private Video mVideo;
     /** The selected video belongs to the last section */
     private boolean mIsLoading;
@@ -378,6 +380,7 @@ public class HomeFragment extends Fragment implements BrowseView, HomeNav.Listen
                 && (!(mShownFragment instanceof RowsSupportFragment) || ((RowsSupportFragment) mShownFragment).getSelectedPosition() > 0);
 
         int heading = mShownFragment instanceof RowsSupportFragment ? ModernUi.dp(requireContext(), ROW_HEADING) : 0;
+        mIsBrowsing = isBrowsing;
         mHandler.post(this::updateEndNote); // may be in a layout
         move(mContent, hasVideo && !isBrowsing && !isSplit() ? mRowsOffset - heading : 0, 1);
         move(mNav, isBrowsing ? -mRowsOffset / 4f : 0, isBrowsing ? 0 : 1);
@@ -771,8 +774,8 @@ public class HomeFragment extends Fragment implements BrowseView, HomeNav.Listen
     }
 
     private String getEndText() {
-        // Below the tabs it would be cut off
-        return mIsLoading || !mIsContentFocused || mCurrent == null || mPresenter.isIncomplete() ? null : getString(R.string.end_of_tab, mCurrent.getTitle());
+        // Below the big picture it would be cut off
+        return mIsLoading || !mIsBrowsing || mCurrent == null || mPresenter.isIncomplete() ? null : getString(R.string.end_of_tab, mCurrent.getTitle());
     }
 
     private void updateEndNote() {

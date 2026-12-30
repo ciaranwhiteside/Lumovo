@@ -213,7 +213,9 @@ public class ChannelUploadsPresenter extends BasePresenter<ChannelUploadsView> i
             return;
         }
 
-        getView().showProgressBar(true);
+        if (!group.isEnd()) { // otherwise probably nothing comes
+            getView().showProgressBar(true);
+        }
         mScrollAction = getContentService().continueGroupObserve(mediaGroup)
                 .subscribe(
                         continueMediaGroup -> {

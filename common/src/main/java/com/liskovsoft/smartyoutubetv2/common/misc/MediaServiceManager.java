@@ -541,13 +541,21 @@ public class MediaServiceManager implements OnAccountChange {
                 if (atomicIndex.incrementAndGet() == 0) {
                     ChannelPresenter.instance(context).clear();
                     ChannelPresenter.instance(context).setChannel(item);
+                    ChannelPresenter.instance(context).setIncomplete(true);
                 }
                 // NOTE: Crashes RecycleView IndexOutOfBoundsException when doing add immediately after clear
                 Utils.postDelayed(() -> ChannelPresenter.instance(context).updateRows(groups), 100);
             } else {
                 MessageHelpers.showMessage(context, "Unknown type of channel");
             }
-        }, error -> LoadingManager.showLoading(context, false), () -> LoadingManager.showLoading(context, false));
+        }, error -> LoadingManager.showLoading(context, false), () -> {
+            LoadingManager.showLoading(context, false);
+            Utils.postDelayed(() -> { // after the last rows
+                if (ChannelPresenter.instance(context).getChannel() == item) {
+                    ChannelPresenter.instance(context).setIncomplete(false);
+                }
+            }, 100);
+        });
     }
 
     private void setHistoryBroken(boolean isBroken) {

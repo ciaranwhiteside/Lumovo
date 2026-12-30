@@ -44,7 +44,7 @@ public class EndNote extends RecyclerView.ItemDecoration {
     };
     @Nullable
     private VerticalGridView mList;
-    private TextView mView;
+    TextView mView;
     private long mShownMs;
     private boolean mIsAnnounced;
 

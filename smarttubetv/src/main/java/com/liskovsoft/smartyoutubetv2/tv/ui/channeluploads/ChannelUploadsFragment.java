@@ -99,6 +99,9 @@ public class ChannelUploadsFragment extends VideoGridFragment implements Channel
     @Override
     public void update(VideoGroup group) {
         super.update(group);
+        if (group.getAction() == VideoGroup.ACTION_SYNC) {
+            return; // watched videos, maybe of another list
+        }
         mTitle = group.getTitle();
 
         TextView title = getActivity() != null ? getActivity().findViewById(R.id.channel_uploads_title) : null;

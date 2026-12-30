@@ -917,7 +917,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         Log.d(TAG, "continueGroup: start continue group: " + group.getTitle());
 
         // Small amount of items == small load time. Loading bar are useless?
-        if (showLoading) {
+        if (showLoading && !group.isEnd()) { // probably nothing comes
             getView().showProgressBar(true);
         }
 

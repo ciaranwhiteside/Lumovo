@@ -1,5 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.modern;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
@@ -31,10 +32,6 @@ import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
-
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
 
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 28, application = Application.class)
@@ -78,19 +75,16 @@ public class EndNoteTest {
         rows.add(new ListRow(new VideoGroupObjectAdapter(new VideoCardPresenter())));
         list.setAdapter(new ItemBridgeAdapter(rows));
 
-        List<String> drawn = new ArrayList<>();
         String[] text = {"Home"};
-        EndNote note = new EndNote(() -> {
-            drawn.add(text[0]);
-            return text[0];
-        });
+        EndNote note = new EndNote(() -> text[0]);
         note.update(list);
         screen.measure(View.MeasureSpec.makeMeasureSpec(960, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(540, View.MeasureSpec.EXACTLY));
         screen.layout(0, 0, 960, 540);
         note.onDrawOver(new Canvas(), list, new RecyclerView.State());
+        assertEquals("Home", note.mView.getText().toString());
         text[0] = "Music";
         note.onDrawOver(new Canvas(), list, new RecyclerView.State());
-        assertTrue(drawn.containsAll(Arrays.asList("Home", "Music")));
+        assertEquals("Music", note.mView.getText().toString());
     }
 
     @Test

@@ -139,6 +139,14 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
         return mIsIncomplete;
     }
 
+    /** For rows that are loaded outside and come page by page. See {@link #updateRows(List)} */
+    public void setIncomplete(boolean isIncomplete) {
+        mIsIncomplete = isIncomplete;
+        if (!isIncomplete && getView() != null) {
+            getView().showProgressBar(false);
+        }
+    }
+
     public static boolean canOpenChannel(Video item) {
         if (item == null) {
             return false;
@@ -210,12 +218,7 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
                             Log.e(TAG, "updateRows error: %s", error.getMessage());
                             getView().showProgressBar(false);
                         },
-                        () -> {
-                            mIsIncomplete = false;
-                            if (getView() != null) {
-                                getView().showProgressBar(false);
-                            }
-                        }
+                        () -> setIncomplete(false)
                  );
     }
 
