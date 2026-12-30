@@ -19,6 +19,9 @@ instead of sitting next to it, and keeps receiving SmartTube's fixes without man
   the video's picture and title are shown. Closing an option returns to the button that opened it.
 - **Live streams** show "LIVE" or how far behind the viewer is. Next returns to live, and Previous goes to
   the previous video instead of the start of the stream.
+- **Loading a tab:** each tab has its own moving picture, a line about what is being loaded, and empty cards.
+  They are exactly where the videos will be, so nothing jumps (`TabLoading`, `TabScene`). It appears after 0.3 s, so fast
+  tabs don't flash. Tabs that SmartTube adds later and pinned channels get a picture with their icon.
 - **Settings:** categories on the left, options in the middle, a picture and an explanation on the right.
   The picture shows what the category does: it moves once, for less than five seconds, and rests on the frame
   that explains the most (`SceneView`). Categories that SmartTube adds later get a picture with their icon.

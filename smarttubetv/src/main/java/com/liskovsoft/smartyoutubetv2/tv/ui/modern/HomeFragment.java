@@ -74,10 +74,17 @@ public class HomeFragment extends Fragment implements BrowseView, HomeNav.Listen
     private boolean mIsLoading;
     private Runnable mOpenSection;
     private final Runnable mLoadStage = this::loadStage;
+    /** Neither videos nor an error */
+    private final Runnable mEndIfEmpty = () -> {
+        if (isEmpty()) {
+            endLoading(0);
+        }
+    };
     private int mRowsOffset;
 
     private HomeNav mNav;
     private FrameLayout mContent;
+    private TabLoading mLoading;
     private View mStage;
     private ImageView mStageImage;
     private View mInfo;
@@ -125,6 +132,7 @@ public class HomeFragment extends Fragment implements BrowseView, HomeNav.Listen
         BrowseFrameLayout root = (BrowseFrameLayout) inflater.inflate(R.layout.modern_home, container, false);
         mNav = root.findViewById(R.id.home_nav);
         mContent = root.findViewById(R.id.home_content);
+        mLoading = root.findViewById(R.id.home_loading);
         mStage = root.findViewById(R.id.home_stage);
         mStageImage = root.findViewById(R.id.home_stage_image);
         mInfo = root.findViewById(R.id.home_info);
@@ -236,6 +244,7 @@ public class HomeFragment extends Fragment implements BrowseView, HomeNav.Listen
         mInfo.getLayoutParams().height = stageHeight;
         mInfo.requestLayout();
         fitTitles();
+        mLoading.resize(stageWidth, stageHeight, mInfo.getLayoutParams().width);
         mRowsOffset = stageTop + stageHeight + ModernUi.dp(getContext(), 9) - getResources().getDimensionPixelSize(R.dimen.modern_header_height);
         updateState();
     }
@@ -252,10 +261,14 @@ public class HomeFragment extends Fragment implements BrowseView, HomeNav.Listen
             return;
         }
 
-        mIsLoading = false;
+        boolean isNewSection = mIsLoading;
+        endLoading(STAGE_DELAY_MS + 300);
 
         if (video != mVideo) {
             mVideo = video;
+            if (isNewSection) {
+                mStageImage.setImageDrawable(null); // from the last section
+            }
             String title = video.getTitle() != null ? video.getTitle() : "";
             String channel = title.equals(ModernUi.getChannel(video)) ? "" : ModernUi.getChannel(video);
             String details = ModernUi.getDetails(video);
@@ -401,10 +414,22 @@ public class HomeFragment extends Fragment implements BrowseView, HomeNav.Listen
 
         mCurrent = section;
         mIsLoading = true;
+        mHandler.removeCallbacks(mEndIfEmpty);
+        mProgressBarManager.hide(); // more videos of the last section
+        mProgressBarManager.disableProgressBar();
+        mLoading.show(section);
         mNav.setCurrentSection(section);
         mFactory.createFragment(new PageRow(new SectionHeaderItem(section)));
         show(mFactory.getCurrentFragment());
         updateState();
+    }
+
+    private void endLoading(int pictureDelay) {
+        if (mIsLoading) {
+            mIsLoading = false;
+            mProgressBarManager.enableProgressBar();
+            mLoading.hide(pictureDelay);
+        }
     }
 
     private void show(Fragment fragment) {
@@ -552,6 +577,7 @@ public class HomeFragment extends Fragment implements BrowseView, HomeNav.Listen
     @Override
     public void showError(ErrorFragmentData data) {
         mVideo = null;
+        endLoading(0);
         show(new ErrorDialogFragment(data));
         updateState();
     }
@@ -571,6 +597,10 @@ public class HomeFragment extends Fragment implements BrowseView, HomeNav.Listen
     public void showProgressBar(boolean show) {
         // Essential. Need to run on the main thread.
         mHandler.post(show ? mProgressBarManager::show : mProgressBarManager::hide);
+        mHandler.removeCallbacks(mEndIfEmpty);
+        if (!show) {
+            mHandler.postDelayed(mEndIfEmpty, 1_000);
+        }
     }
 
     @Override

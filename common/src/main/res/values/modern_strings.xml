@@ -40,6 +40,26 @@
     <string name="settings_block_desc">SponsorBlock skips paid messages inside videos. Viewers mark them, and the coloured marks on the timeline show what will be skipped.</string>
     <string name="settings_dearrow_desc">DeArrow swaps shouty titles and thumbnails for calmer ones, chosen by other viewers.</string>
     <string name="settings_backup_desc">Saves your settings and accounts on this device. Press OK to choose.</string>
+    <!-- While a tab is loading, by the name of its icon -->
+    <string name="loading_home">Picking videos for you</string>
+    <string name="loading_shorts">Lining up short videos</string>
+    <string name="loading_trending">Finding what everyone is watching</string>
+    <string name="loading_kids_home">Getting shows and songs for kids</string>
+    <string name="loading_sports">Fetching matches and highlights</string>
+    <string name="loading_live">Finding out who is live now</string>
+    <string name="loading_gaming">Loading the next level</string>
+    <string name="loading_news">Collecting today\'s headlines</string>
+    <string name="loading_music">Putting the record on</string>
+    <string name="loading_channels">Gathering your channels</string>
+    <string name="loading_subscriptions">Bringing in the newest videos</string>
+    <string name="loading_history">Going back to what you watched</string>
+    <string name="loading_playlist">Sorting your playlists</string>
+    <string name="loading_my_videos">Getting your own videos</string>
+    <string name="loading_notification">Checking what\'s new</string>
+    <string name="loading_queue">Lining up what plays next</string>
+    <string name="loading_blocked_channels">Getting the channels you blocked</string>
+    <string name="loading_other">Loading videos</string>
+    <string name="loading_slow">Still loading. This is taking longer than usual.</string>
     <!-- Inside the pictures of the settings -->
     <string name="picture_on">On</string>
     <string name="picture_skipped">Sponsor skipped</string>

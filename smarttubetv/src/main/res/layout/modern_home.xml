@@ -5,6 +5,12 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
+    <com.liskovsoft.smartyoutubetv2.tv.ui.modern.TabLoading
+        android:id="@+id/home_loading"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone" />
+
     <!-- Rows and grids. Moves between the bottom half and the full screen, see HomeFragment. -->
     <FrameLayout
         android:id="@+id/home_content"

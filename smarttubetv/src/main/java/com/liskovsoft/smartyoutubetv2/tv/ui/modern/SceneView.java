@@ -1,5 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.modern;
 
+import android.animation.Animator;
+import android.animation.AnimatorListenerAdapter;
 import android.animation.ValueAnimator;
 import android.annotation.SuppressLint;
 import android.content.Context;
@@ -38,33 +40,34 @@ import java.util.Date;
 public class SceneView extends AppCompatImageView {
     public static final String SETUP = "setup";
     private static final int DURATION_MS = 4_800;
-    private static final int AMBER = 0xFFFFC27A;
-    private static final int CORAL = 0xFFFF8250;
-    private static final int ROSE = 0xFFF43B5E;
+    static final int AMBER = 0xFFFFC27A;
+    static final int CORAL = 0xFFFF8250;
+    static final int ROSE = 0xFFF43B5E;
     private static final int GREEN = 0xFF00D400; // as SponsorBlock marks sponsors
-    private static final int INK = 0xFF0C0D10;
-    private static final int[] FILMS = {
+    static final int INK = 0xFF0C0D10;
+    static final int[] FILMS = {
             R.drawable.modern_film_space, R.drawable.modern_film_dunes, R.drawable.modern_film_forest,
             R.drawable.modern_film_night, R.drawable.modern_film_day
     };
     private static final String[] GREETINGS = {"Merhaba", "こんにちは", "Hola", "Bonjour", "Hello", "Olá", "Привет"};
 
-    private final Paint mPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    final Paint mPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint mText = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG | Paint.LINEAR_TEXT_FLAG);
     private final Paint mFilm = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
-    private final RectF mRect = new RectF();
+    final RectF mRect = new RectF();
     private final Matrix mMatrix = new Matrix();
     private final SparseArray<BitmapShader> mShaders = new SparseArray<>();
     private final SparseArray<Bitmap> mBitmaps = new SparseArray<>();
     private final SparseArray<Drawable> mIcons = new SparseArray<>();
-    private final Typeface mTitleFont;
-    private final Typeface mBoldFont;
+    final Typeface mTitleFont;
+    final Typeface mBoldFont;
     private final Typeface mMediumFont;
     private ValueAnimator mAnimator;
     private String mScene = "";
-    private int mFallbackIcon;
+    int mFallbackIcon;
     /** 0 to 1 */
-    private float mTime = 1;
+    float mTime = 1;
+    int mLoops;
 
     public SceneView(Context context) {
         super(context);
@@ -80,17 +83,32 @@ public class SceneView extends AppCompatImageView {
      * @param icon shown for the settings that SmartTube adds later
      */
     public void show(String scene, @DrawableRes int icon) {
+        mFallbackIcon = icon;
+        start(scene, DURATION_MS, 0);
+    }
+
+    void start(String scene, int durationMs, int repeatCount) {
         stop();
         mScene = scene;
-        mFallbackIcon = icon;
         mTime = 0;
-        mAnimator = ValueAnimator.ofFloat(0, 1).setDuration(DURATION_MS);
+        mAnimator = ValueAnimator.ofFloat(0, 1).setDuration(durationMs);
+        mAnimator.setRepeatCount(repeatCount);
         mAnimator.setInterpolator(new LinearInterpolator());
         mAnimator.addUpdateListener(animation -> {
             mTime = (float) animation.getAnimatedValue();
-            invalidate();
+            onFrame();
+        });
+        mAnimator.addListener(new AnimatorListenerAdapter() {
+            @Override
+            public void onAnimationRepeat(Animator animation) {
+                mLoops++;
+            }
         });
         mAnimator.start();
+        invalidate();
+    }
+
+    void onFrame() {
         invalidate();
     }
 
@@ -113,9 +131,13 @@ public class SceneView extends AppCompatImageView {
         float scale = getWidth() / (isSetup ? 960f : 320f);
         canvas.save();
         canvas.scale(scale, scale);
+        drawScene(canvas, mScene, getHeight() / scale);
+        canvas.restore();
+    }
 
-        switch (mScene) {
-            case SETUP: drawSetup(canvas, getHeight() / scale); break;
+    void drawScene(Canvas canvas, String scene, float height) {
+        switch (scene) {
+            case SETUP: drawSetup(canvas, height); break;
             case "settings_account": drawAccounts(canvas); break;
             case "settings_cast": drawCast(canvas); break;
             case "settings_language": drawLanguage(canvas); break;
@@ -131,8 +153,6 @@ public class SceneView extends AppCompatImageView {
             case "settings_about": drawAbout(canvas); break;
             default: drawUnknown(canvas);
         }
-
-        canvas.restore();
     }
 
     // Scenes
@@ -202,27 +222,7 @@ public class SceneView extends AppCompatImageView {
     private void drawLanguage(Canvas canvas) {
         backdrop(canvas, 0xFF12475A, 0xFF081C2A);
         float turn = lerp(0, 2.2f, 1 - (float) Math.pow(1 - mTime, 2));
-        float x = 252;
-        float y = 90;
-        float radius = 74;
-        gradient(x - radius, y - radius, x + radius, y + radius, 0xFF7FE0CF, 0xFF1C6E9A);
-        canvas.drawCircle(x, y, radius, mPaint);
-        mPaint.setShader(null);
-
-        mPaint.setStyle(Paint.Style.STROKE);
-        mPaint.setStrokeWidth(1.2f);
-        mPaint.setColor(0x80FFFFFF);
-        for (int i = 0; i < 6; i++) {
-            float half = (float) Math.abs(Math.cos(i * Math.PI / 6 + turn)) * radius;
-            mRect.set(x - half, y - radius, x + half, y + radius);
-            canvas.drawOval(mRect, mPaint);
-        }
-        for (int i = -2; i <= 2; i++) {
-            float lineY = i * radius / 3;
-            float half = (float) Math.sqrt(radius * radius - lineY * lineY);
-            canvas.drawLine(x - half, y + lineY, x + half, y + lineY, mPaint);
-        }
-        mPaint.setStyle(Paint.Style.FILL);
+        globe(canvas, 252, 90, 74, turn);
 
         // A wheel of greetings that stops at Hello
         float position = 4 * (1 - (float) Math.pow(1 - linear(0, .85f), 3));
@@ -466,7 +466,28 @@ public class SceneView extends AppCompatImageView {
         }
     }
 
-    private void backdrop(Canvas canvas, int top, int bottom) {
+    void globe(Canvas canvas, float x, float y, float radius, float turn) {
+        gradient(x - radius, y - radius, x + radius, y + radius, 0xFF7FE0CF, 0xFF1C6E9A);
+        canvas.drawCircle(x, y, radius, mPaint);
+        mPaint.setShader(null);
+
+        mPaint.setStyle(Paint.Style.STROKE);
+        mPaint.setStrokeWidth(1.2f);
+        mPaint.setColor(0x80FFFFFF);
+        for (int i = 0; i < 6; i++) {
+            float half = (float) Math.abs(Math.cos(i * Math.PI / 6 + turn)) * radius;
+            mRect.set(x - half, y - radius, x + half, y + radius);
+            canvas.drawOval(mRect, mPaint);
+        }
+        for (int i = -2; i <= 2; i++) {
+            float lineY = i * radius / 3;
+            float half = (float) Math.sqrt(radius * radius - lineY * lineY);
+            canvas.drawLine(x - half, y + lineY, x + half, y + lineY, mPaint);
+        }
+        mPaint.setStyle(Paint.Style.FILL);
+    }
+
+    void backdrop(Canvas canvas, int top, int bottom) {
         gradient(90, 0, 230, 180, top, bottom);
         canvas.drawRect(0, 0, 320, 180, mPaint);
         mPaint.setShader(null);
@@ -478,19 +499,19 @@ public class SceneView extends AppCompatImageView {
         mPaint.setShader(null);
     }
 
-    private void gradient(float startX, float startY, float endX, float endY, int... colors) {
+    void gradient(float startX, float startY, float endX, float endY, int... colors) {
         mPaint.setAlpha(255); // the last color would make the gradient transparent
         mPaint.setShader(new LinearGradient(startX, startY, endX, endY, colors, null, Shader.TileMode.CLAMP));
     }
 
-    private void ball(Canvas canvas, float x, float y, float radius, float visible) {
+    void ball(Canvas canvas, float x, float y, float radius, float visible) {
         gradient(x - radius, y - radius, x + radius, y + radius, alpha(AMBER, visible), alpha(CORAL, visible), alpha(ROSE, visible));
         canvas.drawCircle(x, y, radius, mPaint);
         mPaint.setShader(null);
     }
 
     /** Fills the rectangle and keeps its proportions */
-    private void film(Canvas canvas, @DrawableRes int resId, float left, float top, float right, float bottom, float radius, float zoom, int visible) {
+    void film(Canvas canvas, @DrawableRes int resId, float left, float top, float right, float bottom, float radius, float zoom, int visible) {
         if (visible <= 0) {
             return;
         }
@@ -528,7 +549,7 @@ public class SceneView extends AppCompatImageView {
         return bitmap;
     }
 
-    private void icon(Canvas canvas, @DrawableRes int resId, float x, float y, float size, int color) {
+    void icon(Canvas canvas, @DrawableRes int resId, float x, float y, float size, int color) {
         Drawable icon = mIcons.get(resId);
         if (icon == null) {
             icon = DrawableCompat.wrap(ContextCompat.getDrawable(getContext(), resId).mutate());
@@ -544,23 +565,23 @@ public class SceneView extends AppCompatImageView {
         canvas.restore();
     }
 
-    private void box(Canvas canvas, float left, float top, float right, float bottom, float radius, int color) {
+    void box(Canvas canvas, float left, float top, float right, float bottom, float radius, int color) {
         mPaint.setColor(color);
         mRect.set(left, top, right, bottom);
         canvas.drawRoundRect(mRect, radius, radius, mPaint);
     }
 
-    private void circle(Canvas canvas, float x, float y, float radius, int color) {
+    void circle(Canvas canvas, float x, float y, float radius, int color) {
         mPaint.setColor(color);
         canvas.drawCircle(x, y, radius, mPaint);
     }
 
-    private void ring(Canvas canvas, float x, float y, float radius, float width, int color) {
+    void ring(Canvas canvas, float x, float y, float radius, float width, int color) {
         mRect.set(x - radius, y - radius, x + radius, y + radius);
         outline(canvas, radius, width, color);
     }
 
-    private void outline(Canvas canvas, float radius, float width, int color) {
+    void outline(Canvas canvas, float radius, float width, int color) {
         mPaint.setStyle(Paint.Style.STROKE);
         mPaint.setStrokeWidth(width);
         mPaint.setColor(color);
@@ -568,7 +589,7 @@ public class SceneView extends AppCompatImageView {
         mPaint.setStyle(Paint.Style.FILL);
     }
 
-    private void text(Canvas canvas, String text, float x, float y, float size, Typeface font, int color) {
+    void text(Canvas canvas, String text, float x, float y, float size, Typeface font, int color) {
         mText.setTypeface(font);
         mText.setTextSize(size);
         mText.setColor(color);
@@ -585,24 +606,24 @@ public class SceneView extends AppCompatImageView {
         text(canvas, text, x, y, size, mTitleFont, color);
     }
 
-    private static int alpha(int color, float visible) {
+    static int alpha(int color, float visible) {
         return Color.argb(Math.round(Color.alpha(color) * Math.max(0, Math.min(1, visible))), Color.red(color), Color.green(color), Color.blue(color));
     }
 
-    private static float lerp(float from, float to, float part) {
+    static float lerp(float from, float to, float part) {
         return from + (to - from) * part;
     }
 
-    private static float smooth(float part) {
+    static float smooth(float part) {
         part = Math.max(0, Math.min(1, part));
         return part * part * (3 - 2 * part);
     }
 
-    private float ease(float from, float to) {
+    float ease(float from, float to) {
         return smooth((mTime - from) / (to - from));
     }
 
-    private float linear(float from, float to) {
+    float linear(float from, float to) {
         return Math.max(0, Math.min(1, (mTime - from) / (to - from)));
     }
 }
