@@ -210,4 +210,6 @@
     <string name="help_check_updates_auto">Tells you when there is a new version.</string>
     <string name="help_dialog_select_language">The language of the app.</string>
     <string name="help_dialog_select_country">Changes which videos and trends are suggested.</string>
+    <string name="continue_watching">Continue watching</string>
+    <string name="remove_from_continue_watching">Remove from Continue watching</string>
 </resources>

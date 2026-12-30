@@ -74,6 +74,8 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
     private final Runnable mRefreshSection = () -> refresh(false); // the user may be somewhere else
     private BrowseSection mCurrentSection;
     private Video mCurrentVideo;
+    /** Shown in Home, null until its first row is there */
+    private List<Video> mContinueVideos;
     private long mLastUpdateTimeMs = -1;
     private int mBootSectionIndex;
     private int mBootstrapSectionId = -1;
@@ -150,7 +152,34 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
     public void onViewResumed() {
         super.onViewResumed();
 
+        updateContinueRow();
         refreshIfNeeded();
+    }
+
+    /** Something has been watched or removed */
+    private void updateContinueRow() {
+        if (getView() == null || !isHomeSection() || mContinueVideos == null) {
+            return;
+        }
+
+        VideoGroup group = ContinueRow.create(getContext(), mCurrentSection);
+
+        if (group.getVideos().equals(mContinueVideos)) {
+            return;
+        }
+
+        boolean isSelected = mCurrentVideo != null && ContinueRow.contains(mCurrentVideo);
+        showContinueRow(group);
+
+        if (isSelected && !group.isEmpty()) {
+            getView().selectSectionItem(ContinueRow.POSITION);
+        }
+    }
+
+    private void showContinueRow(VideoGroup group) {
+        mContinueVideos = new ArrayList<>(group.getVideos());
+        getView().updateSection(group);
+        mBrowseProcessor.process(group);
     }
 
     private void refreshIfNeeded() {
@@ -750,6 +779,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
             return;
         }
 
+        mContinueVideos = null;
         AtomicInteger groupIndex = new AtomicInteger(-1);
 
         Disposable updateAction = groups
@@ -773,6 +803,11 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
 
                                 getView().updateSection(videoGroup);
                                 mBrowseProcessor.process(videoGroup);
+
+                                if (mContinueVideos == null && isHomeSection() && !videoGroup.isEmpty()) {
+                                    groupIndex.incrementAndGet();
+                                    showContinueRow(ContinueRow.create(getContext(), section));
+                                }
 
                                 continueGroupIfNeeded(videoGroup, false);
                             }
@@ -845,8 +880,8 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
             return;
         }
 
-        if (group == null) {
-            Log.e(TAG, "Can't continue group. The group is null.");
+        if (group == null || group.getMediaGroup() == null) {
+            Log.e(TAG, "Can't continue group. The group is null or local.");
             return;
         }
 

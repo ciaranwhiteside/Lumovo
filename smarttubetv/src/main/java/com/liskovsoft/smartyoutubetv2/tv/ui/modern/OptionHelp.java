@@ -119,6 +119,7 @@ class OptionHelp {
             {R.string.dialog_unblock_channel, R.drawable.modern_ic_eye},
             {R.string.mark_as_watched, R.drawable.modern_ic_ok},
             {R.string.remove_from_history, R.drawable.modern_ic_bin},
+            {R.string.remove_from_continue_watching, R.drawable.modern_ic_bin},
             {R.string.remove_from_subscriptions, R.drawable.modern_ic_bin},
             {R.string.open_comments, R.drawable.modern_ic_chat},
             {R.string.action_video_info, R.drawable.modern_ic_info},
