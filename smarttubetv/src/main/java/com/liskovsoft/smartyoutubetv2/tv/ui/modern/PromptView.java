@@ -49,7 +49,6 @@ public class PromptView extends FrameLayout {
         super(context);
         mPlayer = player;
         mCanShow = canShow;
-        setAccessibilityLiveRegion(ACCESSIBILITY_LIVE_REGION_POLITE);
         setVisibility(GONE);
     }
 
@@ -109,7 +108,9 @@ public class PromptView extends FrameLayout {
 
         boolean isShown = mCanShow.isMet() && mPlayer.getPlayWhenReady();
 
-        if (isShown && getVisibility() != VISIBLE) {
+        boolean isNew = isShown && getVisibility() != VISIBLE;
+
+        if (isNew) {
             mShownMs = SystemClock.uptimeMillis();
             setAlpha(0);
             animate().alpha(1).setDuration(200);
@@ -120,6 +121,11 @@ public class PromptView extends FrameLayout {
         }
 
         setVisibility(isShown ? VISIBLE : GONE);
+
+        if (isNew) { // once, a live region would read every second of the countdown
+            announceForAccessibility((mPrompt.video != null ? mCountdown.getText() + ". " + mPrompt.video.getTitle() : mPrompt.message) + ". " + mPrompt.action);
+        }
+
         postDelayed(mUpdate, TICK_MS);
     }
 

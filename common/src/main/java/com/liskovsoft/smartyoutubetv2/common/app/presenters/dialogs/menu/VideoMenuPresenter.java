@@ -519,7 +519,7 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
     }
 
     private void appendHideByWordButton() {
-        if (mVideo == null || !mVideo.hasVideo() || mVideo.title == null || !mIsBlockChannelEnabled) {
+        if (mVideo == null || !mVideo.hasVideo() || mVideo.title == null || !mIsBlockChannelEnabled || FeedFilter.getWords(mVideo.title).isEmpty()) {
             return;
         }
 

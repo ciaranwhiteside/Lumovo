@@ -41,6 +41,7 @@ public class HiddenWordsPresenter {
             dialog.appendCheckedCategory(context.getString(R.string.hidden_words), options);
         }
 
+        dialog.enableExpandable(false); // a page, even with one button
         dialog.showDialog(context.getString(R.string.hide_by_words), () -> {
             if (!words.equals(filter.getWords())) {
                 BrowsePresenter.instance(context).refresh(false);
@@ -61,6 +62,7 @@ public class HiddenWordsPresenter {
             }));
         }
 
+        dialog.enableExpandable(false); // don't hide the only word without asking
         dialog.showDialog(context.getString(R.string.hide_by_word_of_title));
     }
 }
