@@ -5,6 +5,7 @@ import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicReference;
 
 import io.reactivex.Observable;
 
@@ -15,14 +16,21 @@ class PopularRows {
     static Observable<List<MediaGroup>> orElse(ContentService service) {
         return service.getHomeObserve()
                 .filter(PopularRows::hasVideos)
-                .switchIfEmpty(Observable.zip(
-                        first(service.getMusicObserve()), first(service.getGamingObserve()), first(service.getSportsObserve()),
-                        PopularRows::mix));
+                .switchIfEmpty(mixFirst(service.getMusicObserve(), service.getGamingObserve(), service.getSportsObserve()));
     }
 
-    /** A section that fails must not empty the others */
-    private static Observable<List<MediaGroup>> first(Observable<List<MediaGroup>> section) {
-        return section.filter(PopularRows::hasVideos).take(1).defaultIfEmpty(new ArrayList<>()).onErrorReturnItem(new ArrayList<>());
+    /** A section that fails must not empty the others: its error comes after their rows */
+    static Observable<List<MediaGroup>> mixFirst(Observable<List<MediaGroup>> music, Observable<List<MediaGroup>> gaming, Observable<List<MediaGroup>> sports) {
+        return Observable.defer(() -> {
+            AtomicReference<Throwable> error = new AtomicReference<>();
+            return Observable.zip(first(music, error), first(gaming, error), first(sports, error), PopularRows::<MediaGroup>mix)
+                    .concatWith(Observable.defer(() -> error.get() != null ? Observable.error(error.get()) : Observable.empty()));
+        });
+    }
+
+    private static Observable<List<MediaGroup>> first(Observable<List<MediaGroup>> section, AtomicReference<Throwable> error) {
+        return section.filter(PopularRows::hasVideos).take(1).defaultIfEmpty(new ArrayList<>())
+                .doOnError(error::set).onErrorReturnItem(new ArrayList<>());
     }
 
     static boolean hasVideos(List<MediaGroup> groups) {

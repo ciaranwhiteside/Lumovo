@@ -833,6 +833,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
                             Log.e(TAG, "updateRowsHeader error: %s", error.getMessage());
                             handleLoadError(groupIndex.get() < 0 ? error : null); // keep the rows that have been loaded
                         }, () -> {
+                            // shortcut: also if the server fails after the first rows, MediaServiceCore would have to tell
                             mIsIncomplete = false;
                             handleLoadError(null);
                         });
