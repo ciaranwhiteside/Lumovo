@@ -861,6 +861,9 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
         void setSeekPreviewTitle(String title) {
             if (mChapter != null) {
                 mChapter.setText(title);
+                boolean isShown = title != null && !title.isEmpty(); // UP opens the chapters
+                mChapter.setCompoundDrawablesRelative(isShown ? ModernUi.createIcon(mChapter.getContext(),
+                        com.liskovsoft.smartyoutubetv2.tv.R.drawable.modern_ic_up, 18, ModernUi.createButtonText()) : null, null, null, null);
                 return;
             }
 

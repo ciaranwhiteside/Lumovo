@@ -27,6 +27,12 @@
     <string name="up_next_empty">No suggestions for this video yet</string>
     <string name="browse_while_playing">Browse while this plays</string>
     <string name="now_playing">Now playing: %s</string>
+    <string name="skip_segment">Skip</string>
+    <string name="segment_skipped">Skipped: %s</string>
+    <string name="undo">Undo</string>
+    <string name="up_next_in">Up next in %d</string>
+    <string name="play_now">Play now</string>
+    <string name="back_to_cancel">Back to cancel</string>
     <string name="show_more">Show more</string>
     <string name="subtitle_sample">And then everything went quiet.</string>
     <!-- Settings are matched by their icon: settings_app gets settings_app_desc -->

@@ -35,6 +35,7 @@ public class VideoLoaderController extends BasePlayerController {
     private static final int MIN_SHUFFLE_SIZE = 30;
     private final Playlist mPlaylist;
     private Video mPendingVideo;
+    private Video mLastVideo;
     private SuggestionsController mSuggestionsController;
     private ErrorFixerController mErrorFixerController;
     private Disposable mFormatInfoAction;
@@ -80,6 +81,7 @@ public class VideoLoaderController extends BasePlayerController {
         }
 
         item.isShuffled = false;
+        mLastVideo = null;
 
         if (!item.fromQueue && !item.belongsToPlaybackQueue()) {
             mPlaylist.add(item);
@@ -413,6 +415,11 @@ public class VideoLoaderController extends BasePlayerController {
             return;
         }
 
+        if (video == mLastVideo) {
+            stopPlayback();
+            return;
+        }
+
         if (isEmbedPlayer()) {
             playbackMode = PlayerConstants.PLAYBACK_MODE_CLOSE;
         }
@@ -473,6 +480,47 @@ public class VideoLoaderController extends BasePlayerController {
                 Log.e(TAG, "Undetected repeat mode " + playbackMode);
                 break;
         }
+    }
+
+    /**
+     * The same conditions as in {@link #applyPlaybackMode}
+     * @return the video that starts by itself after this one, null if none does
+     */
+    public Video getUpNext() {
+        Video video = getVideo();
+
+        if (video == null || video == mLastVideo || video.isLive || video.isShorts || video.belongsToShortsGroup() || isEmbedPlayer()) {
+            return null;
+        }
+
+        boolean isQueued = mPlaylist.getNext() != null;
+        boolean isNext = false;
+
+        switch (getPlaybackMode()) {
+            case PlayerConstants.PLAYBACK_MODE_REVERSE_LIST: // goes to the previous one inside of a list
+                isNext = !video.hasPlaylist() && !video.belongsToChannelUploads() && !video.belongsToChannel();
+                break;
+            case PlayerConstants.PLAYBACK_MODE_ALL:
+            case PlayerConstants.PLAYBACK_MODE_SHUFFLE:
+                isNext = true;
+                break;
+            case PlayerConstants.PLAYBACK_MODE_CLOSE:
+            case PlayerConstants.PLAYBACK_MODE_PAUSE:
+                isNext = isQueued && !getPlayerTweaksData().isQueueRespectsPlaybackMode();
+                break;
+            case PlayerConstants.PLAYBACK_MODE_LIST:
+                isNext = isQueued || video.hasNextPlaylist();
+                break;
+        }
+
+        return isNext ? mSuggestionsController.getNext() : null;
+    }
+
+    /**
+     * Nothing follows the current video, whatever the playback mode is
+     */
+    public void stopAfterVideo() {
+        mLastVideo = getVideo();
     }
 
     private void stopPlayback() {

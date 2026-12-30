@@ -460,7 +460,7 @@ public class PlayerPanel extends FrameLayout implements BrowseView, VideoListAda
             VideoActionPresenter.instance(getContext()).apply(video);
         }
 
-        if (video.hasVideo() || video.isChapter) {
+        if (video.hasVideo()) {
             close();
         }
     }

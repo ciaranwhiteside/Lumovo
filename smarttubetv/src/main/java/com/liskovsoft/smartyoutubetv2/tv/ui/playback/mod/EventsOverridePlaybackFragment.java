@@ -38,6 +38,10 @@ public class EventsOverridePlaybackFragment extends SurfacePlaybackFragment {
         int keyCode = KeyEvent.KEYCODE_UNKNOWN;
         int keyAction = 0;
 
+        if (event instanceof KeyEvent && onPromptKey((KeyEvent) event)) {
+            return true;
+        }
+
         if (event instanceof KeyEvent) {
             keyCode = ((KeyEvent) event).getKeyCode();
             keyAction = ((KeyEvent) event).getAction();
@@ -105,6 +109,14 @@ public class EventsOverridePlaybackFragment extends SurfacePlaybackFragment {
      * @return true if the key shouldn't be handled further
      */
     protected boolean onPlayerKey(KeyEvent event, boolean controlsHidden) {
+        return false;
+    }
+
+    /**
+     * Before the player gets the key
+     * @return true if the key shouldn't be handled further
+     */
+    protected boolean onPromptKey(KeyEvent event) {
         return false;
     }
 

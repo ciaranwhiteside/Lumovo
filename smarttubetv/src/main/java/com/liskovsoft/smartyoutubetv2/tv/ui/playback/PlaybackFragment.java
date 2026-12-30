@@ -55,6 +55,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerUI;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.ChatReceiver;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.PlayerPrompt;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.SeekBarSegment;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
@@ -80,9 +81,11 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.common.LeanbackActivity;
 import com.liskovsoft.smartyoutubetv2.tv.ui.common.UriBackgroundManager;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.misc.ProgressBarManager;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.playerglue.tweaks.PlaybackTransportRowPresenter;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.ChapterStrip;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.LoadingScreen;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.ModernUi;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.PlayerPanel;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.PromptView;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.mod.SeekModePlaybackFragment;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.mod.surface.SurfacePlaybackFragmentGlueHost;
 import com.liskovsoft.smartyoutubetv2.tv.ui.playback.other.BackboneQueueNavigator;
@@ -134,6 +137,8 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     // New look
     private boolean mIsModernLook;
     private PlayerPanel mPanel;
+    private ChapterStrip mChapters;
+    private PromptView mPrompt;
     private LoadingScreen mLoading;
     private int mClickedButton;
     private long mClickedMs;
@@ -196,6 +201,10 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
             spinner.setPadding(padding, padding, padding, padding);
             mLoading = new LoadingScreen(getContext(), spinner);
             mLoading.attach((ViewGroup) root);
+            mPrompt = new PromptView(getContext(), this, () -> !isOverlayShown() && !isInPIPMode());
+            ((ViewGroup) root).addView(mPrompt, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            mChapters = new ChapterStrip(getContext(), mPlaybackPresenter, this::onChaptersClosed);
+            ((ViewGroup) root).addView(mChapters, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
             mPanel = new PlayerPanel(getContext(), mPlaybackPresenter, this::onPanelClosed);
             ((ViewGroup) root).addView(mPanel, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         }
@@ -907,7 +916,9 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
         @Override
         public void onTopEdgeFocused() {
-            showOverlay(false);
+            if (!openChapters()) {
+                showOverlay(false);
+            }
         }
 
         @Override
@@ -952,6 +963,8 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
                     if (mPlayerGlue != null && mPanel != null && video == getVideo()) {
                         mPlayerGlue.setTone(tone);
                         mPanel.setTone(tone);
+                        mChapters.setTone(tone);
+                        mPrompt.setTone(tone);
                     }
                 });
             }
@@ -1318,6 +1331,8 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         if (mPanel != null) {
             mPanel.release();
             mPanel = null;
+            mChapters.close();
+            mPrompt.show(null);
         }
 
         if (mPlaybackPresenter.getView() == this) {
@@ -1388,6 +1403,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
             mLoading.showTitle(false);
         }
         raiseSubtitles(true);
+        updatePrompt();
 
         if (mPlaybackPresenter != null) {
             mPlaybackPresenter.onControlsShown(true);
@@ -1412,6 +1428,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
             mLoading.showTitle(!isPanelShown());
         }
         raiseSubtitles(false);
+        updatePrompt();
 
         if (mPlaybackPresenter != null) {
             mPlaybackPresenter.onControlsShown(false);
@@ -1473,13 +1490,62 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     // New look
 
     private boolean isPanelShown() {
-        return mPanel != null && mPanel.isOpen();
+        return mPanel != null && (mPanel.isOpen() || mChapters.isOpen());
     }
 
     private void closePanel() {
         if (mPanel != null) {
             mPanel.close();
+            mChapters.close();
         }
+    }
+
+    /** @return false if the video has none */
+    private boolean openChapters() {
+        VideoGroup group = mChapters != null ? getSuggestionsByIndex(0) : null;
+
+        if (group == null || !group.isChapters()) {
+            return false;
+        }
+
+        hideControlsOverlay(true);
+        mChapters.open(group.getVideos(), getPositionMs(), getDurationMs());
+        mLoading.showTitle(false);
+        raiseSubtitles(true);
+        updatePrompt();
+        return true;
+    }
+
+    private void onChaptersClosed(boolean toControls) {
+        takeFocusBack();
+        raiseSubtitles(false);
+        if (toControls) {
+            showOverlay(true);
+        } else {
+            mLoading.showTitle(true);
+        }
+        updatePrompt();
+    }
+
+    @Override
+    public boolean showPrompt(PlayerPrompt prompt) {
+        if (mPrompt == null) {
+            return false;
+        }
+
+        mPrompt.show(prompt);
+        return true;
+    }
+
+    private void updatePrompt() {
+        if (mPrompt != null) {
+            mPrompt.update();
+        }
+    }
+
+    @Override
+    protected boolean onPromptKey(KeyEvent event) {
+        return mPrompt != null && mPrompt.onKey(event);
     }
 
     private void openBrowsePanel() {
@@ -1490,14 +1556,19 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         }
     }
 
-    private void onPanelClosed(boolean backToControls) {
+    private void takeFocusBack() {
         if (mRowsSupportFragment != null && mRowsSupportFragment.getVerticalGridView() != null) {
             mRowsSupportFragment.getVerticalGridView().requestFocus();
         }
         if (mPlayerGlue != null) {
             mPlayerGlue.resetKeyState();
         }
+    }
+
+    private void onPanelClosed(boolean backToControls) {
+        takeFocusBack();
         makeRoomForPanel(0);
+        updatePrompt();
         if (backToControls) {
             showOverlay(true);
             mPlayerGlue.focusOnButton(R.id.controls_all);
@@ -1505,7 +1576,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     }
 
     /**
-     * Up, Down, OK: show the controls. Left, Right: seek at once.<br/>
+     * Down, OK: show the controls. Up: the chapters, or the controls if there are none. Left, Right: seek at once.<br/>
      * Down again: browse.
      */
     @Override
@@ -1518,6 +1589,9 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         }
 
         if (controlsHidden) {
+            if (keyCode == KeyEvent.KEYCODE_DPAD_UP && openChapters()) {
+                return true;
+            }
             showControlsOverlay(true);
             mPlayerGlue.focusOnButton(R.id.lb_control_play_pause);
             return true;
@@ -1761,9 +1835,7 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
 
     @Override
     public void focusSuggestedItem(int index) {
-        if (mPanel != null) {
-            VideoGroup group = getSuggestionsByIndex(0);
-            mPanel.setUpNextFocus(group != null && index >= 0 && index < group.getVideos().size() ? group.getVideos().get(index) : null);
+        if (mPanel != null) { // the current chapter, the strip finds it by itself
             return;
         }
 
@@ -1880,6 +1952,10 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         setChatReceiver(null);
         setSeekBarSegments(null);
         setSeekPreviewTitle(null);
+        if (mPrompt != null) {
+            mPrompt.show(null);
+            mChapters.close();
+        }
         // The next video may be seekable before its storyboard metadata arrives.
         if (mPlayerGlue != null && mPlayerGlue.getSeekProvider() instanceof StoryboardSeekDataProvider) {
             ((StoryboardSeekDataProvider) mPlayerGlue.getSeekProvider()).init(null, 0);

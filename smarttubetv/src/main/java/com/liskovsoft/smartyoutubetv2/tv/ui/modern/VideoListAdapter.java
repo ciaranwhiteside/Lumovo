@@ -191,7 +191,8 @@ class VideoListAdapter extends RecyclerView.Adapter<VideoListAdapter.Holder> {
         List<ListRow> groups = new ArrayList<>();
 
         for (int i = 0; i < rows.size(); i++) {
-            if (rows.get(i) instanceof ListRow && ((ListRow) rows.get(i)).getAdapter().size() > 0) {
+            ObjectAdapter videos = rows.get(i) instanceof ListRow ? ((ListRow) rows.get(i)).getAdapter() : null;
+            if (videos != null && videos.size() > 0 && !((Video) videos.get(0)).isChapter) { // they have their own strip
                 groups.add((ListRow) rows.get(i));
             }
         }
