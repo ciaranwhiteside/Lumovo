@@ -1,5 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.tv.presenter;
 
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.ChannelColumns;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.ModernUi;
 import android.widget.LinearLayout;
 import android.annotation.SuppressLint;
@@ -47,7 +48,7 @@ public class ChannelCardPresenter extends LongClickPresenter {
                 ContextCompat.getColor(context, Helpers.getThemeAttr(context, R.attr.cardDefaultBackground));
         mDefaultTextColor =
                 ContextCompat.getColor(context, R.color.card_default_text);
-        mNewContentBackgroundColor =
+        mNewContentBackgroundColor = MainUIData.instance(context).isModernLook() ? mDefaultBackgroundColor : // has a dot
                 ContextCompat.getColor(context, R.color.dark_red);
         mSelectedBackgroundColor =
                 ContextCompat.getColor(context, Helpers.getThemeAttr(context, R.attr.cardSelectedBackground));
@@ -65,7 +66,9 @@ public class ChannelCardPresenter extends LongClickPresenter {
 
         if (MainUIData.instance(context).isModernLook()) {
             ((FrameLayout) container).setForeground(ContextCompat.getDrawable(context, R.drawable.modern_focus_outline));
-            int size = ModernUi.dp(context, 28);
+            container.setBackground(ModernUi.createChannelBackground(context));
+            ModernUi.setFont(container.findViewById(R.id.channel_title), R.font.archivo_medium);
+            int size = ModernUi.dp(context, 32);
             int gap = ModernUi.dp(context, 7);
             LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(size, size);
             params.setMargins(gap, gap, gap, gap);
@@ -118,6 +121,9 @@ public class ChannelCardPresenter extends LongClickPresenter {
         // We should setup props each time because object may be reused by the underlying RecyclerView
         textView.setBackgroundColor(video.hasNewContent ? mNewContentBackgroundColor : mDefaultBackgroundColor);
         textView.setTag(R.id.channel_new_content, video.hasNewContent ? true : null);
+        if (MainUIData.instance(context).isModernLook()) {
+            ModernUi.showNewVideos(textView, video.hasNewContent);
+        }
 
 
         ImageView imageView = viewHolder.view.findViewById(R.id.channel_image);
@@ -147,6 +153,10 @@ public class ChannelCardPresenter extends LongClickPresenter {
     }
 
     protected Pair<Integer, Integer> getCardDimensPx(Context context) {
+        if (MainUIData.instance(context).isModernLook()) {
+            return new Pair<>(ChannelColumns.getListWidth(context), -1);
+        }
+
         return GridFragmentHelper.getCardDimensPx(
                 context, R.dimen.channel_card_width,
                 R.dimen.channel_card_height,

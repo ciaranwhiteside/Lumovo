@@ -65,14 +65,14 @@ class TabScene extends SceneView {
     @Override
     void drawScene(Canvas canvas, String scene, float height) {
         if (mGround != null) {
-            mRect.set(0, 0, 320, 180);
+            mRect.set(0, 0, 320, height);
             mPaint.setAlpha(255);
             canvas.drawBitmap(mGround, null, mRect, mPaint);
         }
 
         switch (scene) {
             case "home": drawHome(canvas); break;
-            case "shorts": drawShorts(canvas); break;
+            case "shorts": drawShorts(canvas, height); break;
             case "trending": drawTrending(canvas); break;
             case "kids_home": drawKids(canvas); break;
             case "sports": drawSports(canvas); break;
@@ -104,19 +104,24 @@ class TabScene extends SceneView {
         comet(canvas, x + 1.5f, y + 2, 41 * zoom, 2.2f, 2, Color.WHITE);
     }
 
-    /** The next one, and the next one */
-    private void drawShorts(Canvas canvas) {
+    /** Swipe to the next one, and the next one. The only upright picture, as the videos of the tab. */
+    private void drawShorts(Canvas canvas, float height) {
         float position = steps(3);
-        for (int column = -1; column <= 1; column++) {
-            float width = column == 0 ? 88 : 66;
-            float height = width * 16 / 9;
-            float x = 160 + column * 96;
-            for (int i = -1; i <= 1; i++) {
-                int item = (int) Math.floor(position) + i;
-                float y = 90 + (item - position + (column == 0 ? 0 : .5f)) * (height + 10);
-                film(canvas, getFilm(item + column * 2), x - width / 2, y - height / 2, x + width / 2, y + height / 2, 9, 1.05f, column == 0 ? 255 : 90);
-            }
+        int first = (int) Math.floor(position);
+        for (int i = 0; i < 2; i++) {
+            float top = (first + i - position) * (height + 24);
+            film(canvas, getFilm(first + i), 0, top, 320, top + height, 0, 1.02f, 255);
         }
+
+        int[] icons = {R.drawable.modern_ic_like, R.drawable.modern_ic_chat, R.drawable.modern_ic_share};
+        for (int i = 0; i < icons.length; i++) {
+            float y = height - 226 + i * 72;
+            circle(canvas, 276, y, 27, 0x59000000);
+            icon(canvas, icons[i], 276, y, 30, Color.WHITE);
+        }
+        circle(canvas, 42, height - 82, 18, 0xE6FFFFFF);
+        box(canvas, 70, height - 88, 190, height - 76, 6, 0xE6FFFFFF);
+        box(canvas, 24, height - 48, 216, height - 37, 5.5f, 0x99FFFFFF);
     }
 
     /** Everything goes up */
@@ -421,7 +426,7 @@ class TabScene extends SceneView {
 
     // Pieces
 
-    private static int getFilm(int index) {
+    static int getFilm(int index) {
         return FILMS[Math.floorMod(index, FILMS.length)];
     }
 

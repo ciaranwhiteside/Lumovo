@@ -112,6 +112,13 @@ public class SceneView extends AppCompatImageView {
         invalidate();
     }
 
+    /** Stay on this frame */
+    void pause() {
+        if (mAnimator != null) {
+            mAnimator.cancel();
+        }
+    }
+
     public void stop() {
         if (mAnimator != null) {
             mAnimator.end();

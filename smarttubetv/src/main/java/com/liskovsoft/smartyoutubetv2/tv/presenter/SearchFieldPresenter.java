@@ -16,6 +16,7 @@ import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.ui.browse.video.GridFragmentHelper;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.ChannelColumns;
 import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
 
 public class SearchFieldPresenter extends Presenter {
@@ -100,6 +101,10 @@ public class SearchFieldPresenter extends Presenter {
     }
 
     private Pair<Integer, Integer> getCardDimensPx(Context context) {
+        if (MainUIData.instance(context).isModernLook()) {
+            return new Pair<>(ChannelColumns.getListWidth(context), -1);
+        }
+
         return GridFragmentHelper.getCardDimensPx(
                 context, R.dimen.channel_card_width,
                 R.dimen.channel_card_height,

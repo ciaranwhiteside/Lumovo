@@ -31,6 +31,8 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.data.BrowseSection;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.SettingsGroup;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
+import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
+import com.liskovsoft.smartyoutubetv2.tv.ui.browse.video.MultiVideoGridFragment;
 import com.liskovsoft.smartyoutubetv2.common.app.models.errors.ErrorFragmentData;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.BrowsePresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.BrowseView;
@@ -76,11 +78,13 @@ public class HomeFragment extends Fragment implements BrowseView, HomeNav.Listen
     private final Runnable mLoadStage = this::loadStage;
     /** Neither videos nor an error */
     private final Runnable mEndIfEmpty = () -> {
-        if (isEmpty()) {
+        if (isEmpty() && !(mShownFragment instanceof TabError)) {
             endLoading(0);
         }
     };
+    private final Runnable mCheckChannel = this::checkChannel;
     private int mRowsOffset;
+    private int mStageHeight;
 
     private HomeNav mNav;
     private FrameLayout mContent;
@@ -231,22 +235,46 @@ public class HomeFragment extends Fragment implements BrowseView, HomeNav.Listen
             return;
         }
 
-        int side = getResources().getDimensionPixelSize(R.dimen.modern_side);
         int stageTop = getResources().getDimensionPixelSize(R.dimen.modern_stage_top);
         int rowHeight = ModernUi.dp(getContext(), 208);
-        int stageHeight = Math.max(ModernUi.dp(getContext(), 90), Math.min(Math.round(width * 460 / 960f * 9 / 16), height - stageTop - rowHeight));
-        int stageWidth = stageHeight * 16 / 9;
+        mStageHeight = Math.max(ModernUi.dp(getContext(), 90), Math.min(Math.round(width * 460 / 960f * 9 / 16), height - stageTop - rowHeight));
+        mRowsOffset = stageTop + mStageHeight + ModernUi.dp(getContext(), 9) - getResources().getDimensionPixelSize(R.dimen.modern_header_height);
+        resizeStage();
+        mLoading.resize(getStageWidth(), mStageHeight, getInfoWidth());
+        updateState();
+    }
 
-        mStage.getLayoutParams().width = stageWidth;
-        mStage.getLayoutParams().height = stageHeight;
+    private void resizeStage() {
+        mStage.getLayoutParams().width = getStageWidth();
+        mStage.getLayoutParams().height = mStageHeight;
         mStage.requestLayout();
-        mInfo.getLayoutParams().width = width - stageWidth - side * 2 - ModernUi.dp(getContext(), 28);
-        mInfo.getLayoutParams().height = stageHeight;
+        mInfo.getLayoutParams().width = getInfoWidth();
+        mInfo.getLayoutParams().height = mStageHeight;
         mInfo.requestLayout();
         fitTitles();
-        mLoading.resize(stageWidth, stageHeight, mInfo.getLayoutParams().width);
-        mRowsOffset = stageTop + stageHeight + ModernUi.dp(getContext(), 9) - getResources().getDimensionPixelSize(R.dimen.modern_header_height);
-        updateState();
+    }
+
+    /** Upright in Shorts */
+    private int getStageWidth() {
+        boolean isUpright = mCurrent != null && mCurrent.getType() == BrowseSection.TYPE_SHORTS_GRID;
+        return isUpright ? mStageHeight * 9 / 16 : mStageHeight * 16 / 9;
+    }
+
+    private int getInfoWidth() {
+        return ((View) mStage.getParent()).getWidth() - getStageWidth()
+                - getResources().getDimensionPixelSize(R.dimen.modern_side) * 2 - ModernUi.dp(getContext(), 28);
+    }
+
+    /** Without videos the space next to the list would stay blank */
+    private void checkChannel() {
+        if (isSplit() && !mIsLoading && mShownFragment instanceof MultiVideoGridFragment && !((MultiVideoGridFragment) mShownFragment).hasVideos()) {
+            mLoading.showChannelMessage(MainUIData.instance(getContext()).isUploadsAutoLoadEnabled() ? R.string.channels_no_videos : R.string.channels_hint_load);
+        }
+    }
+
+    /** A list of channels and the videos of one of them, without the big picture */
+    private boolean isSplit() {
+        return mCurrent != null && mCurrent.getType() == BrowseSection.TYPE_MULTI_GRID;
     }
 
     private void setTone(Tone tone) {
@@ -257,21 +285,25 @@ public class HomeFragment extends Fragment implements BrowseView, HomeNav.Listen
     // Selected video
 
     private void onVideoSelected(Video video) {
-        if (mNav == null || mShownFragment instanceof ErrorDialogFragment) {
+        if (mNav == null || mShownFragment instanceof ErrorDialogFragment || mShownFragment instanceof TabError) {
             return;
         }
 
         boolean isNewSection = mIsLoading;
-        endLoading(STAGE_DELAY_MS + 300);
+        endLoading(isSplit() ? 1 : STAGE_DELAY_MS + 300);
 
         if (video != mVideo) {
             mVideo = video;
             if (isNewSection) {
                 mStageImage.setImageDrawable(null); // from the last section
+                resizeStage();
             }
             String title = video.getTitle() != null ? video.getTitle() : "";
             String channel = title.equals(ModernUi.getChannel(video)) ? "" : ModernUi.getChannel(video);
             String details = ModernUi.getDetails(video);
+            if (isSplit() && !video.hasVideo()) {
+                details = getString(MainUIData.instance(getContext()).isUploadsAutoLoadEnabled() ? R.string.channels_hint : R.string.channels_hint_load);
+            }
 
             setText(mTitle, title);
             setText(mChannel, channel);
@@ -327,9 +359,9 @@ public class HomeFragment extends Fragment implements BrowseView, HomeNav.Listen
                 && (!(mShownFragment instanceof RowsSupportFragment) || ((RowsSupportFragment) mShownFragment).getSelectedPosition() > 0);
 
         int heading = mShownFragment instanceof RowsSupportFragment ? ModernUi.dp(requireContext(), ROW_HEADING) : 0;
-        move(mContent, hasVideo && !isBrowsing ? mRowsOffset - heading : 0, 1);
+        move(mContent, hasVideo && !isBrowsing && !isSplit() ? mRowsOffset - heading : 0, 1);
         move(mNav, isBrowsing ? -mRowsOffset / 4f : 0, isBrowsing ? 0 : 1);
-        boolean isStageShown = hasVideo && !isBrowsing && !mIsLoading;
+        boolean isStageShown = hasVideo && !isBrowsing && !mIsLoading && !isSplit();
         move(mStage, isBrowsing ? -mRowsOffset : 0, isStageShown ? 1 : 0);
         move(mInfo, isBrowsing ? -mRowsOffset : 0, isStageShown ? 1 : 0);
         move(mHeader, isBrowsing ? 0 : mRowsOffset / 4f, isBrowsing ? 1 : 0);
@@ -354,7 +386,7 @@ public class HomeFragment extends Fragment implements BrowseView, HomeNav.Listen
             } else {
                 grid.setSelectedPositionSmooth(0);
             }
-        } else {
+        } else if (!(mShownFragment instanceof MultiVideoGridFragment) || !((MultiVideoGridFragment) mShownFragment).returnToChannels()) {
             mNav.requestTabFocus();
         }
     }
@@ -417,6 +449,9 @@ public class HomeFragment extends Fragment implements BrowseView, HomeNav.Listen
         mHandler.removeCallbacks(mEndIfEmpty);
         mProgressBarManager.hide(); // more videos of the last section
         mProgressBarManager.disableProgressBar();
+        if (mStageHeight > 0) {
+            mLoading.resize(getStageWidth(), mStageHeight, getInfoWidth());
+        }
         mLoading.show(section);
         mNav.setCurrentSection(section);
         mFactory.createFragment(new PageRow(new SectionHeaderItem(section)));
@@ -550,8 +585,20 @@ public class HomeFragment extends Fragment implements BrowseView, HomeNav.Listen
 
     @Override
     public void updateSection(VideoGroup group) {
-        show(mFactory.getCurrentFragment()); // restore after the error fragment
+        if (!group.isEmpty() || !(mShownFragment instanceof TabError)) { // the message stays while SmartTube tries again
+            show(mFactory.getCurrentFragment()); // restore after the error fragment
+        }
         mFactory.updateCurrentFragment(group);
+
+        if (isSplit() && group.getPosition() == 1) {
+            mHandler.removeCallbacks(mCheckChannel);
+            if (!group.isEmpty()) {
+                mLoading.hide(1);
+            } else if (group.getAction() == VideoGroup.ACTION_REPLACE) {
+                mLoading.showChannel();
+                mHandler.post(mProgressBarManager::hide);
+            }
+        }
     }
 
     @Override
@@ -576,14 +623,29 @@ public class HomeFragment extends Fragment implements BrowseView, HomeNav.Listen
 
     @Override
     public void showError(ErrorFragmentData data) {
+        if (isSplit() && !isEmpty()) { // only the videos of one channel
+            mHandler.removeCallbacks(mCheckChannel);
+            mLoading.showChannelMessage(R.string.channels_failed);
+            return;
+        }
+
+        if (mCurrent == null || mShownFragment instanceof TabError && ((TabError) mShownFragment).isSame(data)) {
+            return;
+        }
+
         mVideo = null;
-        endLoading(0);
-        show(new ErrorDialogFragment(data));
+        mIsLoading = true; // until SmartTube tries again with success
+        mLoading.showPicture(mCurrent);
+        show(new TabError(data, mCurrent, () -> openSection(mCurrent), getInfoWidth(), mStageHeight));
         updateState();
     }
 
     @Override
     public void focusOnContent() {
+        if (mContent != null && mContent.hasFocus()) {
+            return; // don't jump to its start
+        }
+
         mFocusOnContent = mContent != null && mContent.getChildCount() > 0 && !mContent.requestFocus(); // try again when it's ready
     }
 
@@ -595,11 +657,17 @@ public class HomeFragment extends Fragment implements BrowseView, HomeNav.Listen
 
     @Override
     public void showProgressBar(boolean show) {
+        if (show && mShownFragment instanceof TabError) { // SmartTube tries again
+            return;
+        }
+
         // Essential. Need to run on the main thread.
         mHandler.post(show ? mProgressBarManager::show : mProgressBarManager::hide);
         mHandler.removeCallbacks(mEndIfEmpty);
         if (!show) {
             mHandler.postDelayed(mEndIfEmpty, 1_000);
+            mHandler.removeCallbacks(mCheckChannel);
+            mHandler.postDelayed(mCheckChannel, 400);
         }
     }
 

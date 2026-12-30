@@ -60,6 +60,30 @@
     <string name="loading_blocked_channels">Getting the channels you blocked</string>
     <string name="loading_other">Loading videos</string>
     <string name="loading_slow">Still loading. This is taking longer than usual.</string>
+    <!-- Tabs without videos, by the name of their icon -->
+    <string name="empty_subscriptions">The newest videos of the channels you subscribe to appear here.</string>
+    <string name="empty_channels">The channels you subscribe to appear here.</string>
+    <string name="empty_history">Videos you watch appear here, if the watch history is turned on in your YouTube account.</string>
+    <string name="empty_playlist">Your playlists appear here.</string>
+    <string name="empty_my_videos">Videos you upload to YouTube appear here.</string>
+    <string name="empty_notification">New videos of channels whose bell you turned on appear here.</string>
+    <string name="empty_queue">Videos you line up appear here. Hold OK on a video to add it.</string>
+    <string name="empty_blocked_channels">Channels you block appear here.</string>
+    <string name="empty_other">YouTube sent no videos for this tab. Try again in a moment.</string>
+    <string name="empty_none">Nothing here yet.</string>
+    <string name="empty_signin">Sign in to see them.</string>
+    <string name="empty_other_signin">YouTube sent no videos for this tab. Signing in often helps.</string>
+    <string name="error_offline">Your TV can\'t reach YouTube. Check its internet connection, then try again.</string>
+    <string name="error_failed">YouTube didn\'t answer as expected. Try again in a moment.</string>
+    <string name="error_retry">Try again</string>
+    <string name="error_details">Show details</string>
+    <string name="error_details_hide">Hide details</string>
+    <!-- The Channels tab -->
+    <string name="channels_hint">Press OK to open the channel. Hold OK for more.</string>
+    <string name="channels_hint_load">Press OK to show its videos. Hold OK for more.</string>
+    <string name="channels_no_videos">This channel has no videos to show.</string>
+    <string name="channels_failed">The videos of this channel didn\'t load. Choose it again in a moment.</string>
+    <string name="channels_new_videos">%s, new videos</string>
     <!-- Inside the pictures of the settings -->
     <string name="picture_on">On</string>
     <string name="picture_skipped">Sponsor skipped</string>

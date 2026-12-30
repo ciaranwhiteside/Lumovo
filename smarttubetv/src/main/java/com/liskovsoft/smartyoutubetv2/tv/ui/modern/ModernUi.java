@@ -166,6 +166,25 @@ public class ModernUi {
     }
 
     /**
+     * The channel stays marked while its videos have the focus
+     */
+    public static Drawable createChannelBackground(Context context) {
+        StateListDrawable result = new StateListDrawable();
+        result.addState(new int[] {android.R.attr.state_activated}, createShape(context, 0x2EFFFFFF, 12));
+        result.addState(new int[0], createShape(context, Color.TRANSPARENT, 12));
+        return result;
+    }
+
+    public static void showNewVideos(TextView channel, boolean isNew) {
+        GradientDrawable dot = isNew ? createShape(channel.getContext(), 0xFFF43B5E, 4) : null;
+        if (isNew) {
+            dot.setSize(dp(channel.getContext(), 8), dp(channel.getContext(), 8));
+        }
+        channel.setCompoundDrawablesRelativeWithIntrinsicBounds(null, null, dot, null);
+        channel.setContentDescription(isNew ? channel.getContext().getString(R.string.channels_new_videos, channel.getText()) : null);
+    }
+
+    /**
      * Buttons that stay lit while they are on
      */
     public static Drawable createToggleBackground(Context context, Tone tone, float radiusDp) {
@@ -364,14 +383,16 @@ public class ModernUi {
         boolean isOriginal = video.videoId != null && !video.isShorts && video.altCardImageUrl == null
                 && MainUIData.instance(view.getContext()).getThumbQuality() == ClickbaitRemover.THUMB_QUALITY_DEFAULT;
         RequestBuilder<Bitmap> card = Glide.with(view).asBitmap().load(small);
-        view.setScaleType(video.isShorts ? ImageView.ScaleType.FIT_CENTER : ImageView.ScaleType.CENTER_CROP); // the whole portrait
+        boolean isUpright = view.getHeight() > view.getWidth();
+        boolean isWhole = video.isShorts && !isUpright;
+        view.setScaleType(isWhole ? ImageView.ScaleType.FIT_CENTER : ImageView.ScaleType.CENTER_CROP); // the whole portrait
 
         Glide.with(view)
                 .asBitmap()
                 .load(isOriginal ? "https://i.ytimg.com/vi/" + video.videoId + "/hq720.jpg" : small)
                 .format(DecodeFormat.PREFER_RGB_565)
-                .override(1280, 720)
-                .transform(video.isShorts ? new FitCenter() : new CenterCrop())
+                .override(isUpright ? 720 : 1280, isUpright ? 1280 : 720)
+                .transform(isWhole ? new FitCenter() : new CenterCrop())
                 .thumbnail(card)
                 .error(Glide.with(view).asBitmap().load(video.cardImageUrl))
                 .into(view);

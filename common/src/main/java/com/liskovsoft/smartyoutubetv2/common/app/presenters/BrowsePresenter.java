@@ -1224,6 +1224,10 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
                 return;
             }
 
+            if (isMultiGridChannelUploadsSection() && !getView().isEmpty()) {
+                return; // only one channel failed, don't jump back to the first one
+            }
+
             Utils.postDelayed(mRefreshSection, 30_000);
         }
     }

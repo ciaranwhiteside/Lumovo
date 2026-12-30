@@ -1,11 +1,18 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.browse.video;
 
+import android.content.Context;
+import android.graphics.Rect;
 import android.os.Bundle;
+import android.util.Pair;
+import android.view.KeyEvent;
 import android.view.View;
 import android.widget.Toast;
 
 import androidx.annotation.Nullable;
+import androidx.annotation.NonNull;
+import androidx.leanback.widget.BrowseFrameLayout;
 import androidx.leanback.widget.ClassPresenterSelector;
+import androidx.leanback.widget.ObjectAdapter;
 import androidx.leanback.widget.OnItemViewClickedListener;
 import androidx.leanback.widget.OnItemViewSelectedListener;
 import androidx.leanback.widget.Presenter;
@@ -13,6 +20,7 @@ import androidx.leanback.widget.Row;
 import androidx.leanback.widget.RowPresenter;
 import androidx.leanback.widget.VerticalGridPresenter;
 import androidx.leanback.widget.VerticalGridView;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
@@ -34,6 +42,7 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.browse.interfaces.VideoSection;
 import com.liskovsoft.smartyoutubetv2.tv.ui.common.LeanbackActivity;
 import com.liskovsoft.smartyoutubetv2.tv.ui.common.UriBackgroundManager;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.fragments.MultiGridFragment;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.ChannelColumns;
 import com.liskovsoft.smartyoutubetv2.tv.util.ViewUtil;
 
 import java.util.ArrayList;
@@ -61,7 +70,12 @@ public class MultiVideoGridFragment extends MultiGridFragment implements VideoSe
 
         mMainPresenter = getMainPresenter();
         mCardPresenter1 = new ChannelCardPresenter();
-        mCardPresenter2 = new VideoCardPresenter();
+        mCardPresenter2 = !getMainUIData().isModernLook() ? new VideoCardPresenter() : new VideoCardPresenter() {
+            @Override
+            protected Pair<Integer, Integer> getCardDimensPx(Context context) {
+                return ChannelColumns.getVideoSize(context);
+            }
+        };
         mBackgroundManager = ((LeanbackActivity) getActivity()).getBackgroundManager();
         mVideoGridScale = MainUIData.instance(getActivity()).getVideoGridScale();
 
@@ -79,6 +93,76 @@ public class MultiVideoGridFragment extends MultiGridFragment implements VideoSe
         super.onViewCreated(view, savedInstanceState);
 
         removePadding();
+
+        ((BrowseFrameLayout) view.findViewById(R.id.grid_frame)).setOnChildFocusListener(new BrowseFrameLayout.OnChildFocusListener() {
+            @Override
+            public boolean onRequestFocusInDescendants(int direction, Rect previouslyFocusedRect) {
+                return false;
+            }
+
+            @Override
+            public void onRequestChildFocus(View child, View focused) {
+                updateSelection();
+            }
+        });
+
+        getBrowseGrid1().setOnKeyInterceptListener(event -> { // otherwise the focus disappears in the empty grid
+            boolean isRtl = view.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
+            return isEmpty2() && event.getKeyCode() == (isRtl ? KeyEvent.KEYCODE_DPAD_LEFT : KeyEvent.KEYCODE_DPAD_RIGHT);
+        });
+
+        getBrowseGrid1().addOnChildAttachStateChangeListener(new RecyclerView.OnChildAttachStateChangeListener() {
+            @Override
+            public void onChildViewAttachedToWindow(@NonNull View view) {
+                markIfOpen(view); // Leanback marks all of them
+            }
+
+            @Override
+            public void onChildViewDetachedFromWindow(@NonNull View view) {
+                // NOP
+            }
+        });
+    }
+
+    /**
+     * The heading and the colours belong to what has the focus: a channel or a video.
+     * The channel stays marked while its videos have it.
+     */
+    private void updateSelection() {
+        VerticalGridView channels = getBrowseGrid1();
+        VerticalGridView videos = getBrowseGrid2();
+
+        if (channels == null || videos == null) {
+            return;
+        }
+
+        for (int i = 0; i < channels.getChildCount(); i++) {
+            markIfOpen(channels.getChildAt(i));
+        }
+
+        boolean isVideo = videos.hasFocus();
+        ObjectAdapter adapter = isVideo ? mGridAdapter2 : mGridAdapter1;
+        int position = (isVideo ? videos : channels).getSelectedPosition();
+        Object item = position >= 0 && position < adapter.size() ? adapter.get(position) : null;
+        if (item instanceof Video) {
+            mBackgroundManager.setBackgroundFrom((Video) item);
+        }
+    }
+
+    private void markIfOpen(View channel) {
+        VerticalGridView channels = getBrowseGrid1();
+        channel.setActivated(getBrowseGrid2().hasFocus() && channels.getChildAdapterPosition(channel) == channels.getSelectedPosition());
+    }
+
+    public boolean hasVideos() {
+        return !isEmpty2();
+    }
+
+    /**
+     * @return false if the videos don't have the focus
+     */
+    public boolean returnToChannels() {
+        return getBrowseGrid2() != null && getBrowseGrid2().hasFocus() && getBrowseGrid1().requestFocus();
     }
 
     @Override
@@ -222,7 +306,7 @@ public class MultiVideoGridFragment extends MultiGridFragment implements VideoSe
         VerticalGridPresenter presenter2 = new CustomVerticalGridPresenter(R.layout.lb_vertical_grid2, R.id.browse_grid2, getMainUIData().isModernLook());
         presenter2.enableChildRoundedCorners(getMainUIData().isUiTweakEnabled(MainUIData.UI_TWEAK_ROUNDED_CORNERS));
         int maxColsNum = GridFragmentHelper.getMaxColsNum(getContext(), R.dimen.card_width, mVideoGridScale);
-        presenter2.setNumberOfColumns(Math.max(maxColsNum, 1) - 1);
+        presenter2.setNumberOfColumns(getMainUIData().isModernLook() ? ChannelColumns.getVideoColumns(getContext()) : Math.max(maxColsNum, 1) - 1);
 
         setGridPresenter1(presenter1);
         setGridPresenter2(presenter2);
@@ -432,6 +516,7 @@ public class MultiVideoGridFragment extends MultiGridFragment implements VideoSe
         public void onItemSelected(Presenter.ViewHolder itemViewHolder, Object item,
                                    RowPresenter.ViewHolder rowViewHolder, Row row) {
             if (item instanceof Video) {
+                updateSelection();
                 mMainPresenter.onVideoItemSelected((Video) item);
 
                 // Not working: Exception: Cannot call this method while RecyclerView is computing a layout
@@ -448,7 +533,7 @@ public class MultiVideoGridFragment extends MultiGridFragment implements VideoSe
         public void onItemSelected(Presenter.ViewHolder itemViewHolder, Object item,
                                    RowPresenter.ViewHolder rowViewHolder, Row row) {
             if (item instanceof Video) {
-                mBackgroundManager.setBackgroundFrom((Video) item);
+                updateSelection();
 
                 checkScrollEnd((Video) item);
             }
