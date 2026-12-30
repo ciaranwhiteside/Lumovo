@@ -86,6 +86,8 @@ public class HomeFragment extends Fragment implements BrowseView, HomeNav.Listen
     private final Runnable mCheckChannel = this::checkChannel;
     private int mRowsOffset;
     private int mStageHeight;
+    /** Without a connection it's there before the sizes are known */
+    private ErrorFragmentData mEarlyError;
 
     private HomeNav mNav;
     private FrameLayout mContent;
@@ -244,6 +246,11 @@ public class HomeFragment extends Fragment implements BrowseView, HomeNav.Listen
         resizeStage();
         mLoading.resize(getStageWidth(), mStageHeight, getInfoWidth());
         updateState();
+
+        if (mEarlyError != null) {
+            showError(mEarlyError);
+            mEarlyError = null;
+        }
     }
 
     private void resizeStage() {
@@ -625,6 +632,11 @@ public class HomeFragment extends Fragment implements BrowseView, HomeNav.Listen
 
     @Override
     public void showError(ErrorFragmentData data) {
+        if (mStageHeight == 0) {
+            mEarlyError = data;
+            return;
+        }
+
         if (isSplit() && !isEmpty()) { // only the videos of one channel
             mHandler.removeCallbacks(mCheckChannel);
             mLoading.showChannelMessage(R.string.channels_failed);

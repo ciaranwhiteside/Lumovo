@@ -9,6 +9,9 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.BasePlayerController;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerUI;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.service.VideoStateService.State;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionCategory;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
@@ -19,6 +22,8 @@ import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.youtubeapi.service.internal.MediaServiceData;
 
 import javax.annotation.Nullable;
+
+import java.util.List;
 
 public class VideoStateController extends BasePlayerController {
     private static final String TAG = VideoStateController.class.getSimpleName();
@@ -345,13 +350,23 @@ public class VideoStateController extends BasePlayerController {
     }
 
     private void onSpeedLongClicked(boolean enabled) {
+        showSpeedDialog(true);
+    }
+
+    private void showSpeedDialog(boolean isShort) {
         fitVideoIntoDialog();
 
         AppDialogPresenter settingsPresenter = AppDialogPresenter.instance(getContext());
 
         // suppose live stream if buffering near the end
         // boolean isStream = Math.abs(player.getDuration() - player.getCurrentPosition()) < 10_000;
-        settingsPresenter.appendCategory(AppDialogUtil.createSpeedListCategory(getContext(), getPlayer()));
+        OptionCategory speeds = AppDialogUtil.createSpeedListCategory(getContext(), getPlayer());
+        if (isShort) {
+            List<OptionItem> options = SpeedOptions.shorten(speeds.options);
+            options.add(UiOptionItem.from(getContext().getString(R.string.speed_more), option -> showSpeedDialog(false), false, QualityOptions.MORE));
+            speeds = OptionCategory.from(speeds.id, speeds.type, speeds.title, options);
+        }
+        settingsPresenter.appendCategory(speeds);
 
         settingsPresenter.showDialog(getContext().getString(R.string.video_speed), () -> {
             State state = getStateService().getByVideoId(getVideo() != null ? getVideo().videoId : null);

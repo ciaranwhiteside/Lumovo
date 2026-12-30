@@ -114,7 +114,8 @@ public class OptionsPage extends Fragment {
         }
         Adapter adapter = new Adapter();
         mList.setAdapter(adapter);
-        page.addView(mList, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, isFloating ? getListHeight(adapter) : 0, isFloating ? 0 : 1));
+        View header = page.getChildAt(0); // null without a title
+        page.addView(mList, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, isFloating ? getListHeight(adapter, header) : 0, isFloating ? 0 : 1));
         mList.setSelectedPosition(mPosition != -1 ? mPosition : getSelectedPosition());
         return page;
     }
@@ -143,9 +144,13 @@ public class OptionsPage extends Fragment {
     /**
      * Floating options are only as high as needed
      */
-    private int getListHeight(Adapter adapter) {
+    private int getListHeight(Adapter adapter, View header) {
         int result = mList.getPaddingTop() + mList.getPaddingBottom();
-        int max = getResources().getDisplayMetrics().heightPixels - dp(24 * 2 + 73);
+        int max = getResources().getDisplayMetrics().heightPixels - dp(24 * 2);
+        if (header != null) {
+            header.measure(View.MeasureSpec.makeMeasureSpec(dp(OptionsFragment.FLOAT_WIDTH), View.MeasureSpec.EXACTLY), View.MeasureSpec.UNSPECIFIED);
+            max -= header.getMeasuredHeight();
+        }
         int width = dp(OptionsFragment.FLOAT_WIDTH) - mList.getPaddingLeft() - mList.getPaddingRight();
 
         for (int i = 0; i < adapter.getItemCount() && result < max; i++) {
@@ -319,6 +324,18 @@ public class OptionsPage extends Fragment {
             holder.isChecked = null;
 
             holder.title.setText(item != null ? item.getTitle() : category.title);
+            if (mVideo != null) {
+                int menuIcon = OptionHelp.getIcon(getActivity(), holder.title.getText());
+                holder.title.setCompoundDrawablePadding(dp(12));
+                holder.title.setCompoundDrawablesRelative(ModernUi.createIcon(getActivity(), menuIcon, 20, ModernUi.createButtonText()), null, null, null);
+            }
+            if (mCategory == null) {
+                holder.itemView.setOnFocusChangeListener((v, hasFocus) -> {
+                    if (hasFocus) {
+                        getOptions().showHelp(category.title);
+                    }
+                });
+            }
             holder.description.setText(description);
             holder.description.setVisibility(TextUtils.isEmpty(description) ? View.GONE : View.VISIBLE);
             holder.value.setText(item == null ? getValue(category) : "");
@@ -356,7 +373,7 @@ public class OptionsPage extends Fragment {
                 for (OptionItem item : category.options) {
                     count += item.isSelected() ? 1 : 0;
                 }
-                return count + "/" + category.options.size();
+                return count > 0 ? getString(R.string.options_on, count) : getString(R.string.options_none);
             }
 
             return "";

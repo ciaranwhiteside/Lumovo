@@ -728,6 +728,10 @@ public class VideoPlayerGlue extends MaxControlsVideoPlayerGlue<PlayerAdapter> i
         if (id == R.id.lb_control_high_quality && getQualityInfo() != null && !getQualityInfo().isEmpty()) {
             return getQualityInfo().split("/")[0];
         }
+        if (getVideo() != null) {
+            return id == R.id.action_thumbs_up ? getVideo().likeCount :
+                    id == R.id.action_thumbs_down ? getVideo().dislikeCount : null;
+        }
         return null;
     }
 

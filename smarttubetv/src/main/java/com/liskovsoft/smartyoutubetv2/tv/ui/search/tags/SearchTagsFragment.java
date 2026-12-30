@@ -2,6 +2,7 @@ package com.liskovsoft.smartyoutubetv2.tv.ui.search.tags;
 
 import android.widget.EditText;
 import android.os.Bundle;
+import android.view.ViewGroup;
 import android.speech.SpeechRecognizer;
 import android.text.TextUtils;
 
@@ -23,6 +24,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.SearchPresenter;
 import com.liskovsoft.smartyoutubetv2.common.misc.CrashRestorer;
 import com.liskovsoft.smartyoutubetv2.common.prefs.SearchData;
 import com.liskovsoft.smartyoutubetv2.tv.adapter.VideoGroupObjectAdapter;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.SearchHint;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.ShortsCardPresenter;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.VideoCardPresenter;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.base.OnItemLongPressedListener;
@@ -45,6 +47,7 @@ public class SearchTagsFragment extends SearchTagsFragmentBase {
     private SearchData mSearchData;
     private boolean mIsFragmentCreated;
     private CrashRestorer mCrashRestorer;
+    private SearchHint mHint;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -88,6 +91,16 @@ public class SearchTagsFragment extends SearchTagsFragmentBase {
     public void onActivityCreated(@Nullable Bundle savedInstanceState) {
         super.onActivityCreated(savedInstanceState);
 
+        mHint = new SearchHint(getContext());
+        mHint.attach((ViewGroup) getView());
+        getResultsAdapter().registerObserver(new ObjectAdapter.DataObserver() {
+            @Override
+            public void onChanged() {
+                updateHint();
+            }
+        });
+        updateHint();
+
         mSearchPresenter.onViewInitialized();
 
         // Restore state after crash
@@ -122,6 +135,26 @@ public class SearchTagsFragment extends SearchTagsFragmentBase {
         update(group);
 
         freeze(false);
+    }
+
+    @Override
+    public void showProgressBar(boolean show) {
+        super.showProgressBar(show);
+        if (mHint != null) {
+            mHint.setLoading(show);
+            updateHint();
+        }
+    }
+
+    @Override
+    public void showSearchError(String error) {
+        mSearchQuery = null; // the same words can be searched again
+        mHint.setError(error, getSearchText());
+        updateHint();
+    }
+
+    private void updateHint() {
+        mHint.update(findResultsIndex() != -1, mSearchQuery, getSearchText());
     }
 
     @Override

@@ -995,13 +995,9 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
     }
 
     private String createModernSubtitle(Video video) {
-        String space = String.valueOf(Helpers.NON_BREAKING_SPACE);
-        return ModernUi.join(ModernUi.getChannel(video), ModernUi.getDetails(video, video.getSecondTitleFull()),
-                video.isLive ? getString(R.string.badge_live) : null,
-                video.likeCount != null ? video.likeCount + space + Helpers.THUMB_UP : null,
-                video.dislikeCount != null ? video.dislikeCount + space + Helpers.THUMB_DOWN : null,
-                video.commentCount != null ? video.commentCount + space + Helpers.SPEECH_BALLOON : null,
-                video.subscriberCount);
+        // The other counts are on their buttons
+        return ModernUi.join(ModernUi.getChannel(video), video.subscriberCount, ModernUi.getDetails(video, video.getSecondTitleFull()),
+                video.isLive ? getString(R.string.badge_live) : null);
     }
 
     private CharSequence createNextTitle(Video video) {

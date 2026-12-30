@@ -36,6 +36,13 @@ instead of sitting next to it, and keeps receiving SmartTube's fixes without man
   that explains the most (`SceneView`). Categories that SmartTube adds later get a picture with their icon.
   "Subtitles" previews the real subtitles on the last video. During playback the same options float over the video. Settings that need a restart do it by themselves when the user
   leaves them, unless a video is playing.
+  The explanation follows the focused option. SmartTube's options have only a title, so the explanations and the icons of
+  the hold-OK menu are found by it (`OptionHelp`). Technical names have plain English ones in the strings of `stlumovo`.
+- **Search** never shows a blank screen: it says what can be typed or spoken, that nothing was found, or that the TV
+  isn't connected (`SearchHint`).
+- **Without a connection** every tab says so. SmartTube often has no error then, so the network of the TV is asked.
+- **Counts in the player** are on their buttons, not in the line under the title. The speed list starts with eight common
+  speeds and the current one (`SpeedOptions`); "More speeds" has the others.
 - **Shorts:** Up and Down go to the previous and the next one (a setting of SmartTube, on by default here).
 - **Remote:** Left from Search goes around to the account and the settings. Pausing with the Pause key shows
   the controls.

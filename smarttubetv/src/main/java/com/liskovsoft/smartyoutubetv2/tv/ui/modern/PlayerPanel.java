@@ -574,7 +574,8 @@ public class PlayerPanel extends FrameLayout implements BrowseView, VideoListAda
                 TextView tile = mControlsBox.findViewById(id);
                 if (tile != null) {
                     boolean isOn = mControls.isOn(id);
-                    tile.setText(mControls.getLabel(id));
+                    String value = mControls.getValue(id);
+                    tile.setText(value != null ? mControls.getLabel(id) + "\n" + value : mControls.getLabel(id));
                     tile.setTextColor(ModernUi.createButtonText(isOn ? mTone.dark : ModernUi.TEXT));
                     tile.setSelected(isOn); // lit, and spoken by TalkBack
                     tile.setAlpha(mControls.isDisabled(id) ? .5f : 1);

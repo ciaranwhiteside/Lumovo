@@ -144,6 +144,10 @@ public abstract class MaxControlsVideoPlayerGlue<T extends PlayerAdapter>
         mVideo = video;
     }
 
+    protected Video getVideo() {
+        return mVideo;
+    }
+
     @Override
     public void play() {
         super.play();

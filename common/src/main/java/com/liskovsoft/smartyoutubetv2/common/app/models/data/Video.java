@@ -296,7 +296,7 @@ public final class Video {
     }
 
     public String getTitle() {
-        return deArrowTitle != null ? deArrowTitle : title;
+        return deArrowTitle != null ? deArrowTitle : title != null ? title : metadataTitle; // opened by a link: no title of its own
     }
 
     public String getTitleFull() {
@@ -317,7 +317,8 @@ public final class Video {
     }
 
     public String getCardImageUrl() {
-        return altCardImageUrl != null ? altCardImageUrl : cardImageUrl;
+        return altCardImageUrl != null ? altCardImageUrl : cardImageUrl != null || videoId == null ? cardImageUrl :
+                "https://i.ytimg.com/vi/" + videoId + "/mqdefault.jpg";
     }
 
     public String getAuthor() {

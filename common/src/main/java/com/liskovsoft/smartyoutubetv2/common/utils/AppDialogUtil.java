@@ -771,7 +771,7 @@ public class AppDialogUtil {
         for (float speed : data.isLongSpeedListEnabled() ? Utils.SPEED_LIST_LONG :
                 data.isExtraLongSpeedListEnabled() ? Utils.SPEED_LIST_EXTRA_LONG : Utils.SPEED_LIST_SHORT) {
             items.add(UiOptionItem.from(
-                    String.valueOf(speed),
+                    speed == 1f ? context.getString(R.string.speed_normal) : Helpers.formatFloat(speed) + "\u00D7",
                     optionItem -> {
                         if (playbackController != null) {
                             //playerData.setSpeed(playbackController.getVideo().channelId, speed);
@@ -780,7 +780,7 @@ public class AppDialogUtil {
                             playerData.setSpeed(speed);
                         }
                     },
-                    (playbackController != null ? playbackController.getSpeed() : playerData.getSpeed()) == speed));
+                    (playbackController != null ? playbackController.getSpeed() : playerData.getSpeed()) == speed, speed));
         }
 
         return OptionCategory.from(PLAYER_SPEED_LIST_ID, OptionCategory.TYPE_RADIO_LIST, context.getString(R.string.video_speed), items);

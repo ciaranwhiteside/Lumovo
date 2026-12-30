@@ -193,6 +193,7 @@ public class SearchPresenter extends BasePresenter<SearchView> implements VideoG
                         error -> {
                             Log.e(TAG, "loadSearchData error: %s", error.getMessage());
                             if (getView() != null) {
+                                getView().showSearchError(error.toString());
                                 getView().showProgressBar(false);
                             }
                         },

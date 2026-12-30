@@ -44,12 +44,11 @@ public class ChatItemMessage implements IMessage {
         if (commentItem.getMessage() != null && !commentItem.getMessage().trim().isEmpty()) {
             CharSequence header = ServiceHelper.combineItems(
                     " " + Video.TERTIARY_TEXT_DELIM + " ",
-                    commentItem.getAuthorName(),
                     commentItem.getLikeCount() != null ? String.format("%s %s", commentItem.getLikeCount(), Helpers.THUMB_UP) : null,
                     commentItem.getPublishedDate(),
                     commentItem.getReplyCount(),
                     commentItem.isLiked() ? String.format("(%s)", context.getString(R.string.you_liked)) : null);
-            message.mText = TextUtils.concat(Utils.bold(header), "\n", Utils.createSmallNewLine(), commentItem.getMessage());
+            message.mText = TextUtils.concat(Utils.bold(Helpers.firstNonNull(commentItem.getAuthorName(), "")), "  ", header != null ? header : "", "\n", Utils.createSmallNewLine(), commentItem.getMessage());
         }
         message.mAuthor = ChatItemAuthor.from(commentItem);
         message.mCreatedAt = new Date();

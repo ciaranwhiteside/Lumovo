@@ -1,9 +1,12 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.modern;
 
 import androidx.core.view.ViewCompat;
+import android.animation.ObjectAnimator;
 import android.app.Fragment;
 import android.app.FragmentManager;
 import android.content.Context;
+import android.content.res.ColorStateList;
+import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
@@ -192,6 +195,11 @@ public class OptionsFragment extends AppDialogFragment {
 
         mContainer.setLayoutParams(params);
         mContainer.setBackground(background);
+        if (frame == FRAME_PANEL && !mIsOverVideo) { // the menu belongs to one of the videos behind it
+            Drawable scrim = new ColorDrawable(0x99000000);
+            ((View) mContainer.getParent()).setBackground(scrim);
+            ObjectAnimator.ofInt(scrim, "alpha", 0, 0x99).setDuration(260).start();
+        }
         ViewCompat.setElevation(mContainer, 0); // its shadow is square
 
         if (isFirst && frame != FRAME_SETTINGS) {
@@ -448,8 +456,35 @@ public class OptionsFragment extends AppDialogFragment {
         return id != 0 ? getString(id) : "";
     }
 
+    /** What the focused option does, next to the settings */
+    void showHelp(CharSequence title) {
+        if (mIsSettings && mCurrent != -1) {
+            int text = OptionHelp.getText(getActivity(), title);
+            mDescription.setText(text != 0 ? getString(text) : getDescription(mItems.get(mCurrent)));
+        }
+    }
+
     private String getIconName(SettingsItem item) {
         return item.imageResId > 0 ? getResources().getResourceEntryName(item.imageResId) : "";
+    }
+
+    private int getIcon(SettingsItem item) {
+        switch (getIconName(item)) {
+            case "settings_account": return R.drawable.modern_ic_chan;
+            case "settings_cast": return R.drawable.modern_ic_cast;
+            case "settings_language": return R.drawable.modern_ic_globe;
+            case "settings_app": return R.drawable.modern_ic_gear;
+            case "settings_main_ui": return R.drawable.modern_ic_layout;
+            case "settings_player": return R.drawable.modern_ic_play;
+            case "settings_afr": return R.drawable.modern_ic_afr;
+            case "settings_subtitles": return R.drawable.modern_ic_cc;
+            case "settings_search": return R.drawable.modern_ic_search;
+            case "settings_block": return R.drawable.modern_ic_skip;
+            case "settings_dearrow": return R.drawable.modern_ic_eye;
+            case "settings_backup": return R.drawable.modern_ic_cloud;
+            case "settings_about": return R.drawable.modern_ic_info;
+            default: return item.imageResId > 0 ? item.imageResId : R.drawable.modern_ic_gear; // added by SmartTube later
+        }
     }
 
     private void openItem(int position, boolean enter) {
@@ -529,6 +564,7 @@ public class OptionsFragment extends AppDialogFragment {
     }
 
     private void focusRail() {
+        showHelp(null);
         setRailFocused(true);
         mRail.requestFocus();
     }
@@ -581,7 +617,10 @@ public class OptionsFragment extends AppDialogFragment {
             TextView view = (TextView) holder.itemView;
             view.setText(mItems.get(position).title);
             ModernUi.setFont(view, position == mCurrent ? R.font.archivo_bold : R.font.archivo_medium);
-            view.setTextColor(position == mCurrent ? ModernUi.TEXT : ModernUi.TEXT_SOFT);
+            ColorStateList color = ColorStateList.valueOf(position == mCurrent ? ModernUi.TEXT : ModernUi.TEXT_SOFT);
+            view.setTextColor(color);
+            view.setCompoundDrawablePadding(dp(12));
+            view.setCompoundDrawablesRelative(ModernUi.createIcon(getActivity(), getIcon(mItems.get(position)), 20, color), null, null, null);
         }
 
         @Override

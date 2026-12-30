@@ -823,7 +823,9 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
             remainingTimeMs = applySpeedCorrection(remainingTimeMs);
 
             if (mEndingTime != null) {
-                if (mPlayerData.isRemainingTimeEnabled()) {
+                if (mTotalTimeInMs <= 0) { // not known yet or can't be played
+                    mEndingTime.setVisibility(View.GONE);
+                } else if (mPlayerData.isRemainingTimeEnabled()) {
                     formatTime(remainingTimeMs, mTempBuilder);
                     mEndingTime.setText(String.format(mRemainingTimeFormat, mTempBuilder.toString()));
                     mEndingTime.setVisibility(View.VISIBLE);

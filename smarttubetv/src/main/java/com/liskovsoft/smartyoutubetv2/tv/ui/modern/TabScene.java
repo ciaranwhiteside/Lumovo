@@ -7,6 +7,7 @@ import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
+import android.graphics.Path;
 
 import androidx.annotation.DrawableRes;
 
@@ -22,6 +23,7 @@ class TabScene extends SceneView {
     private static final int TEAL = 0xFF5FD3C4;
     private static final int VIOLET = 0xFF9B7BFF;
     private Bitmap mGround;
+    private final Path mLens = new Path();
 
     TabScene(Context context) {
         super(context);
@@ -54,6 +56,7 @@ class TabScene extends SceneView {
             case "playlist": return new int[] {0xFF44307A, 0xFF150F2C};
             case "notification": return new int[] {0xFF7A4B16, 0xFF2A160A};
             case "queue": return new int[] {0xFF1D4E63, 0xFF0A1C28};
+            case "search": return new int[] {0xFF1B2540, 0xFF090D18};
             case "home":
             case "kids_home":
             case "live":
@@ -88,6 +91,7 @@ class TabScene extends SceneView {
             case "my_videos": drawCamera(canvas); break;
             case "notification": drawNotifications(canvas); break;
             case "queue": drawQueue(canvas); break;
+            case "search": drawSearch(canvas); break;
             default: drawOther(canvas);
         }
     }
@@ -413,6 +417,32 @@ class TabScene extends SceneView {
                 box(canvas, x + 9, bottom - 4, x + width - 9, bottom, 2, 0x66FFFFFF);
                 box(canvas, x + 9, bottom - 4, x + 9 + (width - 18) * Math.min(1, .06f + play / .72f), bottom, 2, Color.WHITE);
             }
+        }
+    }
+
+    /** A magnifier passes over dim pictures and lights up one after the other */
+    private void drawSearch(Canvas canvas) {
+        drawFilmWall(canvas, 70);
+        float x = 160 + 74 * swing(0);
+        float y = 88 + 22 * swing(.25f);
+        mLens.reset();
+        mLens.addCircle(x, y, 38, Path.Direction.CW);
+        canvas.save();
+        canvas.clipPath(mLens);
+        canvas.scale(1.18f, 1.18f, x, y);
+        drawFilmWall(canvas, 255);
+        canvas.restore();
+        ring(canvas, x, y, 38, 5, Color.WHITE);
+        mPaint.setStrokeCap(Paint.Cap.ROUND);
+        mPaint.setStrokeWidth(9);
+        canvas.drawLine(x + 30, y + 30, x + 52, y + 52, mPaint);
+    }
+
+    private void drawFilmWall(Canvas canvas, int visible) {
+        for (int i = 0; i < 6; i++) {
+            float left = 16 + i % 3 * 98;
+            float top = 28 + i / 3 * 66;
+            film(canvas, getFilm(i), left, top, left + 92, top + 58, 7, 1.02f, visible);
         }
     }
 

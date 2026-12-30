@@ -312,7 +312,7 @@ public class ModernUi {
         List<String> result = new ArrayList<>();
         String channel = getChannel(video).replaceAll(BIDI_MARKS, "");
         for (String part : second.toString().replaceAll(BIDI_MARKS, "").split("•|[\\s\u00A0]{2,}")) {
-            part = part.replace('\u00A0', ' ').trim();
+            part = part.replace('\u00A0', ' ').trim().replaceFirst("^Published on ", "");
             if (part.matches("[\\d.,]+([KMBkm]|bn)") && Locale.getDefault().getLanguage().equals("en")) {
                 part += " views"; // some of the lists of YouTube leave it out
             }

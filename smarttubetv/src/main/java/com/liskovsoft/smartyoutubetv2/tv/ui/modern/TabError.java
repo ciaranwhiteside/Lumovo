@@ -2,6 +2,8 @@ package com.liskovsoft.smartyoutubetv2.tv.ui.modern;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
+import android.net.ConnectivityManager;
+import android.net.NetworkInfo;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.LayoutInflater;
@@ -76,11 +78,11 @@ public class TabError extends Fragment {
         LinearLayout buttons = new LinearLayout(context);
         texts.addView(buttons);
 
-        if (mData.getActionText() != null) {
+        if (mData.getActionText() != null && !isDisconnected(context)) {
             addButton(buttons, mData.getActionText(), v -> mData.onAction());
         }
 
-        if (!(mData instanceof SignInError) || getEmptyText(context) == 0) { // otherwise signing in is what helps
+        if (!(mData instanceof SignInError) || getEmptyText(context) == 0 || isDisconnected(context)) { // otherwise signing in is what helps
             addButton(buttons, getString(R.string.error_retry), v -> mRetry.run());
         }
 
@@ -135,8 +137,12 @@ public class TabError extends Fragment {
     private String getMessage(Context context) {
         String error = getTechnicalError(mData);
 
+        if (isOffline(error) || isDisconnected(context)) {
+            return getString(R.string.error_offline);
+        }
+
         if (error != null) {
-            return getString(isOffline(error) ? R.string.error_offline : R.string.error_failed);
+            return getString(R.string.error_failed);
         }
 
         if (mData.getActionText() != null && !(mData instanceof SignInError)) {
@@ -164,7 +170,13 @@ public class TabError extends Fragment {
         return data.getActionText() != null || message == null || message.equals(getString(R.string.msg_cant_load_content)) ? null : message;
     }
 
+    /** SmartTube often has no error, only no videos */
+    static boolean isDisconnected(Context context) {
+        NetworkInfo network = ((ConnectivityManager) context.getSystemService(Context.CONNECTIVITY_SERVICE)).getActiveNetworkInfo();
+        return network == null || !network.isConnected();
+    }
+
     static boolean isOffline(String error) {
-        return Helpers.containsAny(error, "UnknownHostException", "ConnectException", "SocketTimeoutException", "NoRouteToHostException");
+        return error != null && Helpers.containsAny(error, "UnknownHostException", "ConnectException", "SocketTimeoutException", "NoRouteToHostException");
     }
 }
