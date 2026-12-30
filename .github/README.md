@@ -7,13 +7,21 @@
 </p>
 
 Lumovo is [SmartTube](https://github.com/yuliskov/SmartTube) for Android TV with a new interface. Everything
-underneath, from the player to SponsorBlock, is SmartTube, made by yuliskov and its contributors.
+underneath is SmartTube, made by yuliskov and its contributors.
 
-| Home | Player |
+![Moving through the subscriptions: the selected video gets larger and the screen takes on its colours](../docs/screenshots/browse.gif)
+
+Browse other videos while one plays:
+
+![The controls appear, then a panel with the next videos slides in beside the playing video](../docs/screenshots/watch.gif)
+
+| Large previews | Player |
 |---|---|
-| ![Home screen: a large preview of the selected video above rows of videos](../docs/screenshots/home.jpg) | ![Player: one row of buttons under the video](../docs/screenshots/player.jpg) |
-| **Channels** | **Browse while a video plays** |
-| ![Channels: a list of channels next to the videos of the selected one](../docs/screenshots/channels.jpg) | ![A panel with the next videos beside the playing video](../docs/screenshots/browse.jpg) |
+| ![A large preview of a video above rows of videos](../docs/screenshots/home.jpg) | ![One row of buttons under the video](../docs/screenshots/player.jpg) |
+| **Channel** | **Settings** |
+| ![NASA's channel with a Subscribe button and its live streams](../docs/screenshots/channel.jpg) | ![Settings with a picture and an explanation](../docs/screenshots/settings.jpg) |
+
+<sub>Videos shown: Blender and NASA.</sub>
 
 ## What's different
 

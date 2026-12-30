@@ -68,7 +68,7 @@ instead of sitting next to it, and keeps receiving SmartTube's fixes without man
 - **Pictures that don't fill 16:9:** square covers, upright videos and pictures with bars of one colour lie on a blurred copy of themselves (`WholePicture`), everywhere except Shorts.
   The same blur is behind a playing video that is narrower than the screen, also Shorts (`LoadingScreen`). Bars inside the video itself stay.
   Settings, Appearance has a switch for each, both on (`UI_TWEAK_NO_VIDEO_BLUR`, `UI_TWEAK_NO_THUMB_BLUR`).
-- **First start:** the light ring of the logo rises over a lake, then a timeline skips a sponsor. Sign in or skip. A video, channel or search link from another app skips this until the
+- **First start:** the light ring of the logo rises over a lake. Sign in or skip. Like SmartTube, the app never advertises that it shows no ads. A video, channel or search link from another app skips this until the
   next normal launch, and leaving it with Back doesn't count as finishing.
 - Every SmartTube setting and player button is kept, except the colour schemes and rounded corners, which
   don't apply to this look.
