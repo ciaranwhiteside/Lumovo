@@ -1,4 +1,6 @@
-<p align="center"><img src="../smarttubetv/src/stlumovo/res/mipmap-nodpi/app_banner.png" alt="Lumovo" width="320"></p>
+<h1 align="center">Lumovo</h1>
+
+<p align="center"><img src="../docs/screenshots/start.gif" alt="The start screen: a ring of light rises over a lake. Your videos, your rules." width="800"></p>
 
 <p align="center">
   <a href="../../../releases/latest"><b>Download</b></a> ·
@@ -9,11 +11,11 @@
 Lumovo is [SmartTube](https://github.com/yuliskov/SmartTube) for Android TV with a new interface. Everything
 underneath is SmartTube, made by yuliskov and its contributors.
 
-![Moving through the subscriptions: the selected video gets larger and the screen takes on its colours](../docs/screenshots/browse.gif)
+<p align="center"><img src="../docs/screenshots/browse.gif" alt="Moving through the subscriptions: the selected video gets larger and the screen takes on its colours" width="800"></p>
 
-Browse other videos while one plays:
+<p align="center">Browse other videos while one plays:</p>
 
-![The controls appear, then a panel with the next videos slides in beside the playing video](../docs/screenshots/watch.gif)
+<p align="center"><img src="../docs/screenshots/watch.gif" alt="The controls appear, then a panel with the next videos slides in beside the playing video" width="800"></p>
 
 | Large previews | Player |
 |---|---|
