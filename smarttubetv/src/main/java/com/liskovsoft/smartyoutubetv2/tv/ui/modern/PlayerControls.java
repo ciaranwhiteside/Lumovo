@@ -47,7 +47,7 @@ public interface PlayerControls {
             }
         }
 
-        int[][] result = GROUPS.clone();
+        int[][] result = Arrays.copyOf(GROUPS, GROUPS.length); // clone() in an interface crashes on Android 14
         int last = result.length - 1;
         int count = result[last].length;
         result[last] = Arrays.copyOf(result[last], count + unknown.size());
