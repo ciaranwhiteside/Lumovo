@@ -164,7 +164,7 @@ public class SceneView extends AppCompatImageView {
 
     // Scenes
 
-    /** The light of the logo rises, then the video skips a sponsor */
+    /** The light of the logo rises */
     private void drawSetup(Canvas canvas, float height) {
         float rise = ease(0, .55f);
         float top = (height - 540) / 2; // screens that aren't 16:9
@@ -173,8 +173,6 @@ public class SceneView extends AppCompatImageView {
         image(canvas, R.drawable.modern_setup_land, 0, top, 960, 540, 1);
         image(canvas, R.drawable.modern_setup_reflection, 480, top + 396.5f, 412.5f, 143.5f, ease(.3f, .55f));
         box(canvas, 0, 0, 960, height, 0, alpha(0xFF05060C, .62f * (1 - rise)));
-
-        timeline(canvas, 560, height - 66, 352, 4, ease(.5f, .6f), linear(.55f, 1));
     }
 
     /** Three of the four accounts are used, so the fourth one is hidden */
@@ -350,7 +348,7 @@ public class SceneView extends AppCompatImageView {
     private void drawSponsor(Canvas canvas) {
         film(canvas, R.drawable.modern_film_forest, 0, 0, 320, 180, 0, 1 + .06f * mTime, 255);
         shade(canvas, 50);
-        timeline(canvas, 22, 146, 276, 7, 1, linear(.05f, 1));
+        timeline(canvas, 22, 146, 276, 7, linear(.05f, 1));
     }
 
     /** The loud version makes room for the calm one */
@@ -442,22 +440,18 @@ public class SceneView extends AppCompatImageView {
      * The video reaches a sponsor and jumps behind it
      * @param time of its own, from 0 to 1
      */
-    private void timeline(Canvas canvas, float x, float y, float width, float height, float visible, float time) {
-        if (visible == 0) {
-            return;
-        }
-
+    private void timeline(Canvas canvas, float x, float y, float width, float height, float time) {
         float start = x + width * .38f;
         float end = x + width * .66f;
         float jump = smooth((time - .42f) / .14f);
         float head = time < .42f ? lerp(x + width * .12f, start, time / .42f) : lerp(start, end, jump) + Math.max(0, time - .56f) * width * .22f;
         float middle = y + height / 2;
-        box(canvas, x, y, x + width, y + height, height / 2, alpha(0x66FFFFFF, visible));
-        box(canvas, x, y, Math.min(head, x + width), y + height, height / 2, alpha(Color.WHITE, visible));
-        box(canvas, start, y, end, y + height, 0, alpha(GREEN, visible));
+        box(canvas, x, y, x + width, y + height, height / 2, 0x66FFFFFF);
+        box(canvas, x, y, Math.min(head, x + width), y + height, height / 2, Color.WHITE);
+        box(canvas, start, y, end, y + height, 0, GREEN);
 
         float hop = (float) Math.sin(Math.PI * jump) * 22;
-        circle(canvas, head, middle - hop, height * 1.15f + 1, alpha(Color.WHITE, visible));
+        circle(canvas, head, middle - hop, height * 1.15f + 1, Color.WHITE);
 
         float chip = smooth((time - .5f) / .12f);
         if (chip > 0) {

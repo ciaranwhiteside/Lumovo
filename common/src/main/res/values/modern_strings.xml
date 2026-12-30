@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="setup_title">YouTube without ads</string>
-    <string name="setup_desc">Watch in up to 4K, skip sponsor messages and keep browsing while a video plays. Sign in to bring your subscriptions, playlists and history.</string>
+    <string name="setup_title">Your videos, your rules</string>
+    <string name="setup_desc">Watch in up to 4K and keep browsing while a video plays. Sign in to bring your subscriptions, playlists and history.</string>
     <string name="setup_signin">Sign in</string>
     <string name="setup_skip">Start watching</string>
     <string name="controls_all">All controls</string>
