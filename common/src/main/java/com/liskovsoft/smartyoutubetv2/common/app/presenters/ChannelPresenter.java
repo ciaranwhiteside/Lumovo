@@ -186,8 +186,8 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
             return;
         }
 
+        getView().clear();
         if (mChannelId != null) {
-            getView().clear();
             updateRows(obtainChannelObservable(mChannelId));
         } else if (mChannel != null) {
             MediaServiceManager.chooseChannelPresenter(getContext(), mChannel);
@@ -341,6 +341,7 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
         }
         mChannel = null;
         mChannelId = null;
+        mSortIdx = 0;
     }
 
     private void extractChannelId(Video item, OnChannelId callback) {

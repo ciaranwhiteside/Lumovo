@@ -349,11 +349,6 @@ public class ChannelUploadsPresenter extends BasePresenter<ChannelUploadsView> i
     /** Unlike {@link #refresh()} without the videos that are already there */
     // shortcut: Liked Music shows them again, see update(Video). Needs a request that returns all of them.
     public void reload() {
-        if (mChannel != null && !mChannel.hasNestedItems() && !mChannel.hasPlaylist()) { // not from openChannel: Shorts, Live etc. of a channel
-            MediaServiceManager.chooseChannelPresenter(getContext(), mChannel);
-            return;
-        }
-
         mBaseGroup = null; // otherwise new videos come last
         if (mChannel != null) {
             mPendingGroup = null;
@@ -371,7 +366,11 @@ public class ChannelUploadsPresenter extends BasePresenter<ChannelUploadsView> i
             update(mPendingGroup);
         } else if (mChannel != null) {
             getView().clear();
-            update(mChannel);
+            if (mChannel.hasNestedItems() || mChannel.hasPlaylist()) {
+                update(mChannel);
+            } else { // not from openChannel: Shorts, Live etc. of a channel
+                MediaServiceManager.chooseChannelPresenter(getContext(), mChannel);
+            }
         }
     }
 }
