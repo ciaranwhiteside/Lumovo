@@ -71,6 +71,8 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
     private final AppDataSourceManager mDataSourcePresenter;
     private final BrowseProcessorManager mBrowseProcessor;
     private final List<Disposable> mActions;
+    /** The first videos or the rows of the section: they still load, or that has failed on the way */
+    private boolean mIsIncomplete;
     private final Runnable mRefreshSection = () -> refresh(false); // the user may be somewhere else
     private BrowseSection mCurrentSection;
     private Video mCurrentVideo;
@@ -556,6 +558,10 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         return RxHelper.isAnyActionRunning(mActions);
     }
 
+    public boolean isIncomplete() {
+        return mIsIncomplete;
+    }
+
     public boolean isItemPinned(Video item) {
         Collection<Video> items = getSidebarService().getPinnedItems();
 
@@ -790,6 +796,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         }
 
         mContinueVideos = null;
+        mIsIncomplete = true;
         AtomicInteger groupIndex = new AtomicInteger(-1);
 
         Disposable updateAction = groups
@@ -825,7 +832,11 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
                         error -> {
                             Log.e(TAG, "updateRowsHeader error: %s", error.getMessage());
                             handleLoadError(groupIndex.get() < 0 ? error : null); // keep the rows that have been loaded
-                        }, () -> handleLoadError(null));
+                        }, () -> {
+                            // shortcut: also if the server fails after the first rows, MediaServiceCore would have to tell
+                            mIsIncomplete = false;
+                            handleLoadError(null);
+                        });
 
         mActions.add(updateAction);
     }
@@ -854,6 +865,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
             return;
         }
 
+        mIsIncomplete = true;
         Disposable updateAction = group
                 .subscribe(
                         mediaGroup -> {
@@ -875,7 +887,10 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
                         error -> {
                             Log.e(TAG, "updateGridHeader error: %s", error.getMessage());
                             handleLoadError(error);
-                        }, () -> handleLoadError(null));
+                        }, () -> {
+                            mIsIncomplete = false;
+                            handleLoadError(null);
+                        });
 
         mActions.add(updateAction);
     }
@@ -903,7 +918,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         Log.d(TAG, "continueGroup: start continue group: " + group.getTitle());
 
         // Small amount of items == small load time. Loading bar are useless?
-        if (showLoading) {
+        if (showLoading && !group.isEnd()) { // probably nothing comes
             getView().showProgressBar(true);
         }
 
@@ -932,6 +947,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
                         },
                         error -> {
                             Log.e(TAG, "continueGroup error: %s", error.getMessage());
+                            group.onContinueError(error, CategoryEmptyError.isDisconnected(getContext()));
                             if (getView() != null) {
                                 getView().showProgressBar(false);
                             }
@@ -960,6 +976,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
             if (isHistorySection() && !VideoStateService.instance(getContext()).isEmpty()) {
                 getView().showProgressBar(false);
                 VideoGroup videoGroup = VideoGroup.from(getCurrentSection());
+                videoGroup.setAction(VideoGroup.ACTION_REPLACE); // after a refresh they are already there
                 appendLocalHistory(videoGroup);
                 getView().updateSection(videoGroup);
             } else {
@@ -987,6 +1004,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
 
     private void disposeActions() {
         RxHelper.disposeActions(mActions);
+        mIsIncomplete = false;
         Utils.removeCallbacks(mRefreshSection);
         mLastUpdateTimeMs = -1;
         mBrowseProcessor.dispose();

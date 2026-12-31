@@ -23,7 +23,9 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.search.vineyard.Tag;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.SearchPresenter;
 import com.liskovsoft.smartyoutubetv2.common.misc.CrashRestorer;
 import com.liskovsoft.smartyoutubetv2.common.prefs.SearchData;
+import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.adapter.VideoGroupObjectAdapter;
+import com.liskovsoft.smartyoutubetv2.tv.ui.modern.EndNote;
 import com.liskovsoft.smartyoutubetv2.tv.ui.modern.SearchHint;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.ShortsCardPresenter;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.VideoCardPresenter;
@@ -48,6 +50,9 @@ public class SearchTagsFragment extends SearchTagsFragmentBase {
     private boolean mIsFragmentCreated;
     private CrashRestorer mCrashRestorer;
     private SearchHint mHint;
+    /** Null until all results of the search are there */
+    private String mFound;
+    private EndNote mEndNote;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -64,6 +69,8 @@ public class SearchTagsFragment extends SearchTagsFragmentBase {
         mCardPresenter = new VideoCardPresenter();
         mShortsPresenter = new ShortsCardPresenter();
         mSearchGroupAdapters = new HashMap<>();
+        mEndNote = new EndNote(getContext(), () -> mFound != null ? getString(R.string.end_of_search, mFound) : null,
+                R.string.end_new_search, R.drawable.modern_ic_search, this::focusOnSearchField); // the same one finds the same videos
         mSearchData = SearchData.instance(getContext());
 
         setupEventListeners();
@@ -144,10 +151,12 @@ public class SearchTagsFragment extends SearchTagsFragmentBase {
             mHint.setLoading(show);
             updateHint();
         }
+        mEndNote.update(getRowsSupportFragment() != null ? getRowsSupportFragment().getVerticalGridView() : null);
     }
 
     @Override
     public void showSearchEnd(String searchText, String error) {
+        mFound = error == null ? searchText : null;
         mHint.setEnd(searchText, error);
     }
 
@@ -158,6 +167,7 @@ public class SearchTagsFragment extends SearchTagsFragmentBase {
     @Override
     public void clearSearch() {
         mSearchQuery = null;
+        mFound = null;
 
         for (VideoGroupObjectAdapter adapter : mSearchGroupAdapters.values()) {
             adapter.clear();

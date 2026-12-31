@@ -30,7 +30,7 @@ public class ModernUiTest {
         assertEquals("4.9M views", ModernUi.shorten("4,994,758 views"));
         assertEquals("1K views", ModernUi.shorten("1,084 views"));
         assertEquals("378K views", ModernUi.shorten("378K views"));
-        Date date = new Date(System.currentTimeMillis() - 4 * 86_400_000L - 3_600_000L);
+        Date date = new Date(System.currentTimeMillis() - 4 * 86_400_000L);
         assertEquals("4d ago", ModernUi.shorten(new SimpleDateFormat("EEE MMM d yyyy", Locale.ENGLISH).format(date)));
         assertEquals("4d ago", ModernUi.shorten(new SimpleDateFormat("MMM d, yyyy", Locale.ENGLISH).format(date)));
         assertEquals("Nov 9, 2999", ModernUi.shorten("Nov 9, 2999"));

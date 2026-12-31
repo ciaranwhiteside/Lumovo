@@ -1,6 +1,8 @@
 package com.liskovsoft.smartyoutubetv2.common.app.models.errors;
 
 import android.content.Context;
+import android.net.ConnectivityManager;
+import android.net.NetworkInfo;
 
 import androidx.annotation.Nullable;
 
@@ -47,6 +49,12 @@ public class CategoryEmptyError implements ErrorFragmentData {
     /** The error as text, with its class name */
     public static boolean isOffline(String error) {
         return error != null && Helpers.containsAny(error, "UnknownHostException", "ConnectException", "SocketTimeoutException", "NoRouteToHostException");
+    }
+
+    /** SmartTube often has no error, only no videos */
+    public static boolean isDisconnected(Context context) {
+        NetworkInfo network = ((ConnectivityManager) context.getSystemService(Context.CONNECTIVITY_SERVICE)).getActiveNetworkInfo();
+        return network == null || !network.isConnected();
     }
 
     private boolean isSignInError() {

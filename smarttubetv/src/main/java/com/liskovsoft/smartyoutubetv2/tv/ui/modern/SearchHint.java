@@ -99,7 +99,7 @@ public class SearchHint {
         }
 
         Context context = mRoot.getContext();
-        int state = getState(mSearched, mError, TabError.isDisconnected(context), current);
+        int state = getState(mSearched, mError, CategoryEmptyError.isDisconnected(context), current);
         mTitle.setText(state == NOTHING_FOUND ? context.getString(R.string.search_nothing, current) :
                 context.getString(state == IDLE ? R.string.search_idle : R.string.search_failed));
         mDetails.setText(state == IDLE ? R.string.search_idle_desc : state == NOTHING_FOUND ? R.string.search_nothing_desc :

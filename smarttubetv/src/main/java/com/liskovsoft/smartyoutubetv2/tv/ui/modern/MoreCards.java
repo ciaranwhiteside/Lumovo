@@ -161,7 +161,6 @@ public class MoreCards extends Drawable {
 
         Rect last = null;
         int start = Integer.MAX_VALUE;
-        int previousTop = Integer.MIN_VALUE;
         int height = 0;
         List<Rect> pictures = new ArrayList<>();
 
@@ -207,11 +206,7 @@ public class MoreCards extends Drawable {
             return; // not scrolled to the end
         }
 
-        for (Rect place : pictures) {
-            previousTop = place.top < last.top ? Math.max(previousTop, place.top) : previousTop;
-        }
-
-        int rowHeight = !(list instanceof VerticalGridView) ? 0 : previousTop != Integer.MIN_VALUE ? last.top - previousTop : height;
+        int rowHeight = list instanceof VerticalGridView ? getRowHeight(last, pictures, height) : 0;
         int gap = list.getResources().getDimensionPixelSize(R.dimen.modern_card_margin) * 2;
         int radius = list.getResources().getDimensionPixelSize(R.dimen.modern_corner_radius);
         float fade = mAnimator.isRunning() ? Math.min(1, mAnimator.getCurrentPlayTime() / (float) FADE_MS) : 1; // may be turned off
@@ -228,6 +223,21 @@ public class MoreCards extends Drawable {
             canvas.drawRoundRect(place.left, place.top, place.right, place.bottom, radius, radius, mPaint);
         }
         canvas.restore();
+    }
+
+    /**
+     * @param height if there is no other row
+     */
+    static int getRowHeight(Rect last, List<Rect> places, int height) {
+        int previousTop = Integer.MIN_VALUE;
+
+        for (Rect place : places) {
+            if (place.bottom <= last.top) { // the focused one of the same row may be a bit higher
+                previousTop = Math.max(previousTop, place.top);
+            }
+        }
+
+        return previousTop != Integer.MIN_VALUE ? last.top - previousTop : height;
     }
 
     /**

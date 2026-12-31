@@ -2,8 +2,6 @@ package com.liskovsoft.smartyoutubetv2.tv.ui.modern;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
-import android.net.ConnectivityManager;
-import android.net.NetworkInfo;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.LayoutInflater;
@@ -53,7 +51,7 @@ public class TabError extends Fragment {
 
     /** SmartTube tries again every 30 seconds */
     boolean isSame(ErrorFragmentData data) {
-        return mData != null && (getContext() == null || mIsDisconnected == isDisconnected(getContext())) && mData.getClass() == data.getClass() && Helpers.equals(mData.getActionText(), data.getActionText());
+        return mData != null && (getContext() == null || mIsDisconnected == CategoryEmptyError.isDisconnected(getContext())) && mData.getClass() == data.getClass() && Helpers.equals(mData.getActionText(), data.getActionText());
     }
 
     @Nullable
@@ -67,7 +65,7 @@ public class TabError extends Fragment {
             return root;
         }
 
-        mIsDisconnected = isDisconnected(context);
+        mIsDisconnected = CategoryEmptyError.isDisconnected(context);
         LinearLayout texts = new LinearLayout(context);
         texts.setOrientation(LinearLayout.VERTICAL);
         texts.setClipChildren(false);
@@ -143,7 +141,7 @@ public class TabError extends Fragment {
     static String getMessage(Context context, ErrorFragmentData data, BrowseSection section) {
         String error = getTechnicalError(context, data);
 
-        if (CategoryEmptyError.isOffline(error) || isDisconnected(context)) {
+        if (CategoryEmptyError.isOffline(error) || CategoryEmptyError.isDisconnected(context)) {
             return context.getString(R.string.error_offline);
         }
 
@@ -174,11 +172,5 @@ public class TabError extends Fragment {
     private static String getTechnicalError(Context context, ErrorFragmentData data) {
         String message = data.getMessage();
         return data.getActionText() != null || message == null || message.equals(context.getString(R.string.msg_cant_load_content)) ? null : message;
-    }
-
-    /** SmartTube often has no error, only no videos */
-    static boolean isDisconnected(Context context) {
-        NetworkInfo network = ((ConnectivityManager) context.getSystemService(Context.CONNECTIVITY_SERVICE)).getActiveNetworkInfo();
-        return network == null || !network.isConnected();
     }
 }

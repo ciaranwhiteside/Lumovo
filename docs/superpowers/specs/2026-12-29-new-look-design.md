@@ -40,6 +40,11 @@ instead of sitting next to it, and keeps receiving SmartTube's fixes without man
   a tab has the focus. The tab itself is only built once the user stops there, otherwise flicking through the tabs stutters. Tabs that SmartTube adds later and pinned channels get a picture with their icon.
   In Shorts the big picture is upright, while loading and afterwards. While more videos load, empty cards continue
   the list after the last video (`MoreCards`). Channel pages and the search start with them too.
+- **The end of a list** says so and offers what to do next: "That's everything in Home" and "Refresh" (`EndNote`). Down goes
+  from the last videos to the button, Up back to them. OK loads the list again and goes to its start; without a connection
+  the videos stay and a message says why. The search offers "New search" instead, because the same one finds the same videos.
+  It's in tabs, channel pages, playlists and the search, but not in the Channels tab and not at the end of a single row.
+  It only appears if nothing more is coming: never while videos load, nor after an error.
 - **A tab without videos** says in one sentence what belongs there or what went wrong, next to the picture of the tab,
   with "Sign in" or "Try again". The technical error is behind "Show details" (`TabError`). SmartTube still tries
   again by itself after 30 seconds.

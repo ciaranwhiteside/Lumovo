@@ -17,6 +17,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.VideoActionP
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.menu.VideoMenuPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.interfaces.VideoGroupPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.ChannelView;
+import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.BrowseProcessorManager;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.utils.LoadingManager;
@@ -36,6 +37,8 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
     private Disposable mUpdateAction;
     private Disposable mScrollAction;
     private int mSortIdx;
+    /** The rows still load, or that has failed on the way */
+    private boolean mIsIncomplete;
     private Video mChannel;
 
     private interface OnChannelId {
@@ -133,6 +136,18 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
         return RxHelper.isAnyActionRunning(mScrollAction, mUpdateAction);
     }
 
+    public boolean isIncomplete() {
+        return mIsIncomplete;
+    }
+
+    /** For rows that are loaded outside and come page by page. See {@link #updateRows(List)} */
+    public void setIncomplete(boolean isIncomplete) {
+        mIsIncomplete = isIncomplete;
+        if (!isIncomplete && getView() != null) {
+            getView().showProgressBar(false);
+        }
+    }
+
     public static boolean canOpenChannel(Video item) {
         if (item == null) {
             return false;
@@ -165,6 +180,21 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
         getViewManager().startView(ChannelView.class);
     }
 
+    /** The way it was opened: a page of a channel has more than the id */
+    public void refresh() {
+        if (getView() == null) {
+            return;
+        }
+
+        disposeActions(); // otherwise the next page of an old row may still come
+        getView().clear();
+        if (mChannelId != null) {
+            updateRows(obtainChannelObservable(mChannelId));
+        } else if (mChannel != null) {
+            MediaServiceManager.chooseChannelPresenter(getContext(), mChannel);
+        }
+    }
+
     public String getChannelId() {
         return mChannel != null && mChannel.channelId != null ? mChannel.channelId : mChannelId;
     }
@@ -183,6 +213,7 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
 
     private void disposeActions() {
         RxHelper.disposeActions(mUpdateAction, mScrollAction);
+        mIsIncomplete = false;
         getServiceManager().disposeActions();
         mSortIdx = 0;
         mBrowseProcessor.dispose();
@@ -195,13 +226,15 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
 
         getView().showProgressBar(true);
 
+        mIsIncomplete = true;
         mUpdateAction = group
                 .subscribe(
                         this::updateRows,
                         error -> {
                             Log.e(TAG, "updateRows error: %s", error.getMessage());
                             getView().showProgressBar(false);
-                        }
+                        },
+                        () -> setIncomplete(false)
                  );
     }
 
@@ -303,11 +336,13 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
     }
 
     public void clear() {
+        RxHelper.disposeActions(mUpdateAction, mScrollAction); // otherwise the rest of the previous channel comes and ends the next one
         if (getView() != null) {
             getView().clear();
         }
         mChannel = null;
         mChannelId = null;
+        mSortIdx = 0;
     }
 
     private void extractChannelId(Video item, OnChannelId callback) {
