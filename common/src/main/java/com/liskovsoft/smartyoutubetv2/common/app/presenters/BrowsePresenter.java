@@ -976,6 +976,7 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
             if (isHistorySection() && !VideoStateService.instance(getContext()).isEmpty()) {
                 getView().showProgressBar(false);
                 VideoGroup videoGroup = VideoGroup.from(getCurrentSection());
+                videoGroup.setAction(VideoGroup.ACTION_REPLACE); // after a refresh they are already there
                 appendLocalHistory(videoGroup);
                 getView().updateSection(videoGroup);
             } else {

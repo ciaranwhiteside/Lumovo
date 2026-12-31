@@ -346,8 +346,10 @@ public class ChannelUploadsPresenter extends BasePresenter<ChannelUploadsView> i
         mBaseGroup = null;
     }
 
-    /** Unlike {@link #refresh()} not with the videos that were there when it was opened */
+    /** Unlike {@link #refresh()} without the videos that are already there */
+    // shortcut: Liked Music shows them again, see update(Video). Needs a request that returns all of them.
     public void reload() {
+        mBaseGroup = null; // otherwise new videos come last
         if (mChannel != null) {
             mPendingGroup = null;
         }
