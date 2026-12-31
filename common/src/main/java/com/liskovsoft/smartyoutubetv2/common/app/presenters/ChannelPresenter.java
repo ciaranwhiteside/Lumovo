@@ -320,6 +320,7 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
     }
 
     public void clear() {
+        RxHelper.disposeActions(mUpdateAction, mScrollAction); // otherwise the rest of the previous channel comes and ends the next one
         if (getView() != null) {
             getView().clear();
         }

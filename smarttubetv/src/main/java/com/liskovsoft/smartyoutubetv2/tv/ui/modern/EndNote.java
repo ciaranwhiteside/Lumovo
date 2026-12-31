@@ -90,7 +90,8 @@ public class EndNote extends RecyclerView.ItemDecoration {
     private void announce() {
         View last = mList != null ? findLast(mList) : null;
         View selected = last != null ? mList.getLayoutManager().findViewByPosition(mList.getSelectedPosition()) : null;
-        String text = selected != null && selected.getTop() == last.getTop() ? getText(last) : null;
+        boolean isLastLine = selected != null && selected.getBottom() > last.getTop() + last.getHeight() / 2; // cards of a line differ a bit
+        String text = isLastLine ? getText(last) : null;
 
         if (text != null && !mIsAnnounced && mList.hasFocus()) {
             mList.announceForAccessibility(text);
