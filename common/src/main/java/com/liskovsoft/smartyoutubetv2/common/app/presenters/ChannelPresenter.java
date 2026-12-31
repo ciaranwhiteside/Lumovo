@@ -186,6 +186,7 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
             return;
         }
 
+        disposeActions(); // otherwise the next page of an old row may still come
         getView().clear();
         if (mChannelId != null) {
             updateRows(obtainChannelObservable(mChannelId));

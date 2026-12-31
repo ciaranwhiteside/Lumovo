@@ -41,6 +41,7 @@ public class ChannelUploadsPresenter extends BasePresenter<ChannelUploadsView> i
     private Disposable mUpdateAction;
     private Disposable mScrollAction;
     private Video mChannel;
+    private boolean mIsOpenedOutside; // by MediaServiceManager.chooseChannelPresenter, its request can have other videos
     private MediaGroup mPendingGroup;
     private VideoGroup mBaseGroup;
 
@@ -142,6 +143,7 @@ public class ChannelUploadsPresenter extends BasePresenter<ChannelUploadsView> i
         clear();
 
         mChannel = item;
+        mIsOpenedOutside = false;
 
         getViewManager().startView(ChannelUploadsView.class);
 
@@ -185,6 +187,7 @@ public class ChannelUploadsPresenter extends BasePresenter<ChannelUploadsView> i
 
     public void setChannel(Video channel) {
         mChannel = channel;
+        mIsOpenedOutside = true;
     }
 
     private void disposeActions() {
@@ -366,10 +369,11 @@ public class ChannelUploadsPresenter extends BasePresenter<ChannelUploadsView> i
             update(mPendingGroup);
         } else if (mChannel != null) {
             getView().clear();
-            if (mChannel.hasNestedItems() || mChannel.hasPlaylist()) {
-                update(mChannel);
-            } else { // not from openChannel: Shorts, Live etc. of a channel
+            if (mIsOpenedOutside) {
+                disposeActions(); // otherwise the next page of the old list may still come
                 MediaServiceManager.chooseChannelPresenter(getContext(), mChannel);
+            } else {
+                update(mChannel);
             }
         }
     }
