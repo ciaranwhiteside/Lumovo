@@ -21,6 +21,7 @@ import androidx.annotation.Nullable;
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.load.engine.DiskCacheStrategy;
 import com.liskovsoft.sharedutils.helpers.KeyHelpers;
+import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.mediaserviceinterfaces.oauth.Account;
 import com.liskovsoft.sharedutils.locale.LocaleUtility;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.BrowseSection;
@@ -61,11 +62,15 @@ public class HomeNav extends LinearLayout implements OnDataChange, AccountChange
     private ImageView mAccountIcon;
     private Listener mListener;
     private int mCurrentId = -1;
+    /** Follows Left and Right until it's put down */
+    private TextView mMoving;
 
     public interface Listener {
         void onTabFocused(BrowseSection section);
         void onTabClicked(BrowseSection section);
         void onTabLongClicked(BrowseSection section);
+        /** Takes the place of the other one */
+        void onTabMoved(BrowseSection section, BrowseSection other);
         void onSettingsClicked();
     }
 
@@ -146,6 +151,7 @@ public class HomeNav extends LinearLayout implements OnDataChange, AccountChange
             mSearch.requestFocus();
         }
 
+        stopMoving();
         mTabs.removeAllViews();
         mSettings.setVisibility(View.GONE);
 
@@ -245,6 +251,10 @@ public class HomeNav extends LinearLayout implements OnDataChange, AccountChange
     public boolean dispatchKeyEvent(KeyEvent event) {
         int keyCode = event.getKeyCode();
 
+        if (mMoving != null && onMoveKey(event)) {
+            return true;
+        }
+
         if (keyCode != KeyEvent.KEYCODE_DPAD_LEFT && keyCode != KeyEvent.KEYCODE_DPAD_RIGHT) {
             return super.dispatchKeyEvent(event);
         }
@@ -262,6 +272,45 @@ public class HomeNav extends LinearLayout implements OnDataChange, AccountChange
             }
         }
 
+        return true;
+    }
+
+    public void startMoving(BrowseSection section) {
+        for (int i = 0; i < mTabs.getChildCount(); i++) {
+            TextView tab = (TextView) mTabs.getChildAt(i);
+            if (((BrowseSection) tab.getTag()).getId() == section.getId()) {
+                tab.requestFocus();
+                mMoving = tab;
+                tab.setCompoundDrawablePadding(ModernUi.dp(getContext(), 7));
+                tab.setCompoundDrawablesRelative(ModernUi.createIcon(getContext(), R.drawable.modern_ic_move, 18, tab.getTextColors()), null, null, null);
+                MessageHelpers.showMessage(getContext(), R.string.move_tab_hint);
+            }
+        }
+    }
+
+    private void stopMoving() {
+        if (mMoving != null) {
+            mMoving.setCompoundDrawablesRelative(null, null, null, null);
+            mMoving = null;
+        }
+    }
+
+    private boolean onMoveKey(KeyEvent event) {
+        int keyCode = event.getKeyCode();
+        if (!mMoving.hasFocus() || !KeyHelpers.isNavigationKey(keyCode) && !KeyHelpers.isConfirmKey(keyCode) && !KeyHelpers.isBackKey(keyCode)) {
+            return false; // e.g. the volume
+        }
+
+        if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT || keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) {
+            if (event.getAction() == KeyEvent.ACTION_DOWN) {
+                View other = ButtonOrder.move(mTabs, mMoving, keyCode == KeyEvent.KEYCODE_DPAD_RIGHT, 0, mTabs.getChildCount() - 1);
+                if (other != null) {
+                    mListener.onTabMoved((BrowseSection) mMoving.getTag(), (BrowseSection) other.getTag());
+                }
+            }
+        } else if (event.getAction() == KeyEvent.ACTION_UP) { // the whole key belongs to the move
+            stopMoving();
+        }
         return true;
     }
 

@@ -25,6 +25,14 @@ public class MoreCardsTest {
     }
 
     @Test
+    public void aFocusedCardIsNotAnotherRow() {
+        Rect last = new Rect(110, 200, 210, 250);
+        Rect focused = new Rect(0, 197, 100, 247);
+        assertEquals(120, MoreCards.getRowHeight(last, Arrays.asList(new Rect(0, 80, 100, 130), focused, last), 90));
+        assertEquals(90, MoreCards.getRowHeight(last, Arrays.asList(focused, last), 90));
+    }
+
+    @Test
     public void rowsContinueBehindTheEdge() {
         assertEquals(
                 Arrays.asList(new Rect(110, 0, 210, 50), new Rect(220, 0, 320, 50)),

@@ -25,6 +25,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.SeekBarSegment;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.ContinueRow;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter;
 import com.liskovsoft.smartyoutubetv2.common.misc.BrowseProcessorManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
@@ -333,7 +334,7 @@ public class SuggestionsController extends BasePlayerController {
         if (current != null) {
             VideoGroup group = current.getGroup();
 
-            if (group != null && !group.isEmpty()) {
+            if (group != null && !group.isEmpty() && !ContinueRow.contains(current)) {
                 Video previous = null;
 
                 for (Video item : group.getVideos()) {

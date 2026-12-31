@@ -79,6 +79,16 @@ public class VideoStateService implements ProfileChangeListener {
         persistState();
     }
 
+    /** The position stays */
+    public void hideFromContinueRow(String videoId) {
+        State state = getByVideoId(videoId);
+
+        if (state != null) {
+            state.isPrivate = true;
+            persistState();
+        }
+    }
+
     public boolean isEmpty() {
         return mStates.isEmpty();
     }
@@ -140,6 +150,8 @@ public class VideoStateService implements ProfileChangeListener {
         public final long positionMs;
         public final long durationMs;
         public final float speed;
+        /** Not in Continue watching: watched without a history or removed from there */
+        public boolean isPrivate;
         public final long timestamp = System.currentTimeMillis();
 
         public State(Video video, long positionMs) {
@@ -151,10 +163,15 @@ public class VideoStateService implements ProfileChangeListener {
         }
 
         public State(Video video, long positionMs, long durationMs, float speed) {
+            this(video, positionMs, durationMs, speed, false);
+        }
+
+        public State(Video video, long positionMs, long durationMs, float speed, boolean isPrivate) {
             this.video = video;
             this.positionMs = positionMs;
             this.durationMs = durationMs;
             this.speed = speed;
+            this.isPrivate = isPrivate;
         }
 
         public static State from(String spec) {
@@ -168,6 +185,7 @@ public class VideoStateService implements ProfileChangeListener {
             long positionMs = Helpers.parseLong(split, 1);
             long durationMs = Helpers.parseLong(split, 2);
             float speed = Helpers.parseFloat(split, 3);
+            boolean isPrivate = Helpers.parseBoolean(split, 4);
 
             Video video = Video.fromString(videoId);
 
@@ -185,13 +203,13 @@ public class VideoStateService implements ProfileChangeListener {
                 video.percentWatched = (positionMs * 100f) / durationMs;
             }
 
-            return new State(video, positionMs, durationMs, speed);
+            return new State(video, positionMs, durationMs, speed, isPrivate);
         }
 
         @NonNull
         @Override
         public String toString() {
-            return Helpers.merge(DELIM, video, positionMs, durationMs, speed);
+            return Helpers.merge(DELIM, video, positionMs, durationMs, speed, isPrivate);
         }
 
         @Override

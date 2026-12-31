@@ -173,6 +173,17 @@ public class SectionMenuPresenter extends BaseMenuPresenter {
             return;
         }
 
+        if (MainUIData.instance(getContext()).isModernLook()) {
+            mDialogPresenter.appendSingleButton(
+                    UiOptionItem.from(getContext().getString(R.string.move_tab), optionItem -> {
+                        mDialogPresenter.closeDialog();
+                        if (BrowsePresenter.instance(getContext()).getView() != null) {
+                            BrowsePresenter.instance(getContext()).getView().startMoving(mSection);
+                        }
+                    }));
+            return;
+        }
+
         mDialogPresenter.appendSingleButton(
                 UiOptionItem.from(getContext().getString(R.string.move_section_up), optionItem -> {
                     //mDialogPresenter.closeDialog();

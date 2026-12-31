@@ -15,6 +15,7 @@ import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.SimpleMediaItem;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
+import com.liskovsoft.smartyoutubetv2.common.app.models.errors.CategoryEmptyError;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.base.BasePresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.VideoActionPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.menu.VideoMenuPresenter;
@@ -40,6 +41,7 @@ public class ChannelUploadsPresenter extends BasePresenter<ChannelUploadsView> i
     private Disposable mUpdateAction;
     private Disposable mScrollAction;
     private Video mChannel;
+    private boolean mIsOpenedOutside; // by MediaServiceManager.chooseChannelPresenter, its request can have other videos
     private MediaGroup mPendingGroup;
     private VideoGroup mBaseGroup;
 
@@ -141,6 +143,7 @@ public class ChannelUploadsPresenter extends BasePresenter<ChannelUploadsView> i
         clear();
 
         mChannel = item;
+        mIsOpenedOutside = false;
 
         getViewManager().startView(ChannelUploadsView.class);
 
@@ -184,6 +187,7 @@ public class ChannelUploadsPresenter extends BasePresenter<ChannelUploadsView> i
 
     public void setChannel(Video channel) {
         mChannel = channel;
+        mIsOpenedOutside = true;
     }
 
     private void disposeActions() {
@@ -212,7 +216,9 @@ public class ChannelUploadsPresenter extends BasePresenter<ChannelUploadsView> i
             return;
         }
 
-        getView().showProgressBar(true);
+        if (!group.isEnd()) { // otherwise probably nothing comes
+            getView().showProgressBar(true);
+        }
         mScrollAction = getContentService().continueGroupObserve(mediaGroup)
                 .subscribe(
                         continueMediaGroup -> {
@@ -224,6 +230,7 @@ public class ChannelUploadsPresenter extends BasePresenter<ChannelUploadsView> i
                         },
                         error -> {
                             Log.e(TAG, "continueGroup error: %s", error.getMessage());
+                            group.onContinueError(error, CategoryEmptyError.isDisconnected(getContext()));
                             if (getView() != null) {
                                 getView().showProgressBar(false);
                             }
@@ -342,6 +349,16 @@ public class ChannelUploadsPresenter extends BasePresenter<ChannelUploadsView> i
         mBaseGroup = null;
     }
 
+    /** Unlike {@link #refresh()} without the videos that are already there */
+    // shortcut: Liked Music shows them again, see update(Video). Needs a request that returns all of them.
+    public void reload() {
+        mBaseGroup = null; // otherwise new videos come last
+        if (mChannel != null) {
+            mPendingGroup = null;
+        }
+        refresh();
+    }
+
     public void refresh() {
         if (getView() == null) {
             return;
@@ -352,7 +369,12 @@ public class ChannelUploadsPresenter extends BasePresenter<ChannelUploadsView> i
             update(mPendingGroup);
         } else if (mChannel != null) {
             getView().clear();
-            update(mChannel);
+            if (mIsOpenedOutside) {
+                disposeActions(); // otherwise the next page of the old list may still come
+                MediaServiceManager.chooseChannelPresenter(getContext(), mChannel);
+            } else {
+                update(mChannel);
+            }
         }
     }
 }

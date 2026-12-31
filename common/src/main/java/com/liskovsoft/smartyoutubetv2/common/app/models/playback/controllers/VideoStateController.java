@@ -339,7 +339,7 @@ public class VideoStateController extends BasePlayerController {
         State state = getStateService().getByVideoId(getVideo() != null ? getVideo().videoId : null);
         if (state != null && getPlayerData().isSpeedPerVideoEnabled()) {
             lastSpeed = !Helpers.floatEquals(1.0f, state.speed) ? state.speed : lastSpeed;
-            getStateService().save(new State(state.video, state.positionMs, state.durationMs, enabled ? 1.0f : lastSpeed));
+            getStateService().save(new State(state.video, state.positionMs, state.durationMs, enabled ? 1.0f : lastSpeed, state.isPrivate));
         }
 
         if (Helpers.floatEquals(lastSpeed, 1.0f) || getPlayerTweaksData().isSpeedButtonOldBehaviorEnabled()) {
@@ -373,7 +373,7 @@ public class VideoStateController extends BasePlayerController {
         settingsPresenter.showDialog(getContext().getString(R.string.video_speed), () -> {
             State state = getStateService().getByVideoId(getVideo() != null ? getVideo().videoId : null);
             if (state != null && getPlayerData().isSpeedPerVideoEnabled()) {
-                getStateService().save(new State(state.video, state.positionMs, state.durationMs, getPlayerData().getSpeed(getVideo().channelId)));
+                getStateService().save(new State(state.video, state.positionMs, state.durationMs, getPlayerData().getSpeed(getVideo().channelId), state.isPrivate));
             }
         });
     }
@@ -550,7 +550,7 @@ public class VideoStateController extends BasePlayerController {
         boolean isPositionActual = remainsMs > 1_000;
         boolean isLiveBroken = video.isLive && durationMs <= 30_000; // live without a history
         if (isPositionActual && !isLiveBroken) { // partially viewed
-            State state = new State(video, positionMs, durationMs, getPlayer().getSpeed());
+            State state = new State(video, positionMs, durationMs, getPlayer().getSpeed(), !isHistoryAllowed(video));
             getStateService().save(state);
             // Sync video. You could safely use it later to restore state.
             video.sync(state);
@@ -604,13 +604,16 @@ public class VideoStateController extends BasePlayerController {
     private void updateHistory() {
         Video video = getVideo();
 
-        if (video == null || mIncognito || getPlayer() == null || !getPlayer().containsMedia()
-                || (video.isRemote && getRemoteControlData().isRemoteHistoryDisabled())
-                || getGeneralData().getHistoryState() == GeneralData.HISTORY_DISABLED) {
+        if (video == null || getPlayer() == null || !getPlayer().containsMedia() || !isHistoryAllowed(video)) {
             return;
         }
 
         MediaServiceManager.instance().updateHistory(video, Math.max(getPlayer().getPositionMs(), 3_000)); // 0 == fully watched
+    }
+
+    private boolean isHistoryAllowed(Video video) {
+        return !mIncognito && !(video.isRemote && getRemoteControlData().isRemoteHistoryDisabled())
+                && getGeneralData().getHistoryState() != GeneralData.HISTORY_DISABLED;
     }
 
     /**

@@ -460,7 +460,7 @@ public class PlayerPanel extends FrameLayout implements BrowseView, VideoListAda
             VideoActionPresenter.instance(getContext()).apply(video);
         }
 
-        if (video.hasVideo() || video.isChapter) {
+        if (video.hasVideo()) {
             close();
         }
     }
@@ -530,6 +530,16 @@ public class PlayerPanel extends FrameLayout implements BrowseView, VideoListAda
                 params.height = 0;
                 grid.addView(new View(getContext()), params);
             }
+        }
+
+        if (mControls.canArrange()) {
+            addTile(grid, R.id.controls_arrange);
+            TextView arrange = grid.findViewById(R.id.controls_arrange);
+            arrange.setText(R.string.arrange_buttons);
+            arrange.setTextColor(ModernUi.createButtonText());
+            arrange.setCompoundDrawablesRelative(ModernUi.createIcon(getContext(), R.drawable.modern_ic_move, 19, ModernUi.createButtonText()), null, null, null);
+            arrange.setOnClickListener(v -> mControls.arrangeButtons());
+            arrange.setOnLongClickListener(null);
         }
 
         mControlsBox.removeAllViews();

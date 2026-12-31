@@ -109,4 +109,5 @@
     <string-array name="feedback">
         <item>@string/feedback_url</item>
     </string-array>
+    <string name="content_block_action_dialog">Ask first, with a Skip button</string>
 </resources>

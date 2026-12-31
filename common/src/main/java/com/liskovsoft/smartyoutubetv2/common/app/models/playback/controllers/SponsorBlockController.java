@@ -14,6 +14,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.BasePlayerController;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerUI;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.PlayerPrompt;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.SeekBarSegment;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
@@ -33,6 +34,7 @@ public class SponsorBlockController extends BasePlayerController {
     private static final String TAG = SponsorBlockController.class.getSimpleName();
     private static final long POLL_INTERVAL_MS = 1_000;
     private static final int CONTENT_BLOCK_ID = 144;
+    private static final int UNDO_MS = 6_000;
     private MediaItemService mMediaItemService;
     private List<SponsorSegment> mOriginalSegments;
     private List<SponsorSegment> mActiveSegments;
@@ -266,8 +268,14 @@ public class SponsorBlockController extends BasePlayerController {
         closeTransparentDialog();
     }
 
-    private void messageSkip(long skipPosMs, String category) {
+    private void messageSkip(long skipPosMs, String category, List<SponsorSegment> segments) {
         if (mLastSkipPosMs == skipPosMs) {
+            return;
+        }
+
+        if (offerUndo(skipPosMs, category, segments)) {
+            setPositionMs(skipPosMs);
+            closeTransparentDialog();
             return;
         }
 
@@ -277,8 +285,32 @@ public class SponsorBlockController extends BasePlayerController {
         closeTransparentDialog();
     }
 
+    /**
+     * Instead of the message. The controls would cover the button.
+     */
+    private boolean offerUndo(long skipPosMs, String category, List<SponsorSegment> segments) {
+        long positionMs = getPlayer().getPositionMs();
+
+        return !getPlayer().isOverlayShown() && getPlayer().showPrompt(new PlayerPrompt(
+                getContext().getString(R.string.segment_skipped, category),
+                getContext().getString(R.string.undo),
+                positionMs,
+                skipPosMs + (long) (UNDO_MS * getPlayer().getSpeed()),
+                () -> {
+                    if (mActiveSegments != null) { // not again
+                        mActiveSegments.removeAll(segments);
+                    }
+                    setPositionMs(positionMs);
+                }));
+    }
+
     private void confirmSkip(long skipPosMs, String category) {
         if (mLastSkipPosMs == skipPosMs) {
+            return;
+        }
+
+        if (getPlayer().showPrompt(new PlayerPrompt(category, getContext().getString(R.string.skip_segment),
+                getPlayer().getPositionMs(), skipPosMs, () -> setPositionMs(skipPosMs)))) {
             return;
         }
 
@@ -402,7 +434,7 @@ public class SponsorBlockController extends BasePlayerController {
             if (type == SponsorBlockData.ACTION_SKIP_ONLY || getPlayer().isInPIPMode() || Utils.isScreenOff(getContext()) || isEmbedPlayer()) {
                 simpleSkip(skipPosMs);
             } else if (type == SponsorBlockData.ACTION_SKIP_WITH_TOAST) {
-                messageSkip(skipPosMs, skipMessage);
+                messageSkip(skipPosMs, skipMessage, foundSegments);
             } else if (type == SponsorBlockData.ACTION_SHOW_DIALOG) {
                 confirmSkip(skipPosMs, skipMessage);
             }

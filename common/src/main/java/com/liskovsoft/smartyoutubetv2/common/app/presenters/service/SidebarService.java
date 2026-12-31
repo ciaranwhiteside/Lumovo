@@ -159,6 +159,17 @@ public class SidebarService implements ProfileChangeListener {
         shiftSection(sectionId, 1);
     }
 
+    /** Takes the place of the other one, which moves aside */
+    public void moveSection(int sectionId, int otherId) {
+        int index = findPinnedItemIndex(sectionId);
+        int otherIndex = findPinnedItemIndex(otherId);
+
+        if (index != -1 && otherIndex != -1) {
+            mPinnedItems.add(otherIndex, mPinnedItems.remove(index));
+            persistState();
+        }
+    }
+
     public boolean canMoveSectionUp(int sectionId) {
         return canShiftSection(sectionId, -1);
     }

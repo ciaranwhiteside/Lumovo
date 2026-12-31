@@ -5,6 +5,7 @@ import android.content.res.ColorStateList;
 import android.graphics.Rect;
 import android.util.AttributeSet;
 import android.view.Gravity;
+import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.HorizontalScrollView;
@@ -12,7 +13,11 @@ import android.widget.LinearLayout;
 import android.widget.Space;
 import android.widget.TextView;
 
+import com.liskovsoft.sharedutils.helpers.KeyHelpers;
 import com.liskovsoft.smartyoutubetv2.tv.R;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * The New player's row of buttons. Scrolls if the texts are too long to fit.
@@ -23,6 +28,9 @@ public class PlayerButtons extends HorizontalScrollView {
     private final LinearLayout mRow;
     private PlayerControls mControls;
     private int mFocusedId = R.id.lb_control_play_pause;
+    private boolean mIsArranging;
+    /** Follows Left and Right until it's put down */
+    private TextView mMoving;
 
     public PlayerButtons(Context context, AttributeSet attrs) {
         super(context, attrs);
@@ -42,9 +50,9 @@ public class PlayerButtons extends HorizontalScrollView {
             mControls = controls;
             mRow.removeAllViews();
 
-            for (int id : PlayerControls.ROW) {
+            for (int id : ButtonOrder.getRow(getContext())) {
                 if (controls.isInRow(id)) {
-                    addButton(id, id == R.id.lb_control_skip_previous || id == R.id.lb_control_play_pause || id == R.id.lb_control_skip_next);
+                    addButton(id, isRound(id));
                 }
                 if (id == R.id.lb_control_skip_next) {
                     mRow.addView(new Space(getContext()), new LinearLayout.LayoutParams(0, 1, 1));
@@ -54,6 +62,10 @@ public class PlayerButtons extends HorizontalScrollView {
         }
 
         update();
+    }
+
+    static boolean isRound(int id) {
+        return id == R.id.lb_control_skip_previous || id == R.id.lb_control_play_pause || id == R.id.lb_control_skip_next;
     }
 
     private void addButton(int id, boolean isRound) {
@@ -117,7 +129,7 @@ public class PlayerButtons extends HorizontalScrollView {
             view.setTextColor(color);
             view.setAlpha(!isAll && mControls.isDisabled(id) ? .45f : 1);
             view.setCompoundDrawablesRelative(
-                    ModernUi.createIcon(getContext(), isAll ? R.drawable.modern_ic_more : mControls.getIcon(id), 20, color), null, null, null);
+                    ModernUi.createIcon(getContext(), view == mMoving ? R.drawable.modern_ic_move : isAll ? R.drawable.modern_ic_more : mControls.getIcon(id), 20, color), null, null, null);
         }
     }
 
@@ -125,6 +137,91 @@ public class PlayerButtons extends HorizontalScrollView {
     protected boolean onRequestFocusInDescendants(int direction, Rect previouslyFocusedRect) {
         View target = mRow.findViewById(mFocusedId);
         return target != null && target.requestFocus() || super.onRequestFocusInDescendants(direction, previouslyFocusedRect);
+    }
+
+    // Arranging
+
+    public void startArranging() {
+        int first = getFirstMovable();
+        if (first < mRow.getChildCount() - 1) {
+            mIsArranging = true;
+            mRow.getChildAt(first).requestFocus();
+            setHint(R.string.arrange_buttons_hint, R.drawable.modern_ic_move);
+        }
+    }
+
+    public boolean isArranging() {
+        return mIsArranging;
+    }
+
+    public void stopArranging() {
+        if (mIsArranging) {
+            mIsArranging = false;
+            mMoving = null;
+            update();
+            setHint(R.string.browse_while_playing, R.drawable.modern_ic_down);
+        }
+    }
+
+    /**
+     * @return true if the key belongs to the arranging
+     */
+    public boolean onArrangeKey(KeyEvent event) {
+        int keyCode = event.getKeyCode();
+        View focused = mRow.findFocus();
+        boolean isConfirm = KeyHelpers.isConfirmKey(keyCode);
+        if (!mIsArranging || focused == null || !isConfirm && !KeyHelpers.isNavigationKey(keyCode) && !KeyHelpers.isBackKey(keyCode)) {
+            return false; // e.g. the volume
+        }
+
+        boolean isDown = event.getAction() == KeyEvent.ACTION_DOWN;
+        if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT || keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) {
+            if (isDown) {
+                step(focused, keyCode == KeyEvent.KEYCODE_DPAD_RIGHT);
+            }
+        } else if (isConfirm) {
+            if (isDown && event.getRepeatCount() == 0) {
+                mMoving = mMoving == null ? (TextView) focused : null;
+                update();
+            }
+        } else if (!isDown) { // the whole key belongs to the arranging
+            stopArranging();
+        }
+        return true;
+    }
+
+    private void step(View focused, boolean toRight) {
+        int first = getFirstMovable();
+        int last = mRow.getChildCount() - 2; // All controls stays at the end
+        if (mMoving == null) {
+            int next = mRow.indexOfChild(focused) + (toRight != (getLayoutDirection() == LAYOUT_DIRECTION_RTL) ? 1 : -1);
+            if (next >= first && next <= last) {
+                mRow.getChildAt(next).requestFocus();
+            }
+        } else if (ButtonOrder.move(mRow, mMoving, toRight, first, last) != null) {
+            List<Integer> ids = new ArrayList<>();
+            for (int i = first; i <= last; i++) {
+                ids.add(mRow.getChildAt(i).getId());
+            }
+            ButtonOrder.save(getContext(), ids);
+        }
+    }
+
+    /** After the free space */
+    private int getFirstMovable() {
+        int index = 0;
+        while (!(mRow.getChildAt(index) instanceof Space)) {
+            index++;
+        }
+        return index + 1;
+    }
+
+    private void setHint(int textResId, int iconResId) {
+        TextView hint = getRootView().findViewById(R.id.player_hint);
+        if (hint != null) {
+            hint.setText(textResId);
+            hint.setCompoundDrawablesRelative(ModernUi.createIcon(getContext(), iconResId, 18, ModernUi.createButtonText()), null, null, null);
+        }
     }
 
     public void focusButton(int id) {
@@ -137,6 +234,7 @@ public class PlayerButtons extends HorizontalScrollView {
      */
     public void resetFocus() {
         mFocusedId = R.id.lb_control_play_pause;
+        stopArranging();
     }
 
     private int dp(float value) {

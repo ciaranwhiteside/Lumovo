@@ -16,6 +16,20 @@ instead of sitting next to it, and keeps receiving SmartTube's fixes without man
   Quality lists only resolutions, with SmartTube's full list behind "More options". Subtitles likewise lists
   the languages of the video and leaves the translations and the style to "More". Both close after a choice.
   Subtitles move above the controls, so that a paused line can be read. Closing an option returns to the button that opened it.
+- **Chapters:** Up opens a strip with a picture of each chapter, at the current one. OK jumps there, Down goes to the
+  controls. A video without chapters shows the controls (`ChapterStrip`). Down stays "Browse while this plays".
+- **Skipped segments** offer Undo for a few seconds, and "ask first" is a Skip button instead of a dialog. Both wait while the
+  controls are shown, never take the focus, and only OK and Back belong to them (`PlayerPrompt`, `PromptView`).
+- **Up next:** in the last ten seconds a card shows the next video. OK plays it, Back cancels: the video ends and the list of
+  next videos opens. It only appears if the playback mode really goes on (`UpNextController`).
+- **Continue watching** is Home's second row, never the first. It comes from the positions on this device: at least a minute
+  watched, not over 95%, six minutes or longer (SmartTube starts shorter ones from the beginning). Nothing from incognito or
+  without a history. Hold OK to remove a video (`ContinueRow`).
+- **Hidden words:** hold OK on a video and choose a word of its title, or type one in Settings, General. Only whole words count,
+  and only in the feeds: search, channels, history and playlists stay complete. Members-only videos are recognised by YouTube's
+  English label; those that YouTube sends without a video id were already left out by SmartTube (`FeedFilter`).
+- **Moving things:** "Move this tab" when holding OK on a tab, "Arrange buttons" in All controls. Previous, Pause and Next stay
+  where they are (`HomeNav`, `ButtonOrder`).
 - **Live streams** show "LIVE" or how far behind the viewer is. Next returns to live, and Previous goes to
   the previous video instead of the start of the stream.
 - **Opening a video:** its picture grows from where it was clicked, so Android's own fade is off. Then its title and a line
@@ -26,6 +40,11 @@ instead of sitting next to it, and keeps receiving SmartTube's fixes without man
   a tab has the focus. The tab itself is only built once the user stops there, otherwise flicking through the tabs stutters. Tabs that SmartTube adds later and pinned channels get a picture with their icon.
   In Shorts the big picture is upright, while loading and afterwards. While more videos load, empty cards continue
   the list after the last video (`MoreCards`). Channel pages and the search start with them too.
+- **The end of a list** says so and offers what to do next: "That's everything in Home" and "Refresh" (`EndNote`). Down goes
+  from the last videos to the button, Up back to them. OK loads the list again and goes to its start; without a connection
+  the videos stay and a message says why. The search offers "New search" instead, because the same one finds the same videos.
+  It's in tabs, channel pages, playlists and the search, but not in the Channels tab and not at the end of a single row.
+  It only appears if nothing more is coming: never while videos load, nor after an error.
 - **A tab without videos** says in one sentence what belongs there or what went wrong, next to the picture of the tab,
   with "Sign in" or "Try again". The technical error is behind "Show details" (`TabError`). SmartTube still tries
   again by itself after 30 seconds.

@@ -118,7 +118,7 @@ public class CodeFragment extends Fragment implements SignInView, AddDeviceView 
         code.setVisibility(isCode ? View.VISIBLE : View.GONE);
 
         if (!isCode) {
-            boolean isOffline = CategoryEmptyError.isOffline(userCode) || TabError.isDisconnected(getContext());
+            boolean isOffline = CategoryEmptyError.isOffline(userCode) || CategoryEmptyError.isDisconnected(getContext());
             ((TextView) getView().findViewById(R.id.code_description)).setText(isOffline ? R.string.error_offline : R.string.error_failed);
             getView().findViewById(R.id.code_picture).setVisibility(View.GONE);
             getView().findViewById(R.id.code_browser).setVisibility(View.GONE);

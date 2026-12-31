@@ -8,6 +8,7 @@ import static org.junit.Assert.assertTrue;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItem;
 import com.liskovsoft.sharedutils.prefs.GlobalPreferences;
+import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.youtubeapi.service.data.YouTubeMediaGroup;
 
 import org.junit.Before;
@@ -74,6 +75,29 @@ public class VideoGroupTest {
         assertEquals("First", group.get(2).getTitle());
         assertEquals("b", group.get(3).videoId);
         assertSame(group, group.get(3).getGroup());
+    }
+
+    @Test
+    public void theEndIsAPageWithoutANextOneOrWithNothingAfterIt() {
+        YouTubeMediaGroup first = (YouTubeMediaGroup) page(video("a"));
+        first.mNextPageKey = "2";
+        VideoGroup group = VideoGroup.from(first);
+        assertFalse(group.isEnd());
+
+        group.onContinueError(new IllegalStateException("java.net.UnknownHostException"), false);
+        group.onContinueError(new IllegalStateException(RxHelper.NULL_RESULT), true);
+        assertFalse("Only the connection is lost", group.isEnd());
+
+        group.onContinueError(new IllegalStateException(RxHelper.NULL_RESULT), false);
+        assertTrue("The next page doesn't exist", group.isEnd());
+
+        YouTubeMediaGroup second = (YouTubeMediaGroup) page(video("b"));
+        second.mNextPageKey = "3";
+        VideoGroup.from(group, second); // it does
+        assertFalse(group.isEnd());
+
+        VideoGroup.from(group, page(video("c")));
+        assertTrue(group.isEnd());
     }
 
     private static Video video(String id) {

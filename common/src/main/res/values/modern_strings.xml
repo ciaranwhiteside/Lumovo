@@ -27,6 +27,12 @@
     <string name="up_next_empty">No suggestions for this video yet</string>
     <string name="browse_while_playing">Browse while this plays</string>
     <string name="now_playing">Now playing: %s</string>
+    <string name="skip_segment">Skip</string>
+    <string name="segment_skipped">Skipped: %s</string>
+    <string name="undo">Undo</string>
+    <string name="up_next_in">Up next in %d</string>
+    <string name="play_now">Play now</string>
+    <string name="back_to_cancel">Back to cancel</string>
     <string name="show_more">Show more</string>
     <string name="subtitle_sample">And then everything went quiet.</string>
     <!-- Settings are matched by their icon: settings_app gets settings_app_desc -->
@@ -204,4 +210,23 @@
     <string name="help_check_updates_auto">Tells you when there is a new version.</string>
     <string name="help_dialog_select_language">The language of the app.</string>
     <string name="help_dialog_select_country">Changes which videos and trends are suggested.</string>
+    <string name="continue_watching">Continue watching</string>
+    <string name="remove_from_continue_watching">Remove from Continue watching</string>
+    <string name="hide_members_only">Hide members-only videos</string>
+    <string name="hide_by_words">Hide videos by words</string>
+    <string name="help_hide_by_words">Keeps videos with these words in the title out of your feeds. Search, channels, history and playlists still show everything.</string>
+    <string name="hidden_words">Hidden words</string>
+    <string name="add_hidden_word">Add a word or phrase</string>
+    <string name="hide_by_word_of_title">Hide videos with a word…</string>
+    <string name="word_hidden">Videos with “%s” in the title are hidden from your feeds</string>
+    <string name="move_tab">Move this tab</string>
+    <string name="move_tab_hint">Left and right move the tab, OK puts it down</string>
+    <string name="arrange_buttons">Arrange buttons</string>
+    <string name="arrange_buttons_hint">OK picks up a button, left and right move it. Back to finish.</string>
+    <string name="end_of_list">That\'s everything</string>
+    <string name="end_of_tab">That\'s everything in %s</string>
+    <string name="end_of_channel">That\'s everything from %s</string>
+    <string name="end_of_search">That\'s everything for “%s”</string>
+    <string name="end_refresh">Refresh</string>
+    <string name="end_new_search">New search</string>
 </resources>

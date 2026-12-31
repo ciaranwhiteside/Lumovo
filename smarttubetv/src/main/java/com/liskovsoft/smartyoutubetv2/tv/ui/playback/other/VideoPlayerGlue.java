@@ -772,6 +772,16 @@ public class VideoPlayerGlue extends MaxControlsVideoPlayerGlue<PlayerAdapter> i
         mActionListener.onAllControls();
     }
 
+    @Override
+    public boolean canArrange() {
+        return !mGeneralData.isChildModeEnabled();
+    }
+
+    @Override
+    public void arrangeButtons() {
+        mActionListener.onArrangeButtons();
+    }
+
     /** Listens for when skip to next and previous actions have been dispatched. */
     public interface OnActionClickedListener {
         /** Skip to the previous item in the queue. */
@@ -793,5 +803,7 @@ public class VideoPlayerGlue extends MaxControlsVideoPlayerGlue<PlayerAdapter> i
         boolean onKeyDown(int keyCode);
 
         void onAllControls();
+
+        void onArrangeButtons();
     }
 }
