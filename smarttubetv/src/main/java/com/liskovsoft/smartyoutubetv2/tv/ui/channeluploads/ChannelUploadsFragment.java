@@ -22,7 +22,7 @@ public class ChannelUploadsFragment extends VideoGridFragment implements Channel
     private static final String SELECTED_ITEM_INDEX = "SelectedItemIndex";
     private ProgressBarManager mProgressBarManager;
     private MoreCards mMoreCards;
-    private final EndNote mEndNote = new EndNote(this::getEndText);
+    private EndNote mEndNote;
     private String mTitle;
     private ChannelUploadsPresenter mChannelUploadsPresenter;
     private boolean mIsFragmentCreated;
@@ -39,6 +39,7 @@ public class ChannelUploadsFragment extends VideoGridFragment implements Channel
 
         mProgressBarManager = new ProgressBarManager();
         mMoreCards = new MoreCards(mProgressBarManager);
+        mEndNote = new EndNote(getContext(), this::getEndText, R.string.end_refresh, R.drawable.modern_ic_retry, mChannelUploadsPresenter::reload);
     }
 
     @Override

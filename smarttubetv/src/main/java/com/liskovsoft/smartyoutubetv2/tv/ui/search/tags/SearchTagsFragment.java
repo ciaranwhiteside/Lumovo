@@ -52,7 +52,7 @@ public class SearchTagsFragment extends SearchTagsFragmentBase {
     private SearchHint mHint;
     /** Null until all results of the search are there */
     private String mFound;
-    private final EndNote mEndNote = new EndNote(() -> mFound != null ? getString(R.string.end_of_search, mFound) : null);
+    private EndNote mEndNote;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -69,6 +69,8 @@ public class SearchTagsFragment extends SearchTagsFragmentBase {
         mCardPresenter = new VideoCardPresenter();
         mShortsPresenter = new ShortsCardPresenter();
         mSearchGroupAdapters = new HashMap<>();
+        mEndNote = new EndNote(getContext(), () -> mFound != null ? getString(R.string.end_of_search, mFound) : null,
+                R.string.end_new_search, R.drawable.modern_ic_search, this::focusOnSearchField); // the same one finds the same videos
         mSearchData = SearchData.instance(getContext());
 
         setupEventListeners();

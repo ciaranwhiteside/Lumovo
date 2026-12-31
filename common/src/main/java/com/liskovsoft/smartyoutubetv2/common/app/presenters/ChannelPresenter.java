@@ -17,6 +17,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.VideoActionP
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.menu.VideoMenuPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.interfaces.VideoGroupPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.ChannelView;
+import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.BrowseProcessorManager;
 import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.utils.LoadingManager;
@@ -177,6 +178,21 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
         }
 
         getViewManager().startView(ChannelView.class);
+    }
+
+    public void refresh() {
+        if (getView() == null) {
+            return;
+        }
+
+        String channelId = mChannelId != null ? mChannelId : getChannelId(); // mChannel may be the one before a link was opened
+
+        if (channelId != null) {
+            getView().clear();
+            updateRows(obtainChannelObservable(channelId));
+        } else if (mChannel != null) {
+            MediaServiceManager.chooseChannelPresenter(getContext(), mChannel);
+        }
     }
 
     public String getChannelId() {

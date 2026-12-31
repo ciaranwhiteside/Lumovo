@@ -2,22 +2,23 @@ package com.liskovsoft.smartyoutubetv2.tv.ui.modern;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 import android.app.Application;
 import android.content.Context;
-import android.graphics.Canvas;
 import android.view.ContextThemeWrapper;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
+import android.widget.TextView;
 
 import androidx.leanback.widget.ArrayObjectAdapter;
 import androidx.leanback.widget.ItemBridgeAdapter;
 import androidx.leanback.widget.ListRow;
 import androidx.leanback.widget.Presenter;
 import androidx.leanback.widget.VerticalGridView;
-import androidx.recyclerview.widget.RecyclerView;
 
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
@@ -49,7 +50,7 @@ public class EndNoteTest {
     }
 
     @Test
-    public void theTextCanChange() {
+    public void saysWhatIsOverAndOffersToRefresh() {
         Context context = new ContextThemeWrapper(RuntimeEnvironment.getApplication(), R.style.App_Theme_Modern_Browse);
         FrameLayout screen = new FrameLayout(context);
         VerticalGridView list = new VerticalGridView(context);
@@ -75,16 +76,31 @@ public class EndNoteTest {
         rows.add(new ListRow(new VideoGroupObjectAdapter(new VideoCardPresenter())));
         list.setAdapter(new ItemBridgeAdapter(rows));
 
-        String[] text = {"Home"};
-        EndNote note = new EndNote(() -> text[0]);
+        String[] text = {null};
+        int[] refreshed = {0};
+        EndNote note = new EndNote(context, () -> text[0], R.string.end_refresh, R.drawable.modern_ic_retry, () -> refreshed[0]++);
         note.update(list);
         screen.measure(View.MeasureSpec.makeMeasureSpec(960, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(540, View.MeasureSpec.EXACTLY));
         screen.layout(0, 0, 960, 540);
-        note.onDrawOver(new Canvas(), list, new RecyclerView.State());
-        assertEquals("Home", note.mView.getText().toString());
+        note.onPreDraw();
+        assertEquals("still loading", View.INVISIBLE, note.getVisibility());
+
+        text[0] = "Home";
+        note.onPreDraw();
+        assertEquals(View.VISIBLE, note.getVisibility());
+        assertTrue("below the last row", note.getTop() >= 100);
+        TextView button = (TextView) note.getChildAt(1);
+        assertEquals("Home. Refresh", button.getContentDescription().toString());
         text[0] = "Music";
-        note.onDrawOver(new Canvas(), list, new RecyclerView.State());
-        assertEquals("Music", note.mView.getText().toString());
+        note.onPreDraw();
+        assertEquals("Music", ((TextView) note.getChildAt(0)).getText().toString());
+
+        assertSame("Up goes back to the videos", list, note.focusSearch(button, View.FOCUS_UP));
+        button.performClick();
+        assertEquals(1, refreshed[0]);
+
+        note.update(null);
+        assertNull(note.getParent());
     }
 
     @Test

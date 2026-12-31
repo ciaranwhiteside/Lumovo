@@ -227,4 +227,6 @@
     <string name="end_of_tab">That\'s everything in %s</string>
     <string name="end_of_channel">That\'s everything from %s</string>
     <string name="end_of_search">That\'s everything for “%s”</string>
+    <string name="end_refresh">Refresh</string>
+    <string name="end_new_search">New search</string>
 </resources>

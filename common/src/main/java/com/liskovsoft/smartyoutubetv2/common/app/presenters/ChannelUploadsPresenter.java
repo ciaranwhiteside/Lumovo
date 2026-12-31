@@ -346,6 +346,14 @@ public class ChannelUploadsPresenter extends BasePresenter<ChannelUploadsView> i
         mBaseGroup = null;
     }
 
+    /** Unlike {@link #refresh()} not with the videos that were there when it was opened */
+    public void reload() {
+        if (mChannel != null) {
+            mPendingGroup = null;
+        }
+        refresh();
+    }
+
     public void refresh() {
         if (getView() == null) {
             return;

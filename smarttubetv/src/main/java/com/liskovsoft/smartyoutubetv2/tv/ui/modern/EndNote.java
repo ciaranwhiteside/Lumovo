@@ -1,29 +1,38 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.modern;
 
-import android.graphics.Canvas;
-import android.os.SystemClock;
+import android.annotation.SuppressLint;
+import android.content.Context;
+import android.graphics.Rect;
+import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewTreeObserver;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import androidx.annotation.NonNull;
+import androidx.annotation.DrawableRes;
 import androidx.annotation.Nullable;
+import androidx.annotation.StringRes;
 import androidx.leanback.widget.ItemBridgeAdapter;
 import androidx.leanback.widget.ListRow;
-import androidx.leanback.widget.OnChildViewHolderSelectedListener;
 import androidx.leanback.widget.VerticalGridView;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
+import com.liskovsoft.smartyoutubetv2.common.app.models.errors.CategoryEmptyError;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.adapter.VideoGroupObjectAdapter;
 
 /**
- * The line below the last videos of a list, when nothing more is coming. While more load there are {@link MoreCards}.<br/>
- * It's only drawn: as an item of the list it could take the focus and would move the places of the others.
+ * Below the last videos of a list, when nothing more is coming: says so and offers what to do next.
+ * While more load there are {@link MoreCards}.<br/>
+ * It's next to the list and follows it: as an item it would move the places of the others.
  */
-public class EndNote extends RecyclerView.ItemDecoration {
+@SuppressLint("ViewConstructor")
+public class EndNote extends LinearLayout implements ViewTreeObserver.OnPreDrawListener {
     /** Asked again and again */
     public interface Source {
         /**
@@ -33,23 +42,47 @@ public class EndNote extends RecyclerView.ItemDecoration {
         String getText();
     }
 
-    private static final int GAP = 28;
-    private static final int FADE_MS = 220;
+    private static final int GAP = 18;
+    /** To the edge of the screen, some TVs cut it off */
+    private static final int BOTTOM = 27;
+    private static final int MOVE_MS = 220;
     private final Source mSource;
-    private final OnChildViewHolderSelectedListener mAnnouncer = new OnChildViewHolderSelectedListener() {
-        @Override
-        public void onChildViewHolderSelectedAndPositioned(RecyclerView parent, RecyclerView.ViewHolder child, int position, int subposition) {
-            announce();
-        }
-    };
+    private final TextView mText;
+    private final TextView mButton;
     @Nullable
     private VerticalGridView mList;
-    TextView mView;
-    private long mShownMs;
-    private boolean mIsAnnounced;
 
-    public EndNote(Source source) {
+    /**
+     * @param action the list has the focus again and is at its start
+     */
+    public EndNote(Context context, Source source, @StringRes int buttonResId, @DrawableRes int iconResId, Runnable action) {
+        super(context);
         mSource = source;
+        setGravity(Gravity.CENTER_VERTICAL);
+        setClipChildren(false);
+        setVisibility(INVISIBLE);
+
+        mText = ModernUi.createText(context, R.font.archivo_medium, 16, 1);
+        mText.setTextColor(ModernUi.TEXT_SOFT);
+        LayoutParams params = new LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, 1); // a long name leaves space for the button
+        params.setMarginEnd(ModernUi.dp(context, 20));
+        addView(mText, params);
+
+        mButton = new TextView(context);
+        mButton.setText(buttonResId);
+        ModernUi.styleButton(mButton, iconResId);
+        mButton.setMaxLines(1);
+        mButton.setOnFocusChangeListener((v, hasFocus) -> moveList(hasFocus));
+        mButton.setOnClickListener(v -> {
+            if (CategoryEmptyError.isDisconnected(context)) { // keep the videos
+                MessageHelpers.showMessage(context, R.string.error_offline);
+                return;
+            }
+            mList.setSelectedPosition(0);
+            mList.requestFocus();
+            action.run();
+        });
+        addView(mButton, new LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT));
     }
 
     /**
@@ -57,87 +90,102 @@ public class EndNote extends RecyclerView.ItemDecoration {
      * @param list null if this screen has nothing to end, e.g. an error
      */
     public void update(@Nullable VerticalGridView list) {
+        if (list != null && list.getParent() == null) {
+            list = null; // not on the screen yet
+        }
+
         if (list == mList) {
             if (list != null) {
-                list.invalidate();
-                list.post(this::announce);
+                list.invalidate(); // calls onPreDraw
             }
             return;
         }
 
         if (mList != null) {
-            mList.removeItemDecoration(this);
-            mList.removeOnChildViewHolderSelectedListener(mAnnouncer);
+            mList.animate().cancel();
+            mList.setTranslationY(0);
+            mList.setClipBounds(null);
+        }
+        if (getParent() != null) {
+            ((ViewGroup) getParent()).removeView(this);
         }
 
         mList = list;
-        mShownMs = 0;
-        mIsAnnounced = false;
+        setVisibility(INVISIBLE);
 
         if (list != null) {
-            mView = ModernUi.createText(list.getContext(), R.font.archivo_medium, 16, 1);
-            mView.setLayoutParams(new ViewGroup.LayoutParams(0, 0)); // it has no parent, but another text needs them
-            mView.setTextColor(ModernUi.TEXT_SOFT);
-            mView.setTextAlignment(View.TEXT_ALIGNMENT_CENTER);
-            if (list.getId() == R.id.browse_grid) { // as wide as its cards, the text isn't
-                ((ViewGroup) list.getParent()).setClipChildren(false);
-            }
-            list.addItemDecoration(this);
-            list.addOnChildViewHolderSelectedListener(mAnnouncer);
+            FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.CENTER_HORIZONTAL);
+            int side = getResources().getDimensionPixelSize(R.dimen.modern_side);
+            params.setMargins(side, 0, side, 0);
+            ((ViewGroup) list.getParent()).addView(this, params);
         }
-    }
-
-    private void announce() {
-        View last = mList != null ? findLast(mList) : null;
-        View selected = last != null ? mList.getLayoutManager().findViewByPosition(mList.getSelectedPosition()) : null;
-        boolean isLastLine = selected != null && selected.getBottom() > last.getTop() + last.getHeight() / 2; // cards of a line differ a bit
-        String text = isLastLine ? getText(last) : null;
-
-        if (text != null && !mIsAnnounced && mList.hasFocus()) {
-            mList.announceForAccessibility(text);
-        }
-
-        mIsAnnounced = text != null && (mIsAnnounced || mList.hasFocus());
     }
 
     @Override
-    public void onDrawOver(@NonNull Canvas canvas, @NonNull RecyclerView list, @NonNull RecyclerView.State state) {
-        View last = findLast(list);
+    protected void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        getViewTreeObserver().addOnPreDrawListener(this);
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        getViewTreeObserver().removeOnPreDrawListener(this);
+        super.onDetachedFromWindow();
+    }
+
+    /** The list may have been scrolled, changed or moved */
+    @Override
+    public boolean onPreDraw() {
+        View last = mList != null ? findLast(mList) : null;
         String text = last != null ? getText(last) : null;
 
         if (text == null) {
-            mShownMs = 0;
-            return;
+            if (hasFocus()) {
+                mList.requestFocus();
+            }
+            setVisibility(INVISIBLE);
+            return true;
         }
 
-        if (mShownMs == 0) {
-            mShownMs = SystemClock.uptimeMillis();
+        if (!text.contentEquals(mText.getText())) {
+            mText.setText(text);
+            mButton.setContentDescription(text + ". " + mButton.getText());
         }
 
         int bottom = 0;
-        for (int i = 0; i < list.getChildCount(); i++) { // the cards of a line differ
-            bottom = Math.max(bottom, list.getChildAt(i).getBottom());
+        for (int i = 0; i < mList.getChildCount(); i++) { // the cards of a line differ
+            bottom = Math.max(bottom, mList.getChildAt(i).getBottom());
+        }
+        float offset = mList.getTranslationY();
+        int top = mList.getTop() + Math.round(offset) + bottom + ModernUi.dp(getContext(), GAP);
+        offsetTopAndBottom(top - getTop()); // the search for the next focus ignores a translation
+        // Moved up it must not cover what is above it
+        mList.setClipBounds(offset < 0 ? new Rect(-mList.getWidth(), Math.round(-offset), mList.getWidth() * 2, mList.getHeight() * 2) : null);
+
+        if (getVisibility() != VISIBLE) {
+            setVisibility(VISIBLE);
+            setAlpha(0);
+            animate().alpha(1).setDuration(MOVE_MS);
         }
 
-        if (!text.contentEquals(mView.getText())) {
-            mView.setText(text);
-        }
-        int side = list.getResources().getDimensionPixelSize(R.dimen.modern_side);
-        int width = ((View) list.getParent()).getWidth() - side * 2;
-        mView.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY), View.MeasureSpec.UNSPECIFIED);
-        mView.layout(0, 0, width, mView.getMeasuredHeight());
+        return true;
+    }
 
-        float fade = Math.min(1, (SystemClock.uptimeMillis() - mShownMs) / (float) FADE_MS);
-        canvas.save();
-        canvas.translate(side - list.getLeft(), bottom + ModernUi.dp(list.getContext(), GAP));
-        canvas.saveLayerAlpha(0, 0, width, mView.getHeight(), (int) (255 * fade));
-        mView.draw(canvas);
-        canvas.restore();
-        canvas.restore();
-
-        if (fade < 1) {
-            list.postInvalidateOnAnimation();
+    /** The last videos may leave too little space for the button */
+    private void moveList(boolean hasFocus) {
+        if (mList == null) {
+            return;
         }
+
+        int[] place = new int[2];
+        getLocationInWindow(place);
+        float bottom = place[1] - mList.getTranslationY() + getHeight() + ModernUi.dp(getContext(), BOTTOM);
+        mList.animate().translationY(hasFocus ? Math.min(0, getRootView().getHeight() - bottom) : 0).setDuration(MOVE_MS);
+    }
+
+    @Override
+    public View focusSearch(View focused, int direction) {
+        return direction == FOCUS_UP ? mList : focused;
     }
 
     /**
@@ -157,7 +205,7 @@ public class EndNote extends RecyclerView.ItemDecoration {
 
     @Nullable
     private String getText(View last) {
-        RecyclerView.ViewHolder holder = mList != null ? mList.getChildViewHolder(last) : null;
+        RecyclerView.ViewHolder holder = mList.getChildViewHolder(last);
         return holder instanceof ItemBridgeAdapter.ViewHolder && isEnd(((ItemBridgeAdapter.ViewHolder) holder).getItem()) ? mSource.getText() : null;
     }
 

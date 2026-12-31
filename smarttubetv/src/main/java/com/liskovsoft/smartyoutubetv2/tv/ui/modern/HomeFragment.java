@@ -68,7 +68,7 @@ public class HomeFragment extends Fragment implements BrowseView, HomeNav.Listen
     private BrowseSectionFragmentFactory mFactory;
     private ProgressBarManager mProgressBarManager;
     private MoreCards mMoreCards;
-    private final EndNote mEndNote = new EndNote(this::getEndText);
+    private EndNote mEndNote;
     private CrashRestorer mCrashRestorer;
     private BrowseSection mCurrent;
     /** The focused tab, until the user stops there. Only its loading screen is shown, building its videos would make the tabs stutter. */
@@ -127,6 +127,7 @@ public class HomeFragment extends Fragment implements BrowseView, HomeNav.Listen
         }, false);
         mProgressBarManager = new ProgressBarManager();
         mMoreCards = new MoreCards(mProgressBarManager);
+        mEndNote = new EndNote(requireContext(), this::getEndText, R.string.end_refresh, R.drawable.modern_ic_retry, mPresenter::refresh);
         mFactory = new BrowseSectionFragmentFactory(row -> {
             if (mCurrent != null && mPreview == null) {
                 focusOnContentIfNeeded();
@@ -403,7 +404,7 @@ public class HomeFragment extends Fragment implements BrowseView, HomeNav.Listen
                 ((RowsSupportFragment) mShownFragment).getRowViewHolder(((RowsSupportFragment) mShownFragment).getSelectedPosition()) : null;
         HorizontalGridView grid = row instanceof ListRowPresenter.ViewHolder ? ((ListRowPresenter.ViewHolder) row).getGridView() : null;
 
-        if (grid != null && grid.getSelectedPosition() > 0) {
+        if (grid != null && grid.getSelectedPosition() > 0 && !mEndNote.hasFocus()) {
             if (grid.getSelectedPosition() > 15) {
                 grid.setSelectedPosition(0);
             } else {

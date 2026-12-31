@@ -30,7 +30,7 @@ public class ChannelFragment extends MultipleRowsFragment implements ChannelView
     private ChannelPresenter mChannelPresenter;
     private ProgressBarManager mProgressBarManager;
     private MoreCards mMoreCards;
-    private final EndNote mEndNote = new EndNote(this::getEndText);
+    private EndNote mEndNote;
     private boolean mIsFragmentCreated;
     private CrashRestorer mCrashRestorer;
     private final ChannelSubscription mSubscription = new ChannelSubscription();
@@ -50,6 +50,7 @@ public class ChannelFragment extends MultipleRowsFragment implements ChannelView
 
         mProgressBarManager = new ProgressBarManager();
         mMoreCards = new MoreCards(mProgressBarManager);
+        mEndNote = new EndNote(getContext(), this::getEndText, R.string.end_refresh, R.drawable.modern_ic_retry, mChannelPresenter::refresh);
         if (MainUIData.instance(getContext()).isChannelSearchBarEnabled()) {
             addHeader(new ChannelHeaderCallback() {
                 @Override
