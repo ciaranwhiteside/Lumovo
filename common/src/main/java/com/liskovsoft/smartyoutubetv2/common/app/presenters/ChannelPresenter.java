@@ -180,16 +180,15 @@ public class ChannelPresenter extends BasePresenter<ChannelView> implements Vide
         getViewManager().startView(ChannelView.class);
     }
 
+    /** The way it was opened: a page of a channel has more than the id */
     public void refresh() {
         if (getView() == null) {
             return;
         }
 
-        String channelId = mChannelId != null ? mChannelId : getChannelId(); // mChannel may be the one before a link was opened
-
-        if (channelId != null) {
+        if (mChannelId != null) {
             getView().clear();
-            updateRows(obtainChannelObservable(channelId));
+            updateRows(obtainChannelObservable(mChannelId));
         } else if (mChannel != null) {
             MediaServiceManager.chooseChannelPresenter(getContext(), mChannel);
         }
