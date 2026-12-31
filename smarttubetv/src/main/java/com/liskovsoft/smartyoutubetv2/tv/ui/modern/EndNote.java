@@ -140,6 +140,11 @@ public class EndNote extends LinearLayout implements ViewTreeObserver.OnPreDrawL
     /** The list may have been scrolled, changed or moved */
     @Override
     public boolean onPreDraw() {
+        float offset = mList != null ? mList.getTranslationY() : 0;
+        if (mList != null) { // moved up it must not cover what is above it, also on its way back without an end
+            mList.setClipBounds(offset < 0 ? new Rect(-mList.getWidth(), Math.round(-offset), mList.getWidth() * 2, mList.getHeight() * 2) : null);
+        }
+
         View last = mList != null ? findLast(mList) : null;
         String text = last != null ? getText(last) : null;
 
@@ -160,11 +165,8 @@ public class EndNote extends LinearLayout implements ViewTreeObserver.OnPreDrawL
         for (int i = 0; i < mList.getChildCount(); i++) { // the cards of a line differ
             bottom = Math.max(bottom, mList.getChildAt(i).getBottom());
         }
-        float offset = mList.getTranslationY();
         int top = mList.getTop() + Math.round(offset) + bottom + ModernUi.dp(getContext(), GAP);
         offsetTopAndBottom(top - getTop()); // the search for the next focus ignores a translation
-        // Moved up it must not cover what is above it
-        mList.setClipBounds(offset < 0 ? new Rect(-mList.getWidth(), Math.round(-offset), mList.getWidth() * 2, mList.getHeight() * 2) : null);
 
         if (getVisibility() != VISIBLE) {
             setVisibility(VISIBLE);

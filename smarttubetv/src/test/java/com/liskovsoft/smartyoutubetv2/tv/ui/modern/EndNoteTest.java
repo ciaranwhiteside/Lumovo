@@ -79,6 +79,14 @@ public class EndNoteTest {
         note.onPreDraw();
         assertEquals("Music", ((TextView) note.getChildAt(0)).getText().toString());
 
+        list.setTranslationY(-12); // moved up for the button
+        note.onPreDraw();
+        assertEquals(12, list.getClipBounds().top);
+        list.setTranslationY(0);
+        text[0] = null; // loads again
+        note.onPreDraw();
+        assertNull("nothing stays cut off", list.getClipBounds());
+
         assertSame("Up goes back to the videos", list, note.focusSearch(button, View.FOCUS_UP));
         button.performClick();
         assertEquals(1, refreshed[0]);
