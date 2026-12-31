@@ -72,7 +72,11 @@ public class EndNote extends LinearLayout implements ViewTreeObserver.OnPreDrawL
         mButton.setText(buttonResId);
         ModernUi.styleButton(mButton, iconResId);
         mButton.setMaxLines(1);
-        mButton.setOnFocusChangeListener((v, hasFocus) -> moveList(hasFocus));
+        mButton.setOnFocusChangeListener((v, hasFocus) -> {
+            if (!hasFocus || !focusOnLastLine()) {
+                moveList(hasFocus);
+            }
+        });
         mButton.setOnClickListener(v -> {
             if (CategoryEmptyError.isDisconnected(context)) { // keep the videos
                 MessageHelpers.showMessage(context, R.string.error_offline);
@@ -168,6 +172,23 @@ public class EndNote extends LinearLayout implements ViewTreeObserver.OnPreDrawL
             animate().alpha(1).setDuration(MOVE_MS);
         }
 
+        return true;
+    }
+
+    /**
+     * If the last line of a grid isn't full, Down goes from the line above it to the button
+     * @return false if the last line had the focus
+     */
+    private boolean focusOnLastLine() {
+        View last = mList != null ? findLast(mList) : null;
+        View selected = last != null ? mList.getLayoutManager().findViewByPosition(mList.getSelectedPosition()) : null;
+
+        if (selected == null || selected.getBottom() > last.getTop() + last.getHeight() / 2) { // the cards of a line differ a bit
+            return false;
+        }
+
+        mList.setSelectedPositionSmooth(mList.getAdapter().getItemCount() - 1);
+        mList.requestFocus();
         return true;
     }
 

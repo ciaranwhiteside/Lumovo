@@ -6,6 +6,7 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
+import android.app.Activity;
 import android.app.Application;
 import android.content.Context;
 import android.view.ContextThemeWrapper;
@@ -30,9 +31,11 @@ import com.liskovsoft.youtubeapi.service.data.YouTubeMediaGroup;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
+import org.robolectric.shadows.ShadowLooper;
 
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 28, application = Application.class)
@@ -55,26 +58,7 @@ public class EndNoteTest {
         FrameLayout screen = new FrameLayout(context);
         VerticalGridView list = new VerticalGridView(context);
         screen.addView(list);
-        ArrayObjectAdapter rows = new ArrayObjectAdapter(new Presenter() {
-            @Override
-            public ViewHolder onCreateViewHolder(ViewGroup parent) {
-                View row = new View(parent.getContext());
-                row.setLayoutParams(new ViewGroup.LayoutParams(100, 100));
-                return new ViewHolder(row);
-            }
-
-            @Override
-            public void onBindViewHolder(ViewHolder viewHolder, Object item) {
-                // NOP
-            }
-
-            @Override
-            public void onUnbindViewHolder(ViewHolder viewHolder) {
-                // NOP
-            }
-        });
-        rows.add(new ListRow(new VideoGroupObjectAdapter(new VideoCardPresenter())));
-        list.setAdapter(new ItemBridgeAdapter(rows));
+        list.setAdapter(new ItemBridgeAdapter(createRows(1)));
 
         String[] text = {null};
         int[] refreshed = {0};
@@ -104,10 +88,63 @@ public class EndNoteTest {
     }
 
     @Test
+    public void downDoesNotSkipALastLineThatIsNotFull() {
+        Activity activity = Robolectric.setupActivity(Activity.class);
+        Context context = new ContextThemeWrapper(activity, R.style.App_Theme_Modern_Browse);
+        FrameLayout screen = new FrameLayout(context);
+        VerticalGridView list = new VerticalGridView(context);
+        list.setNumColumns(2);
+        list.setAdapter(new ItemBridgeAdapter(createRows(3)));
+        screen.addView(list, 960, 540);
+        activity.setContentView(screen);
+        EndNote note = new EndNote(context, () -> "Home", R.string.end_refresh, R.drawable.modern_ic_retry, () -> {});
+        note.update(list);
+        ShadowLooper.idleMainLooper();
+        note.onPreDraw();
+
+        View button = note.getChildAt(1);
+        list.setSelectedPosition(1); // nothing below it
+        list.requestFocus();
+        button.requestFocus();
+        ShadowLooper.idleMainLooper();
+        assertEquals(2, list.getSelectedPosition());
+        assertTrue(list.hasFocus());
+
+        button.requestFocus();
+        assertTrue(button.hasFocus());
+    }
+
+    @Test
     public void rowsEndWithVideos() {
         assertTrue(EndNote.isEnd(new ListRow(new VideoGroupObjectAdapter(new VideoCardPresenter()))));
         assertFalse(EndNote.isEnd(new ListRow(new ArrayObjectAdapter()))); // the suggested words of the search
         assertFalse(EndNote.isEnd(new Object())); // the name of a channel
         assertFalse(EndNote.isEnd(null));
+    }
+
+    private static ArrayObjectAdapter createRows(int count) {
+        ArrayObjectAdapter rows = new ArrayObjectAdapter(new Presenter() {
+            @Override
+            public ViewHolder onCreateViewHolder(ViewGroup parent) {
+                View row = new View(parent.getContext());
+                row.setFocusable(true);
+                row.setLayoutParams(new ViewGroup.LayoutParams(100, 100));
+                return new ViewHolder(row);
+            }
+
+            @Override
+            public void onBindViewHolder(ViewHolder viewHolder, Object item) {
+                // NOP
+            }
+
+            @Override
+            public void onUnbindViewHolder(ViewHolder viewHolder) {
+                // NOP
+            }
+        });
+        for (int i = 0; i < count; i++) {
+            rows.add(new ListRow(new VideoGroupObjectAdapter(new VideoCardPresenter())));
+        }
+        return rows;
     }
 }
